@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Analysis · Abitur 2027 · WLK Mathematik (Technik)</title>
-  <meta name="description" content="Analysis für das Abitur NRW 2027 im WLK Mathematik (Technik): ganzrationale und Exponentialfunktionen, Extrem- und Wendepunkte, Integral, Splines.">
+  <meta name="description" content="Analysis für das Abitur NRW 2027 im WLK Mathematik (Technik): ganzrationale und Exponentialfunktionen, Extrem- und Wendepunkte, Steckbriefaufgaben, Integral, Splines, GeoGebra CAS.">
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
@@ -16,7 +16,7 @@
     <span>Weiteres Leistungskursfach Mathematik · Fachbereich Technik</span>
   </div>
   <h1>Analysis</h1>
-  <p class="subtitle">Ganzrationale und Exponentialfunktionen, Ableitung, Integral, Splines.</p>
+  <p class="subtitle">Ganzrationale und Exponentialfunktionen, Ableitung, Integral, Splines – Theorie, Aufgaben mit Lösungsweg und Zufallsgenerator.</p>
   <div class="rule-double"></div>
 </header>
 
@@ -31,64 +31,339 @@
 </nav>
 
 <div class="shell">
+
   <aside class="toc" aria-label="Inhalt">
     <p>Inhalt</p>
     <ol>
-      <li><a href="#inhalt">Inhalt</a></li>
-      <li><a href="#stand">Bearbeitungsstand</a></li>
+      <li><a href="#funktionen">1 Funktionen</a></li>
+      <li><a href="#ableitung">2 Ableitung</a></li>
+      <li><a href="#extrem">3 Extrempunkte</a></li>
+      <li><a href="#wendepunkt">4 Wendepunkte</a></li>
+      <li><a href="#steckbrief">5 Funktionsterm bestimmen</a></li>
+      <li><a href="#integral">6 Integral</a></li>
+      <li><a href="#rekonstruktion">7 Bestand rekonstruieren</a></li>
+      <li><a href="#anwendungen">8 Anwendungen</a></li>
+      <li><a href="#splines">9 Splines</a></li>
+      <li><a href="#cas">10 GeoGebra CAS</a></li>
+      <li><a href="#aufgaben">11 Aufgaben</a></li>
+      <li><a href="#tipps">12 Prüfungstipps</a></li>
     </ol>
   </aside>
 
   <main>
-    <div class="hinweis">
-      <strong>In Arbeit.</strong> Dieser Bereich ist als Gerüst angelegt. Theorie, Aufgaben mit Lösungsweg und Zufallsgeneratoren werden als Nächstes ergänzt – die Inhalte unten sind die verbindlichen Vorgaben 2027.
+
+    <!-- ================= 1 FUNKTIONEN ================= -->
+    <h2 id="funktionen"><span class="num">Abschnitt 1</span>Funktionen und ihre Eigenschaften</h2>
+
+    <h3>1.1 Ganzrationale Funktionen</h3>
+    <p>Eine <strong>ganzrationale Funktion</strong> $n$-ten Grades hat die Form</p>
+    $$f(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_1x+a_0,\qquad a_n\neq0.$$
+    <ul>
+      <li>Der <strong>Grad</strong> ist die höchste vorkommende Potenz von $x$.</li>
+      <li>Verhalten für $|x|\to\infty$: Es wird allein vom Leitterm $a_nx^n$ bestimmt (bei geradem $n$: beide Seiten gleich; bei ungeradem $n$: entgegengesetzt).</li>
+      <li>Ganzrationale Funktionen sind auf ganz $\mathbb R$ definiert und beliebig oft differenzierbar.</li>
+    </ul>
+
+    <h3>1.2 Exponentialfunktionen</h3>
+    <p>Bei der natürlichen Exponentialfunktion $f(x)=e^x$ gilt $f'(x)=e^x$. Allgemein:</p>
+    $$f(x)=a\cdot e^{g(x)}\quad\Longrightarrow\quad f'(x)=a\cdot g'(x)\cdot e^{g(x)}.$$
+    <ul>
+      <li>$e^x&gt;0$ für alle $x$; der Graph verläuft stets oberhalb der $x$-Achse.</li>
+      <li>$\lim_{x\to-\infty}e^x=0$ (waagerechte Asymptote $y=0$), $\lim_{x\to\infty}e^x=\infty$.</li>
+      <li><strong>Wachstum:</strong> Für $x\to\infty$ dominiert $e^x$ jede Polynomfunktion – „exponentiell schlägt polynomisch“ (wichtig bei Grenzwerten wie $x^2e^{-x}$).</li>
+      <li>Verknüpfungen wie $f(x)=(x+2)e^{-x/3}$ werden mit Produkt- und Kettenregel abgeleitet.</li>
+    </ul>
+
+    <h3>1.3 Symmetrie und Nullstellen</h3>
+    <ul>
+      <li><strong>Achsensymmetrie zur $y$-Achse:</strong> $f(-x)=f(x)$ für alle $x$ (nur gerade Potenzen).</li>
+      <li><strong>Punktsymmetrie zum Ursprung:</strong> $f(-x)=-f(x)$ (nur ungerade Potenzen).</li>
+      <li><strong>Nullstellen:</strong> $f(x)=0$ lösen; bei ganzrationalen Funktionen ggf. $x$ ausklammern, substituieren ($z=x^2$) oder eine Nullstelle raten und Polynomdivision machen.</li>
+      <li><strong>Vielfachheit</strong> einer Nullstelle: ungerade Vielfachheit → Vorzeichenwechsel (Graph schneidet); gerade Vielfachheit → kein Vorzeichenwechsel (Graph berührt).</li>
+    </ul>
+
+    <!-- ================= 2 ABLEITUNG ================= -->
+    <h2 id="ableitung"><span class="num">Abschnitt 2</span>Ableitung und Ableitungsregeln</h2>
+
+    <p>Die Ableitung $f'(x)$ beschreibt die momentane Änderungsrate bzw. die Steigung der Tangente im Punkt $P(x\mid f(x))$.</p>
+
+    <h3>2.1 Die Regeln</h3>
+    <table>
+      <thead><tr><th>Name</th><th>Regel</th></tr></thead>
+      <tbody>
+        <tr><td>Potenzregel</td><td>$(x^n)'=n\cdot x^{n-1}$</td></tr>
+        <tr><td>Faktorregel</td><td>$(c\cdot u)'=c\cdot u'$</td></tr>
+        <tr><td>Summenregel</td><td>$(u\pm v)'=u'\pm v'$</td></tr>
+        <tr><td>Produktregel</td><td>$(u\cdot v)'=u'v+uv'$</td></tr>
+        <tr><td>Quotientenregel</td><td>$\left(\dfrac{u}{v}\right)'=\dfrac{u'v-uv'}{v^2}$</td></tr>
+        <tr><td>Kettenregel</td><td>$(u(v(x)))'=u'(v(x))\cdot v'(x)$ &nbsp;– „äußere mal innere Ableitung“</td></tr>
+        <tr><td>e-Funktion</td><td>$(e^{g(x)})'=g'(x)\cdot e^{g(x)}$</td></tr>
+      </tbody>
+    </table>
+
+    <div class="merk">
+      <h4>Beispiel: Produkt- und Kettenregel</h4>
+      <p>$f(x)=(x+2)e^{-x/3}$. Mit $u=x+2$, $u'=1$, $v=e^{-x/3}$, $v'=-\tfrac13e^{-x/3}$:</p>
+      $$f'(x)=1\cdot e^{-x/3}+(x+2)\cdot\left(-\tfrac13\right)e^{-x/3}=\left(1-\tfrac{x+2}{3}\right)e^{-x/3}=\frac{1-x}{3}e^{-x/3}.$$
     </div>
 
-    <h2 id="inhalt"><span class="num">Abschnitt 1</span>Inhalte nach den Abiturvorgaben 2027</h2>
+    <h3>2.2 Tangente und Normale</h3>
+    <p>Die <strong>Tangente</strong> an den Graphen von $f$ im Punkt $P(x_0\mid f(x_0))$ hat die Steigung $m=f'(x_0)$ und die Gleichung</p>
+    $$t(x)=f'(x_0)(x-x_0)+f(x_0).$$
+    <p>Die <strong>Normale</strong> steht senkrecht darauf, hat also die Steigung $m_N=-\dfrac{1}{f'(x_0)}$ (falls $f'(x_0)\neq0$).</p>
 
-    <h3>Funktionsklassen</h3>
+    <!-- ================= 3 EXTREM ================= -->
+    <h2 id="extrem"><span class="num">Abschnitt 3</span>Extrempunkte</h2>
+
+    <div class="merk">
+      <h4>Kriterien für Extrempunkte</h4>
+      <p><strong>Notwendige Bedingung:</strong> $f'(x_0)=0$ (waagerechte Tangente).</p>
+      <p><strong>Hinreichende Bedingung (2. Ableitung):</strong> $f'(x_0)=0$ und</p>
+      $$f''(x_0)&lt;0\;\Rightarrow\;\text{Hochpunkt},\qquad f''(x_0)&gt;0\;\Rightarrow\;\text{Tiefpunkt}.$$
+      <p><strong>Alternativ (Vorzeichenwechselkriterium):</strong> $f'$ wechselt an $x_0$ von $+$ nach $-$ (Hochpunkt) bzw. von $-$ nach $+$ (Tiefpunkt). Das ist nötig, wenn $f''(x_0)=0$ ist.</p>
+    </div>
+
+    <h3>Vorgehen</h3>
+    <ol>
+      <li>$f'(x)$ und $f''(x)$ berechnen.</li>
+      <li>$f'(x)=0$ lösen.</li>
+      <li>Jede Lösung mit $f''$ (oder Vorzeichenwechsel) auf die Art prüfen.</li>
+      <li>Funktionswert $f(x_0)$ berechnen und den Punkt angeben: $H(x_0\mid f(x_0))$ bzw. $T(x_0\mid f(x_0))$.</li>
+    </ol>
+
+    <div class="hinweis">
+      <strong>Achtung:</strong> $f'(x_0)=0$ allein genügt nicht – z. B. hat $f(x)=x^3$ bei $x=0$ zwar $f'(0)=0$, aber keinen Extrempunkt (Sattel-/Wendepunkt), weil $f''(0)=0$ und kein Vorzeichenwechsel vorliegt.
+    </div>
+
+    <!-- ================= 4 WENDEPUNKT ================= -->
+    <h2 id="wendepunkt"><span class="num">Abschnitt 4</span>Wendepunkte und Krümmung</h2>
+
+    <div class="merk">
+      <h4>Kriterien für Wendepunkte</h4>
+      <p><strong>Notwendige Bedingung:</strong> $f''(x_0)=0$.</p>
+      <p><strong>Hinreichende Bedingung:</strong> $f''(x_0)=0$ und $f'''(x_0)\neq0$ (bzw. $f''$ wechselt an $x_0$ das Vorzeichen).</p>
+    </div>
+
     <ul>
-      <li>Ganzrationale Funktionen</li>
-      <li>Exponentialfunktionen</li>
-      <li>Scharfunktionen, Verknüpfungen und Verkettungen von diesen</li>
+      <li><strong>Krümmung:</strong> $f''(x)&gt;0$ → linksgekrümmt (Linkskurve), $f''(x)&lt;0$ → rechtsgekrümmt (Rechtskurve).</li>
+      <li>Der Wendepunkt trennt Links- und Rechtskrümmung; die Tangente dort heißt <strong>Wendetangente</strong>.</li>
+      <li><strong>Wendetangente:</strong> $t(x)=f'(x_W)(x-x_W)+f(x_W)$.</li>
+      <li>Bei ganzrationalen Funktionen vom Grad 3 gilt: Der Wendepunkt liegt genau in der Mitte zwischen Hoch- und Tiefpunkt (falls vorhanden).</li>
     </ul>
 
-    <h3>Funktionseigenschaften</h3>
+    <!-- ================= 5 STECKBRIEF ================= -->
+    <h2 id="steckbrief"><span class="num">Abschnitt 5</span>Funktionsterm aus Eigenschaften bestimmen</h2>
+
+    <p>Bei <strong>Steckbriefaufgaben</strong> ist der Funktionstyp bekannt (z. B. „ganzrationale Funktion 3. Grades“), und Eigenschaften des Graphen sind gegeben. Man übersetzt jede Eigenschaft in eine Gleichung für die Koeffizienten.</p>
+
+    <table>
+      <thead><tr><th>Eigenschaft</th><th>Bedingung</th></tr></thead>
+      <tbody>
+        <tr><td>Punkt $P(x_0\mid y_0)$ liegt auf dem Graphen</td><td>$f(x_0)=y_0$</td></tr>
+        <tr><td>Steigung $m$ an der Stelle $x_0$</td><td>$f'(x_0)=m$</td></tr>
+        <tr><td>waagerechte Tangente bei $x_0$</td><td>$f'(x_0)=0$</td></tr>
+        <tr><td>Wendepunkt bei $x_0$</td><td>$f''(x_0)=0$</td></tr>
+        <tr><td>Wendepunkt im Ursprung</td><td>$f(0)=0$ und $f''(0)=0$</td></tr>
+        <tr><td>Extrempunkt im Ursprung</td><td>$f(0)=0$ und $f'(0)=0$</td></tr>
+        <tr><td>Symmetrie zur $y$-Achse</td><td>nur gerade Potenzen ($b=d=\cdots=0$)</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>Vorgehen:</strong> Ansatz mit unbekannten Koeffizienten hinschreiben, Ableitungen bilden, Bedingungen als Gleichungen notieren, lineares Gleichungssystem lösen, Funktionsterm aufschreiben und mit einer Probe kontrollieren.</p>
+
+    <!-- ================= 6 INTEGRAL ================= -->
+    <h2 id="integral"><span class="num">Abschnitt 6</span>Integral und Flächeninhalte</h2>
+
+    <h3>6.1 Stammfunktion und Hauptsatz</h3>
+    <p>Eine Stammfunktion $F$ erfüllt $F'(x)=f(x)$. Für ganzrationale Funktionen gilt die Potenzregel rückwärts:</p>
+    $$\int x^n\,dx=\frac{1}{n+1}x^{n+1}+C\qquad(n\neq-1).$$
+    <p>Der <strong>Hauptsatz der Differential- und Integralrechnung</strong> verbindet Fläche und Ableitung:</p>
+    $$\int_a^b f(x)\,dx=F(b)-F(a).$$
+    <p>Wichtige Regeln: $\int (u\pm v)\,dx=\int u\,dx\pm\int v\,dx$ und $\int c\cdot u\,dx=c\int u\,dx$.</p>
+
+    <h3>6.2 Orientierter Flächeninhalt</h3>
     <ul>
-      <li>Extrempunkte: notwendiges Kriterium $f'(x)=0$ und hinreichendes Kriterium (Vorzeichenwechsel von $f'$ bzw. $f''(x)\neq0$)</li>
-      <li>Wendepunkte: $f''(x)=0$ mit Vorzeichenwechsel von $f''$</li>
-      <li>Anwendung der Ableitungsregeln: Potenz-, Faktor-, Summen-, Produkt-, Quotienten- und Kettenregel</li>
-      <li>Bestimmung von Funktionstermen aus gegebenen Eigenschaften</li>
+      <li>Flächen <em>oberhalb</em> der $x$-Achse zählen positiv, <em>unterhalb</em> negativ.</li>
+      <li>Das Integral ist der <strong>orientierte</strong> Flächeninhalt; das Vorzeichen gibt an, welcher Anteil überwiegt.</li>
+      <li>Der <strong>geometrische</strong> (absolute) Flächeninhalt zwischen Graph und $x$-Achse wird mit den Nullstellen stückweise berechnet:
+      $A=\left|\int_a^{c}f(x)\,dx\right|+\left|\int_c^{b}f(x)\,dx\right|$.</li>
+      <li><strong>Fläche zwischen zwei Graphen</strong> auf $[a;b]$: $A=\displaystyle\int_a^b\left(f(x)-g(x)\right)dx$, wenn $f$ oberhalb von $g$ verläuft. Bestimme zuerst die Schnittstellen.</li>
     </ul>
 
-    <h3>Splines (MMS)</h3>
+    <h3>6.3 Integration von Exponentialfunktionen</h3>
     <ul>
-      <li>Stückweise zusammengesetzte Funktionen aus Polynomen niedrigen Grades</li>
-      <li>Aufstellen über Bedingungen (Werte, Steigungen, Krümmungen an den Stützstellen)</li>
+      <li>$\int e^{kx}\,dx=\dfrac{1}{k}e^{kx}+C$.</li>
+      <li>Für $\int x\cdot e^{kx}\,dx$ (z. B. bei $(x+a)e^{-x/3}$) braucht man <strong>partielle Integration</strong> – im oHiMi nicht gefordert, mit MMS erlaubt:
+      $\int u\cdot v'\,dx=uv-\int u'v\,dx$.</li>
     </ul>
 
-    <h3>Integral</h3>
+    <!-- ================= 7 REKONSTRUKTION ================= -->
+    <h2 id="rekonstruktion"><span class="num">Abschnitt 7</span>Rekonstruktion von Beständen</h2>
+
+    <p>Ist nicht der Bestand $f$, sondern seine <strong>Änderungsrate</strong> $f'$ gegeben, erhält man den Bestand durch Integration</p>
+    $$f(x)=\int f'(x)\,dx.$$
+    <p>Die Integrationskonstante $C$ wird aus einer <strong>Anfangsbedingung</strong> bestimmt (z. B. $f(0)=c_0$, „Becken ist zu Beginn leer“).</p>
+
+    <div class="merk">
+      <h4>Zusammenhang</h4>
+      <ul>
+        <li>Gesamtänderung auf $[a;b]$: $\displaystyle\int_a^b f'(x)\,dx=f(b)-f(a)$.</li>
+        <li>Das Integral der Änderungsrate ist die Differenz der Bestände – nicht der Bestand selbst.</li>
+        <li>Die Änderungsrate kann ihr Vorzeichen wechseln: $f'&gt;0$ → Bestand wächst, $f'&lt;0$ → nimmt ab.</li>
+      </ul>
+    </div>
+
+    <h3>Mittelwert einer Funktion</h3>
+    <p>Der <strong>Mittelwert</strong> von $f$ auf $[a;b]$ ist</p>
+    $$\bar f=\frac{1}{b-a}\int_a^b f(x)\,dx.$$
+    <p>Bei einer Änderungsrate ist das die mittlere Änderungsrate (z. B. durchschnittliche Zuflussrate).</p>
+
+    <!-- ================= 8 ANWENDUNGEN ================= -->
+    <h2 id="anwendungen"><span class="num">Abschnitt 8</span>Anwendungen mit vorgegebenen Formeln</h2>
+
+    <p>Im Aufgabenteil B (MMS) können Anwendungen mit einer <strong>vorgegebenen Formel</strong> vorkommen. Du musst dann nicht die Formel herleiten, aber sie korrekt mit der Funktion füllen und mit dem CAS auswerten.</p>
+
+    <h3>8.1 Bogenlänge</h3>
+    $$\text{Die Länge des Graphen von }f\text{ über }[a;b]\text{ ist}\qquad L=\int_a^b\sqrt{1+(f'(x))^2}\,dx.$$
     <ul>
-      <li>Deutung und Anwendung des Integrals</li>
-      <li>Integrationsregeln und -verfahren (oHiMi: <em>ohne</em> partielle Integration und Substitution)</li>
-      <li>Orientierter Flächeninhalt; Flächeninhalt zwischen Graphen</li>
-      <li>Integral als aus Änderungen rekonstruierter Bestand</li>
-      <li>Anwendungen der Integration bei vorgegebenen Formeln (z. B. Mittelwert, Bogenlänge)</li>
+      <li>Zuerst $f'(x)$ berechnen und quadrieren.</li>
+      <li>Das Wurzelintegral wird meist numerisch mit dem CAS bestimmt (<code>Integral(√(1 + f'(x)^2), a, b)</code>).</li>
+      <li>Ergebnis auf sinnvolle Stellen runden und mit Einheit angeben.</li>
     </ul>
 
-    <h2 id="stand"><span class="num">Status</span>Bearbeitungsstand</h2>
+    <h3>8.2 Weitere typische Anwendungen</h3>
     <ul>
-      <li>☐ Formelsammlung der Ableitungs- und Integrationsregeln</li>
-      <li>☐ Kurvendiskussion Schritt für Schritt</li>
-      <li>☐ Aufgaben Aufgabenteil A (ohne Hilfsmittel) mit Zufallsgenerator</li>
-      <li>☐ Aufgaben Aufgabenteil B (mit GeoGebra CAS) mit Zufallsgenerator</li>
+      <li><strong>Mittelwert:</strong> $\bar f=\dfrac{1}{b-a}\int_a^b f(x)\,dx$ (siehe Abschnitt 7).</li>
+      <li><strong>Gesamtänderung / Bilanz:</strong> $\displaystyle\int_a^b r(x)\,dx$ einer Rate.</li>
+      <li><strong>Rotationsvolumen</strong> (falls vorgegeben): $V=\pi\displaystyle\int_a^b (f(x))^2\,dx$.</li>
+      <li><strong>Schwerpunkt / Schwerlinie</strong> (falls vorgegeben): Formeln mit $x\cdot f(x)$.</li>
     </ul>
+
+    <!-- ================= 9 SPLINES ================= -->
+    <h2 id="splines"><span class="num">Abschnitt 9</span>Splines (MMS)</h2>
+
+    <p>Ein <strong>Spline</strong> ist eine abschnittsweise definierte Funktion, die sich aus Polynomen niedrigen Grades zusammensetzt. An den Nahtstellen („Knoten“) werden die Teilstücke optimal aneinandergekoppelt.</p>
+
+    <div class="merk">
+      <h4>Glattheit an der Nahtstelle $x=s$</h4>
+      <ul>
+        <li><strong>$C^0$</strong> (stetig): $f_1(s)=f_2(s)$ – kein Sprung.</li>
+        <li><strong>$C^1$</strong> (differenzierbar): zusätzlich $f_1'(s)=f_2'(s)$ – kein Knick (gleiche Steigung).</li>
+        <li><strong>$C^2$</strong> (zweimal stetig differenzierbar): zusätzlich $f_1''(s)=f_2''(s)$ – kein Krümmungssprung („glatter Übergang“).</li>
+      </ul>
+    </div>
+
+    <h3>Vorgehen beim Aufstellen</h3>
+    <ol>
+      <li>Ansatz für jedes Teilstück mit unbekannten Koeffizienten aufstellen (Grad nach Aufgabenstellung, z. B. quadratisch links, kubisch rechts).</li>
+      <li>Bedingungen notieren: Stetigkeit, Differenzierbarkeit, Krümmung an der Nahtstelle und ggf. Randbedingungen (Wert/Steigung an den Enden).</li>
+      <li>Lineares Gleichungssystem lösen (im Teil B mit dem CAS, z. B. <code>Löse({…},{A,B,C})</code>).</li>
+      <li>Probe: Setze die Nahtstelle in beide Funktionen und Ableitungen ein.</li>
+    </ol>
+
+    <h3>Typische Anwendung: Trassierung</h3>
+    <p>Streckenführungen (Straßen, Achterbahnen) werden aus Geraden- und Parabel-/Kubikstücken so zusammengesetzt, dass an den Übergängen kein Knick und keine Krümmungsänderung entsteht. Der Übergang wird durch $C^1$- bzw. $C^2$-Bedingungen beschrieben.</p>
+
+    <!-- ================= 10 CAS ================= -->
+    <h2 id="cas"><span class="num">Abschnitt 10</span>Arbeiten mit dem GeoGebra CAS</h2>
+
+    <p>Im Aufgabenteil B darf der GeoGebra CAS-Rechner verwendet werden. Die Rechenbefehle sind schnell getippt – der <strong>Lösungsweg</strong> (Ansatz, Bedingungen, Zwischenschritte) muss aber dokumentiert werden.</p>
+
+    <table>
+      <thead><tr><th>Was du brauchst</th><th>Eingabe im CAS</th></tr></thead>
+      <tbody>
+        <tr><td>Funktion definieren</td><td><code>f(x) := x^3 - 3x^2 + 2</code></td></tr>
+        <tr><td>Ableitung</td><td><code>Ableitung(f)</code> oder <code>f'(x)</code></td></tr>
+        <tr><td>Löse Gleichung</td><td><code>Löse(f'(x) = 0, x)</code></td></tr>
+        <tr><td>Nullstellen</td><td><code>Nullstelle(f)</code></td></tr>
+        <tr><td>Bestimmtes Integral</td><td><code>Integral(f, a, b)</code></td></tr>
+        <tr><td>Stammfunktion</td><td><code>Stammfunktion(f)</code></td></tr>
+        <tr><td>Numerisches Integral</td><td><code>Integral(√(1 + f'(x)^2), a, b)</code></td></tr>
+        <tr><td>Gleichungssystem lösen</td><td><code>Löse({f(0) = 1, f'(0) = 0}, {a, b})</code></td></tr>
+        <tr><td>Runden</td><td><code>Numerisch(Ergebnis, 2)</code></td></tr>
+        <tr><td>Tangente</td><td><code>Tangente(x0, f)</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="hinweis">
+      <strong>Typische CAS-Fehler:</strong>
+      <ul>
+        <li><strong>Bruch statt Dezimal:</strong> <code>1/3</code> statt <code>0.33</code> tippen; mit <code>Numerisch(…, 2)</code> erst am Ende runden.</li>
+        <li><strong>Definitionsmenge vergessen:</strong> Bei Anwendungen nur den sinnvollen Bereich betrachten (z. B. $x\ge0$).</li>
+        <li><strong>Nur Ergebnis abschreiben:</strong> Der Ansatz („Produktregel“, „Stammfunktion“, „C²-Bedingungen“) muss in der Klausur auf Papier stehen.</li>
+        <li><strong>Probe vergessen:</strong> Ableitung der Stammfunktion prüfen oder Lösung in die Bedingung einsetzen – kostet nur eine Zeile.</li>
+      </ul>
+    </div>
+
+    <!-- ================= 11 AUFGABEN ================= -->
+    <h2 id="aufgaben"><span class="num">Abschnitt 11</span>Aufgaben mit Lösungsweg</h2>
+
+    <p>Die Aufgaben sind im Stil der zentralen Abiturprüfung formuliert (Operatoren, Punkteverteilung, Wahlaufgaben). <strong>Jede Aufgabe zieht bei jedem Aufruf neue Zahlen</strong> – mit „Neue Zahlen“ bekommst du eine Variante derselben Aufgabe, mit „Lösung anzeigen“ den vollständigen Lösungsweg.</p>
+
+    <div class="merk">
+      <h4>So übst du</h4>
+      <ol>
+        <li>Aufgabe lesen und <strong>zuerst ohne Hilfsmittel</strong> auf Papier rechnen.</li>
+        <li>Ergebnis mit der Lösung vergleichen – nicht nur das Endergebnis, sondern auch die Zwischenschritte.</li>
+        <li>„Neue Zahlen“ drücken und die Aufgabe erneut rechnen, bis der Weg sitzt.</li>
+        <li>Im Aufgabenteil B zusätzlich mit dem GeoGebra CAS nachrechnen.</li>
+      </ol>
+    </div>
+
+    <h3 id="teil-a">Aufgabenteil A – ohne Hilfsmittel (oHiMi)</h3>
+    <p class="small">Im Abitur: vier Pflichtaufgaben und vier Wahlaufgaben (zwei aus vier, beliebig wählen) – je 5 Bewertungseinheiten. Hier: A 1–A 4 Pflicht, A 5–A 8 Wahl.</p>
+    <p><button type="button" id="alle-neu" class="no-print">Alle Aufgaben neu mischen</button></p>
+    <div data-task="an-a1"></div>
+    <div data-task="an-a2"></div>
+    <div data-task="an-a3"></div>
+    <div data-task="an-a4"></div>
+    <div data-task="an-a5"></div>
+    <div data-task="an-a6"></div>
+    <div data-task="an-a7"></div>
+    <div data-task="an-a8"></div>
+
+    <h3 id="teil-b">Aufgabenteil B – mit Hilfsmitteln (MMS)</h3>
+    <p class="small">Im Abitur: drei Pflichtaufgaben (Analysis, Stochastik, Analytische Geometrie / Lineare Algebra), je 30 Bewertungseinheiten, Bearbeitung mit GeoGebra CAS und Formelsammlung.</p>
+    <div data-task="an-b1"></div>
+    <div data-task="an-b2"></div>
+    <div data-task="an-b3"></div>
+
+    <!-- ================= 12 TIPPS ================= -->
+    <h2 id="tipps"><span class="num">Abschnitt 12</span>Prüfungstipps und typische Fehler</h2>
+
+    <h3>12.1 Häufige Fehler</h3>
+    <ul>
+      <li><strong>Produktregel:</strong> $u'v+uv'$ – nicht $u'v'$ und nicht die innere Ableitung vergessen.</li>
+      <li><strong>Kettenregel:</strong> Bei $e^{g(x)}$ immer $g'(x)$ als Faktor mitnehmen.</li>
+      <li><strong>Extrempunkt:</strong> $f'(x)=0$ allein reicht nicht – Art mit $f''$ oder Vorzeichenwechsel prüfen.</li>
+      <li><strong>Wendepunkt:</strong> $f''(x)=0$ und $f'''(x)\neq0$ (oder Vorzeichenwechsel) – sonst keine Wendestelle.</li>
+      <li><strong>Stammfunktion:</strong> Innere Ableitung nicht vergessen: $\int e^{kx}\,dx=\tfrac1k e^{kx}+C$.</li>
+      <li><strong>Fläche zwischen Graphen:</strong> Ober- und Unterfunktion bestimmen; Schnittstellen zuerst berechnen.</li>
+      <li><strong>Orientierter vs. geometrischer Flächeninhalt:</strong> Bei Flächen unterhalb der $x$-Achse Betrag nehmen bzw. stückweise integrieren.</li>
+      <li><strong>Rekonstruktion:</strong> Die Integrationskonstante $C$ aus der Anfangsbedingung bestimmen.</li>
+      <li><strong>Runden:</strong> Zwischenergebnisse exakt lassen und erst am Ende auf sinnvolle Stellen runden.</li>
+      <li><strong>CAS-Dokumentation:</strong> Ansatz und Zwischenschritte aufschreiben – nur das CAS-Ergebnis genügt nicht.</li>
+    </ul>
+
+    <h3>12.2 Zeitmanagement</h3>
+    <ul>
+      <li>Teil A zuerst bearbeiten, aber nicht zu lange an einer Aufgabe hängen bleiben (5 BE ≈ kurze Rechnung).</li>
+      <li>Im Teil B die drei Aufgaben gleichwertig behandeln; die Analysis-Aufgabe zuerst strukturiert aufsetzen (Ableitungen, Bedingungen).</li>
+      <li>Zwischenergebnisse, die für Folgeaufgaben nötig sind, deutlich hinschreiben (Folgefehler!).</li>
+    </ul>
+
   </main>
 </div>
 
 <footer class="site-foot">
-  <span>Abitur 2027 · WLK Mathematik (Technik) · Analysis</span>
+  <span>Abitur 2027 · WLK Mathematik (Technik) · Grundlage: Abiturvorgaben 2027 und Konstruktionsvorgaben 2027 (Standardsicherung NRW)</span>
   <span>Übungsmaterial – keine Originalaufgaben</span>
 </footer>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/tasks-analysis.js"></script>
+<script src="../assets/app.js"></script>
 </body>
 </html>

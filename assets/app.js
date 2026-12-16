@@ -48,7 +48,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     renderMath(document.body);
-    const tasks = window.MATRIX_TASKS || [];
+    const tasks = [].concat(window.MATRIX_TASKS || [], window.ANALYSIS_TASKS || []);
     const hosts = [];
     tasks.forEach((task) => {
       const host = document.querySelector(`[data-task="${task.id}"]`);

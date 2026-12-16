@@ -1,6 +1,9 @@
 /* Selbsttest der Aufgabengeneratoren: node tests/check.js */
 require("../assets/lib.js");
-const tasks = require("../assets/tasks-matrizen.js");
+const tasks = [].concat(
+  require("../assets/tasks-matrizen.js"),
+  require("../assets/tasks-analysis.js")
+);
 
 const RUNS = 300;
 let errors = 0;
