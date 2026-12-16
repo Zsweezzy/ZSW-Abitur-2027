@@ -4,6 +4,8 @@ Lern-Website für die zentrale Abiturprüfung 2027 im Weiteren Leistungskursfach
 Mathematik (Fachbereich Technik): Theorie, Formeln (KaTeX) und Aufgaben mit
 Lösungsweg und Zufallsgenerator.
 
+**Live:** https://zsweezzy.github.io/ZSW-Abitur-2027/ (GitHub Pages, wird bei jedem Push auf `main` aktualisiert)
+
 ## Öffnen
 
 `index.html` im Browser öffnen – fertig. Kein Build, kein Server nötig;
@@ -20,15 +22,16 @@ python3 -m http.server 8000
 | Seite | Inhalt | Status |
 |---|---|---|
 | `index.html` | Überblick, Prüfungsaufbau, Quellen | fertig |
-| `matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), CAS-Hilfe, Prüfungstipps | fertig |
-| `analysis.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
-| `vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
-| `stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+| `themen/matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), CAS-Hilfe, Prüfungstipps | fertig |
+| `themen/analysis.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+| `themen/vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+| `themen/stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
 
 ## Aufbau
 
 ```
-index.html, matrizen.html, ...   Seiten (statisches HTML)
+index.html                       Startseite (statisches HTML)
+themen/                          Themenseiten (Matrizen, Analysis, Vektoren, Stochastik)
 assets/style.css                 Klausur-Optik, Druck-Layout
 assets/lib.js                    Mathe-Helfer: Zufall, Brüche, Matrizen, Gauß, LaTeX
 assets/tasks-matrizen.js         Aufgabengeneratoren für Matrizen
