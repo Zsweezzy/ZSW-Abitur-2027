@@ -1,0 +1,10 @@
+# System- und Editor-Dateien
+.DS_Store
+*.log
+*.swp
+.idea/
+.vscode/
+.directory
+
+# Lehrkraft-Material und Videos (nicht ins Repo)
+USEFULL/

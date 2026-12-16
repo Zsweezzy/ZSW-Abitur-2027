@@ -1,0 +1,75 @@
+# ZSW ABITUR – Mathematik (WLK Technik, NRW 2027)
+
+Lern-Website für die zentrale Abiturprüfung 2027 im Weiteren Leistungskursfach
+Mathematik (Fachbereich Technik): Theorie, Formeln (KaTeX) und Aufgaben mit
+Lösungsweg und Zufallsgenerator.
+
+## Öffnen
+
+`index.html` im Browser öffnen – fertig. Kein Build, kein Server nötig;
+KaTeX liegt lokal in `vendor/katex/` (funktioniert also auch offline).
+
+Zum lokalen Ausliefern (z. B. für Tests):
+
+```sh
+python3 -m http.server 8000
+```
+
+## Stand
+
+| Seite | Inhalt | Status |
+|---|---|---|
+| `index.html` | Überblick, Prüfungsaufbau, Quellen | fertig |
+| `matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), CAS-Hilfe, Prüfungstipps | fertig |
+| `analysis.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+| `vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+| `stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+
+## Aufbau
+
+```
+index.html, matrizen.html, ...   Seiten (statisches HTML)
+assets/style.css                 Klausur-Optik, Druck-Layout
+assets/lib.js                    Mathe-Helfer: Zufall, Brüche, Matrizen, Gauß, LaTeX
+assets/tasks-matrizen.js         Aufgabengeneratoren für Matrizen
+assets/app.js                    Rendern der Aufgaben, Lösung aufklappen, KaTeX
+vendor/katex/                    KaTeX 0.16.11 (lokal)
+tests/check.js                   Selbsttest der Generatoren (Node)
+USEFULL/                         Vorgaben, Notizen, Material der Lehrkraft
+```
+
+## Aufgaben
+
+Jede Aufgabe ist ein Generator in `assets/tasks-matrizen.js`:
+
+```js
+{ id: "a1", teil: "A", nr: "1.1", typ: "Pflichtaufgabe",
+  titel: "...", thema: "...", gen: genA1 }
+```
+
+`gen()` zieht Zufallszahlen, rechnet die Lösung mit und liefert
+`{ aufgabe, loesung }` als HTML mit `$...$`-Formeln (KaTeX).
+
+- **Teil A**: ohne Hilfsmittel, 5 BE pro Aufgabe (4 Pflicht + 4 Wahl).
+- **Teil B**: mit MMS/GeoGebra CAS, 30 BE pro Aufgabe.
+
+Eine Aufgabe einbinden: `<div data-task="a1"></div>` auf der Seite und die
+Generator-ID in `TASKS` registrieren. „Neue Zahlen“ erzeugt eine Variante
+derselben Aufgabe.
+
+## Test
+
+```sh
+node tests/check.js
+```
+
+Lässt jede Aufgabe 300-mal durchlaufen und prüft auf kaputte Werte,
+unpaarige `$`-Delimiter und unausgeglichene Klammern/LaTeX-Umgebungen.
+
+## Quellen
+
+- Abiturvorgaben 2027 und Konstruktionsvorgaben 2027 (Standardsicherung NRW),
+  Aufgabenvorlagen 2027 A/B, Bildungsstandards Mathematik: `USEFULL/`
+- Notizen und Material der Lehrkraft: `USEFULL/Vektoren .pdf`, `USEFULL/Matrizen/`
+
+Alle Aufgaben sind selbst erstellt – keine Original-Prüfungsaufgaben.

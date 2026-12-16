@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matrizen &amp; lineare Abbildungen · Abitur 2027 · WLK Mathematik (Technik)</title>
+  <meta name="description" content="Matrizen und lineare Abbildungen für das Abitur NRW 2027 im Weiteren Leistungskurs Mathematik (Technik): Theorie, Formeln, Aufgaben mit Lösungsweg und Zufallsgenerator, GeoGebra CAS.">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="eyebrow">
+    <span>Zentrale Abiturprüfung 2027 · Berufliches Gymnasium</span>
+    <span>Weiteres Leistungskursfach Mathematik · Fachbereich Technik</span>
+  </div>
+  <h1>Matrizen und lineare Abbildungen</h1>
+  <p class="subtitle">Theorie, Formeln, Prüfungsaufgaben mit Lösungsweg und Zufallsgenerator zum Üben.</p>
+  <div class="rule-double"></div>
+</header>
+
+<nav class="topnav" aria-label="Fächer">
+  <ul>
+    <li><a href="index.html">Start</a></li>
+    <li><a href="matrizen.html" aria-current="page">Matrizen</a></li>
+    <li><a href="analysis.html">Analysis</a></li>
+    <li><a href="vektoren.html">Vektoren &amp; Geometrie</a></li>
+    <li><a href="stochastik.html">Stochastik</a></li>
+  </ul>
+</nav>
+
+<div class="shell">
+
+  <aside class="toc" aria-label="Inhalt">
+    <p>Inhalt</p>
+    <ol>
+      <li><a href="#grundlagen">1 Grundlagen</a></li>
+      <li><a href="#determinante">2 Determinante</a></li>
+      <li><a href="#lgs">3 Lineare Gleichungssysteme</a></li>
+      <li><a href="#ebene">4 Abbildungen in der Ebene</a></li>
+      <li><a href="#affin">5 Affine Abbildungen</a></li>
+      <li><a href="#verkettung">6 Verkettung &amp; Umkehrung</a></li>
+      <li><a href="#raum">7 Abbildungen im Raum</a></li>
+      <li><a href="#anwendungen">8 Anwendungen</a></li>
+      <li><a href="#cas">9 GeoGebra CAS</a></li>
+      <li><a href="#aufgaben">10 Aufgaben</a></li>
+      <li><a href="#tipps">11 Prüfungstipps</a></li>
+    </ol>
+  </aside>
+
+  <main>
+
+    <!-- ================= 1 GRUNDLAGEN ================= -->
+    <h2 id="grundlagen"><span class="num">Abschnitt 1</span>Grundlagen der Matrizenrechnung</h2>
+
+    <h3>1.1 Begriff und Schreibweise</h3>
+    <p>Eine <strong>Matrix</strong> $A$ ist ein rechteckiges Schema von Zahlen mit $m$ Zeilen und $n$ Spalten.
+    Man nennt sie eine $m\times n$-Matrix und schreibt</p>
+    $$A=(a_{ij})=\begin{pmatrix}a_{11}&a_{12}&\cdots&a_{1n}\\a_{21}&a_{22}&\cdots&a_{2n}\\\vdots&\vdots&&\vdots\\a_{m1}&a_{m2}&\cdots&a_{mn}\end{pmatrix}.$$
+    <ul>
+      <li>$a_{ij}$ ist der Eintrag in der $i$-ten Zeile und $j$-ten Spalte.</li>
+      <li>Hat $A$ genauso viele Zeilen wie Spalten ($m=n$), heißt $A$ <strong>quadratisch</strong>.</li>
+      <li>Ein <strong>Spaltenvektor</strong> ist eine $n\times1$-Matrix, ein <strong>Zeilenvektor</strong> eine $1\times n$-Matrix.</li>
+      <li>Zwei Matrizen sind gleich, wenn sie dasselbe Format haben und in jedem Eintrag übereinstimmen.</li>
+    </ul>
+
+    <h3>1.2 Addition und Skalarmultiplikation</h3>
+    <p>Addieren darf man nur Matrizen <em>gleichen Formats</em>: Eintrag für Eintrag.</p>
+    $$\begin{pmatrix}a&b\\c&d\end{pmatrix}+\begin{pmatrix}e&f\\g&h\end{pmatrix}=\begin{pmatrix}a+e&b+f\\c+g&d+h\end{pmatrix},\qquad
+    \lambda\cdot\begin{pmatrix}a&b\\c&d\end{pmatrix}=\begin{pmatrix}\lambda a&\lambda b\\\lambda c&\lambda d\end{pmatrix}.$$
+    <p>Es gelten das Kommutativ- und Assoziativgesetz der Addition sowie die Distributivgesetze. Die Nullmatrix $0$ ist das neutrale Element.</p>
+
+    <h3>1.3 Matrizenmultiplikation</h3>
+    <p>Das Produkt $C=A\cdot B$ ist nur definiert, wenn die <strong>Spaltenzahl von $A$</strong> gleich der <strong>Zeilenzahl von $B$</strong> ist.
+    Ist $A$ eine $m\times k$-Matrix und $B$ eine $k\times n$-Matrix, so ist $C$ eine $m\times n$-Matrix mit</p>
+    $$c_{ij}=a_{i1}b_{1j}+a_{i2}b_{2j}+\cdots+a_{ik}b_{kj}.$$
+    <div class="merk">
+      <h4>Merke</h4>
+      <p><strong>Zeile mal Spalte:</strong> $c_{ij}$ ist das Skalarprodukt der $i$-ten Zeile von $A$ mit der $j$-ten Spalte von $B$.</p>
+      $$A\cdot B=\begin{pmatrix}1&2\\3&4\end{pmatrix}\cdot\begin{pmatrix}5&6\\7&8\end{pmatrix}=\begin{pmatrix}1\cdot5+2\cdot7&1\cdot6+2\cdot8\\3\cdot5+4\cdot7&3\cdot6+4\cdot8\end{pmatrix}=\begin{pmatrix}19&22\\43&50\end{pmatrix}$$
+    </div>
+    <p><strong>Wichtig:</strong> Die Multiplikation ist im Allgemeinen <strong>nicht kommutativ</strong>: $A\cdot B\neq B\cdot A$.
+    Beide Produkte können sogar verschieden groß sein. Auch $A\cdot B=0$ ist möglich, obwohl weder $A$ noch $B$ die Nullmatrix ist.</p>
+    <p>Es gelten:</p>
+    <ul>
+      <li>Assoziativgesetz: $(A\cdot B)\cdot C=A\cdot(B\cdot C)$</li>
+      <li>Distributivgesetze: $A\cdot(B+C)=A\cdot B+A\cdot C$ und $(A+B)\cdot C=A\cdot C+B\cdot C$</li>
+      <li>$A\cdot E=A$ und $E\cdot A=A$ (Einheitsmatrix passenden Formats)</li>
+      <li>Für die Transponierte gilt $(A\cdot B)^T=B^T\cdot A^T$.</li>
+    </ul>
+    <p>Die <strong>Einheitsmatrix</strong> $E$ hat auf der Hauptdiagonalen lauter Einsen und sonst Nullen:</p>
+    $$E_2=\begin{pmatrix}1&0\\0&1\end{pmatrix},\qquad E_3=\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}.$$
+
+    <!-- ================= 2 DETERMINANTE ================= -->
+    <h2 id="determinante"><span class="num">Abschnitt 2</span>Determinante</h2>
+
+    <p>Die Determinante ist eine Kennzahl einer quadratischen Matrix. Sie entscheidet über Umkehrbarkeit und beschreibt Flächen- bzw. Volumenverhältnisse.</p>
+
+    <h3>2.1 $2\times2$-Matrizen</h3>
+    $$\det(A)=\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc.$$
+
+    <h3>2.2 $3\times3$-Matrizen: Regel von Sarrus</h3>
+    <p>Die ersten beiden Spalten werden rechts an die Matrix angehängt. Dann gilt:</p>
+    $$\det(A)=aei+bfg+cdh-ceg-bdi-afh$$
+    <p>für $A=\begin{pmatrix}a&b&c\\d&e&f\\g&h&i\end{pmatrix}$. Die drei Hauptdiagonalprodukte werden addiert, die drei Nebendiagonalprodukte subtrahiert.</p>
+    <div class="hinweis">
+      <strong>Achtung:</strong> Die Regel von Sarrus funktioniert <em>nur</em> für $3\times3$-Matrizen – nicht für $4\times4$ oder größere.
+    </div>
+
+    <h3>2.3 Eigenschaften und Bedeutung</h3>
+    <ul>
+      <li>$\det(A\cdot B)=\det(A)\cdot\det(B)$</li>
+      <li>$\det(A)=\det(A^T)$</li>
+      <li>$\det(A^{-1})=\dfrac{1}{\det(A)}$ (falls $A$ invertierbar)</li>
+      <li>$\det(E)=1$; $\det(\lambda A)=\lambda^n\det(A)$ für $n\times n$-Matrizen</li>
+      <li>Vertauscht man zwei Zeilen (oder Spalten), ändert sich das Vorzeichen von $\det(A)$.</li>
+    </ul>
+    <p><strong>Geometrische Deutung:</strong> Die zugehörige Abbildung multipliziert Flächeninhalte (in 2D) bzw. Volumina (in 3D) mit dem Faktor $|\det(A)|$. Das Vorzeichen gibt die Orientierung an (negativ = Umklappung).</p>
+    <div class="merk">
+      <h4>Zentraler Zusammenhang</h4>
+      <p>Für eine quadratische Matrix $A$ sind äquivalent:</p>
+      <ul>
+        <li>$\det(A)\neq0$</li>
+        <li>$A$ ist invertierbar (umkehrbare Abbildung)</li>
+        <li>die Spaltenvektoren von $A$ sind linear unabhängig</li>
+        <li>das Gleichungssystem $A\vec x=\vec b$ ist für jedes $\vec b$ eindeutig lösbar.</li>
+      </ul>
+      <p>Ist $\det(A)=0$, heißt $A$ <em>singulär</em>; die Abbildung ist nicht umkehrbar (Kern enthält vom Nullvektor verschiedene Vektoren, das Bild ist „zusammengeschrumpft“).</p>
+    </div>
+
+    <!-- ================= 3 LGS ================= -->
+    <h2 id="lgs"><span class="num">Abschnitt 3</span>Lineare Gleichungssysteme</h2>
+
+    <p>Ein lineares Gleichungssystem mit $n$ Gleichungen und $n$ Variablen lässt sich schreiben als $A\vec x=\vec b$. Zwei Wege führen zum Ziel:</p>
+    <ol>
+      <li><strong>Matrix-Methode:</strong> Ist $A$ invertierbar ($\det(A)\neq0$), dann gilt $\vec x=A^{-1}\vec b$ (besonders günstig bei $2\times2$).</li>
+      <li><strong>Gauß-Algorithmus:</strong> Umformen der erweiterten Koeffizientenmatrix $(A\mid\vec b)$ auf Stufenform (auch bei $3\times3$ ohne Taschenrechner gut machbar).</li>
+    </ol>
+
+    <h3>3.1 Gauß-Algorithmus</h3>
+    <p>Erlaubte Zeilenumformungen der erweiterten Matrix $(A\mid\vec b)$:</p>
+    <ul>
+      <li>zwei Zeilen vertauschen,</li>
+      <li>eine Zeile mit einer Zahl $\lambda\neq0$ multiplizieren,</li>
+      <li>ein Vielfaches einer Zeile zu einer anderen Zeile addieren.</li>
+    </ul>
+    <p>Ziel ist die <strong>Stufenform</strong>: unterhalb der Hauptdiagonalen stehen Nullen. Danach löst man von unten nach oben (Rückwärtssubstitution).</p>
+    <div class="merk">
+      <h4>Schema</h4>
+      <p>$\left(\begin{array}{ccc|c}2&1&-1&3\\0&3&2&-1\\0&0&-4&8\end{array}\right)$ &nbsp;→&nbsp; Zeile III: $-4x_3=8\Rightarrow x_3=-2$; einsetzen in II: $3x_2+2(-2)=-1\Rightarrow x_2=1$; einsetzen in I: $2x_1+1-(-2)=3\Rightarrow x_1=0$.</p>
+    </div>
+
+    <h3>3.2 Lösbarkeitsfälle</h3>
+    <ul>
+      <li>Eindeutige Lösung: Am Ende stehen $n$ Gleichungen mit $n$ Unbekannten, $\det(A)\neq0$. Geometrisch: ein Schnittpunkt (2D) bzw. ein Punkt (3D).</li>
+      <li>Keine Lösung: Es entsteht eine Zeile $0= c$ mit $c\neq0$ (parallele Gerade/Ebenen).</li>
+      <li>Unendlich viele Lösungen: Es entsteht eine Nullzeile $0=0$; eine Variable wird frei gewählt (Schnittgerade/-ebene).</li>
+    </ul>
+
+    <!-- ================= 4 ABBILDUNGEN EBENE ================= -->
+    <h2 id="ebene"><span class="num">Abschnitt 4</span>Lineare Abbildungen in der Ebene</h2>
+
+    <p>Eine Abbildung $f:\mathbb R^2\to\mathbb R^2$ heißt <strong>linear</strong>, wenn für alle Vektoren $\vec u,\vec v$ und alle $\lambda\in\mathbb R$ gilt:</p>
+    $$f(\vec u+\vec v)=f(\vec u)+f(\vec v),\qquad f(\lambda\vec u)=\lambda f(\vec u).$$
+    <p>Jede lineare Abbildung lässt sich durch eine Matrix beschreiben: $f(\vec x)=A\vec x$. Dabei gilt $f(\vec 0)=\vec 0$ (der Ursprung ist immer Fixpunkt).</p>
+
+    <div class="merk">
+      <h4>Abbildungsmatrix aufstellen</h4>
+      <p>Die <strong>Spalten</strong> der Abbildungsmatrix sind die <strong>Bilder der Einheitsvektoren</strong>:</p>
+      $$A=\begin{pmatrix}f(\vec e_1) & f(\vec e_2)\end{pmatrix}=\begin{pmatrix}\vec e_1' & \vec e_2'\end{pmatrix}.$$
+      <p>Also: $f(\vec e_1)$ steht in der ersten Spalte, $f(\vec e_2)$ in der zweiten Spalte.</p>
+    </div>
+
+    <h3>4.1 Die wichtigsten Abbildungsmatrizen</h3>
+    <table>
+      <thead><tr><th>Abbildung</th><th>Matrix</th><th>$\det$</th></tr></thead>
+      <tbody>
+        <tr><td>Drehung um $\alpha$ gegen den Uhrzeigersinn um den Ursprung</td><td>$\begin{pmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{pmatrix}$</td><td class="mid">$1$</td></tr>
+        <tr><td>Spiegelung an der $x$-Achse</td><td>$\begin{pmatrix}1&0\\0&-1\end{pmatrix}$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Spiegelung an der $y$-Achse</td><td>$\begin{pmatrix}-1&0\\0&1\end{pmatrix}$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Punktspiegelung am Ursprung</td><td>$\begin{pmatrix}-1&0\\0&-1\end{pmatrix}=-E$</td><td class="mid">$1$</td></tr>
+        <tr><td>Spiegelung an der Geraden $y=x$</td><td>$\begin{pmatrix}0&1\\1&0\end{pmatrix}$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Spiegelung an der Geraden $y=-x$</td><td>$\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Zentrische Streckung mit Faktor $k$</td><td>$\begin{pmatrix}k&0\\0&k\end{pmatrix}=kE$</td><td class="mid">$k^2$</td></tr>
+        <tr><td>Streckung in $x$-Richtung mit Faktor $k$</td><td>$\begin{pmatrix}k&0\\0&1\end{pmatrix}$</td><td class="mid">$k$</td></tr>
+        <tr><td>Scherung parallel zur $x$-Achse</td><td>$\begin{pmatrix}1&k\\0&1\end{pmatrix}$</td><td class="mid">$1$</td></tr>
+        <tr><td>Projektion auf die $x$-Achse</td><td>$\begin{pmatrix}1&0\\0&0\end{pmatrix}$</td><td class="mid">$0$</td></tr>
+        <tr><td>Projektion auf die $y$-Achse</td><td>$\begin{pmatrix}0&0\\0&1\end{pmatrix}$</td><td class="mid">$0$</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Spezielle Drehmatrizen: $D_{90}=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, $D_{180}=\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$, $D_{270}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$.</p>
+
+    <h3>4.2 Abbildungsvorschrift aus Bildpunkten bestimmen</h3>
+    <p>Kennt man von einer linearen Abbildung $f$ die Bilder der Basisvektoren, liest man die Matrix spaltenweise ab. Kann man sie aus Punktepaaren erschließen, löst man ein Gleichungssystem – oder rechnet direkt mit der Matrix der Differenzenvektoren:</p>
+    $$\vec a\ \mapsto\ \vec a',\quad \vec b\ \mapsto\ \vec b'\quad\Longrightarrow\quad M\cdot(\vec b-\vec a)=(\vec b'-\vec a').$$
+    <p>Mit zwei linear unabhängigen Differenzenvektoren $\vec u,\vec v$ und ihren Bildern $\vec u',\vec v'$ gilt:</p>
+    $$M=\begin{pmatrix}\vec u'&\vec v'\end{pmatrix}\cdot\begin{pmatrix}\vec u&\vec v\end{pmatrix}^{-1}.$$
+
+    <!-- ================= 5 AFFIN ================= -->
+    <h2 id="affin"><span class="num">Abschnitt 5</span>Affine Abbildungen und Verschiebung</h2>
+
+    <p>Eine <strong>Verschiebung</strong> ist keine lineare Abbildung (sie lässt den Ursprung nicht fest). Zusammen mit einer linearen Abbildung ergibt sie eine <strong>affine Abbildung</strong>:</p>
+    $$\vec x'=A\vec x+\vec t,\qquad A\text{ linearer Anteil},\quad \vec t\text{ Verschiebungsvektor}.$$
+    <p>Umgekehrt: Ist die affine Abbildung $f(\vec x)=A\vec x+\vec t$ gegeben, liest man den linearen Anteil $A$ und die Verschiebung $\vec t$ direkt ab.</p>
+
+    <h3>5.1 Aufstellen aus drei Punktpaaren</h3>
+    <p>Sind $A,B,C$ und ihre Bilder $A',B',C'$ gegeben, sind $M$ und $\vec t$ festgelegt:</p>
+    <ol>
+      <li>Differenzen bilden: $\vec u=B-A,\ \vec v=C-A$ und $\vec u'=B'-A',\ \vec v'=C'-A'$.</li>
+      <li>Matrix bestimmen: $M=\begin{pmatrix}\vec u'&\vec v'\end{pmatrix}\cdot\begin{pmatrix}\vec u&\vec v\end{pmatrix}^{-1}$.</li>
+      <li>Verschiebung aus einem Punkt: $\vec t=\vec a'-M\vec a$.</li>
+      <li>Probe mit einem zweiten Punkt.</li>
+    </ol>
+
+    <h3>5.2 Drehung um einen Punkt $Z$</h3>
+    <p>Eine Drehung um den Ursprung ist linear; eine Drehung um einen anderen Punkt $Z$ ist affin. Man verschiebt $Z$ in den Ursprung, dreht dort und verschiebt zurück:</p>
+    $$\vec x'=D_\alpha(\vec x-\vec z)+\vec z=D_\alpha\vec x+\underbrace{(\vec z-D_\alpha\vec z)}_{\vec t}.$$
+
+    <h3>5.3 Fixpunkte und Fixgeraden</h3>
+    <ul>
+      <li><strong>Fixpunkte</strong> lösen die Gleichung $A\vec x+\vec t=\vec x$, also $(A-E)\vec x=-\vec t$.</li>
+      <li>Ein Fixpunkt einer Drehung ist das Drehzentrum; bei einer Scherung oder Projektion gibt es unendlich viele Fixpunkte (ganze Achsen).</li>
+      <li>Bei der Projektion auf die $x$-Achse gilt $A^2=A$ (<strong>idempotent</strong>): zweimal projizieren ändert nichts mehr.</li>
+    </ul>
+
+    <!-- ================= 6 VERKETTUNG ================= -->
+    <h2 id="verkettung"><span class="num">Abschnitt 6</span>Verkettung und Umkehrung von Abbildungen</h2>
+
+    <div class="merk">
+      <h4>Reihenfolge – die häufigste Fehlerquelle</h4>
+      <p>„Zuerst $f$, dann $g$“ bedeutet $g(f(\vec x))=B\cdot(A\vec x)=(B\cdot A)\vec x$. Die Matrix der Verkettung ist also das Produkt in <strong>umgekehrter Reihenfolge</strong>: <strong>$B\cdot A$</strong>.</p>
+      <p>Merke: <strong>von rechts nach links lesen</strong> – die innerste (zuerst ausgeführte) Abbildung steht rechts.</p>
+    </div>
+
+    <p>Für affine Abbildungen $f(\vec x)=A\vec x+\vec t_f$ und $g(\vec x)=B\vec x+\vec t_g$ gilt:</p>
+    $$g\circ f:\quad \vec x\ \mapsto\ B(A\vec x+\vec t_f)+\vec t_g=(B\cdot A)\vec x+\underbrace{B\vec t_f+\vec t_g}_{\vec t}.$$
+    <p>Eine Verkettung affiner Abbildungen ist also wieder affin.</p>
+
+    <h3>6.1 Umkehrung</h3>
+    <p>Eine lineare Abbildung ist genau dann umkehrbar, wenn $\det(A)\neq0$. Die Umkehrung hat die Matrix $A^{-1}$:</p>
+    $$f^{-1}(\vec y)=A^{-1}\vec y.$$
+    <p>Für eine affine Abbildung löst man $\vec y=A\vec x+\vec t$ nach $\vec x$ auf:</p>
+    $$f^{-1}(\vec y)=A^{-1}(\vec y-\vec t)=A^{-1}\vec y-A^{-1}\vec t.$$
+    <p>Für die Verkettung gilt die „Socken-Schuhe-Regel“:</p>
+    $$(B\cdot A)^{-1}=A^{-1}\cdot B^{-1}.$$
+    <div class="merk">
+      <h4>Deutung</h4>
+      <ul>
+        <li>Drehung $\alpha$ → Umkehrung: Drehung um $-\alpha$ (bzw. $360^\circ-\alpha$).</li>
+        <li>Spiegelung → Umkehrung: dieselbe Spiegelung ($S^{-1}=S$).</li>
+        <li>Projektion ist <em>nicht</em> umkehrbar ($\det=0$); eine Scherung ist umkehrbar – die Umkehrung ist die Scherung mit dem entgegengesetzten Faktor.</li>
+        <li>Verschiebung $\vec t$ → Umkehrung: Verschiebung $-\vec t$.</li>
+      </ul>
+    </div>
+
+    <!-- ================= 7 RAUM ================= -->
+    <h2 id="raum"><span class="num">Abschnitt 7</span>Abbildungen im Raum</h2>
+
+    <p>Im $\mathbb R^3$ ist die Abbildungsmatrix eine $3\times3$-Matrix. Ihre drei Spalten sind die Bilder der Einheitsvektoren:</p>
+    $$A=\begin{pmatrix}\vec e_1'&\vec e_2'&\vec e_3'\end{pmatrix},\qquad f(\vec x)=A\vec x.$$
+
+    <h3>7.1 Drehungen um die Koordinatenachsen</h3>
+    <p>Drehung um $90^\circ$ gegen den Uhrzeigersinn, jeweils um die positive Achse:</p>
+    $$R_{x,90}=\begin{pmatrix}1&0&0\\0&0&-1\\0&1&0\end{pmatrix},\qquad
+      R_{y,90}=\begin{pmatrix}0&0&1\\0&1&0\\-1&0&0\end{pmatrix},\qquad
+      R_{z,90}=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}.$$
+    <p>Allgemein für die $x_3$-Achse: $\begin{pmatrix}\cos\alpha&-\sin\alpha&0\\\sin\alpha&\cos\alpha&0\\0&0&1\end{pmatrix}$.</p>
+
+    <h3>7.2 Spiegelungen und Projektionen</h3>
+    <table>
+      <thead><tr><th>Abbildung</th><th>Matrix</th><th>$\det$</th></tr></thead>
+      <tbody>
+        <tr><td>Spiegelung an der $x_1x_2$-Ebene</td><td>$\operatorname{diag}(1,1,-1)$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Spiegelung an der $x_1x_3$-Ebene</td><td>$\operatorname{diag}(1,-1,1)$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Spiegelung an der $x_2x_3$-Ebene</td><td>$\operatorname{diag}(-1,1,1)$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Punktspiegelung am Ursprung</td><td>$-E_3$</td><td class="mid">$-1$</td></tr>
+        <tr><td>Projektion auf die $x_1x_2$-Ebene</td><td>$\operatorname{diag}(1,1,0)$</td><td class="mid">$0$</td></tr>
+        <tr><td>Projektion auf die $x_1x_3$-Ebene</td><td>$\operatorname{diag}(1,0,1)$</td><td class="mid">$0$</td></tr>
+        <tr><td>Projektion auf die $x_2x_3$-Ebene</td><td>$\operatorname{diag}(0,1,1)$</td><td class="mid">$0$</td></tr>
+      </tbody>
+    </table>
+    <p>Eine Matrix mit einer Nullzeile (oder Nullspalte) hat $\det=0$ und ist nicht umkehrbar. Der Kern lässt sich oft direkt ablesen: Die Projektion auf die $x_1x_2$-Ebene hat z. B. den Kern $\operatorname{span}\{\vec e_3\}$.</p>
+
+    <h3>7.3 Volumen und Verkettung im Raum</h3>
+    <ul>
+      <li>Die Spalten von $A$ spannen einen Spat auf. Sein Volumen ist $V=|\det(A)|$.</li>
+      <li>Ein Tetraeder mit Kanten $\vec u,\vec v,\vec w$ hat das Volumen $V=\dfrac{1}{6}|\det(\vec u\ \vec v\ \vec w)|$.</li>
+      <li>Drehungen und Spiegelungen sind längentreu; ihr Betrag der Determinante ist $1$ (Volumen bleibt erhalten).</li>
+      <li>Verkettung im Raum: wieder $g\circ f\;\hat=\;B\cdot A$ („zuerst $f$, dann $g$“). Für Drehungen ist die Reihenfolge wesentlich, weil $3\times3$-Drehmatrizen im Allgemeinen nicht kommutieren.</li>
+      <li>Die Umkehrung einer Drehung um $\alpha$ ist die Drehung um $-\alpha$; eine Spiegelung ist zu sich selbst invers.</li>
+    </ul>
+
+    <!-- ================= 8 ANWENDUNGEN ================= -->
+    <h2 id="anwendungen"><span class="num">Abschnitt 8</span>Anwendungen aus der Technik</h2>
+
+    <ul>
+      <li><strong>Fertigung / CAD:</strong> Bauteile werden verschoben, gedreht, gespiegelt und skaliert. Jeder Schritt ist eine affine Abbildung; die Verkettung beschreibt die gesamte Bewegung. Flächen- und Volumenänderungen liefert $|\det|$.</li>
+      <li><strong>Robotik / Kinematik:</strong> Die Lage eines Roboterarms oder Drehtischs wird über Drehmatrizen beschrieben; mehrere Gelenke werden durch Matrixprodukte verkettet.</li>
+      <li><strong>Computergrafik:</strong> Verschieben (Translation), Drehen (Rotation) und Skalieren von Objekten erfolgen über Matrizen; die Umkehrabbildung macht eine Animation rückgängig.</li>
+      <li><strong>Optik / Konstruktion:</strong> Spiegelungen an Ebenen oder Geraden werden mit Spiegelmatrizen berechnet.</li>
+      <li><strong>Verschlüsselung:</strong> Bei der Matrixverschlüsselung wird ein Klartextvektor $\vec v$ mit einer Schlüsselmatrix $K$ zu $\vec c=K\vec v$ verschlüsselt. Entschlüsselt wird mit $K^{-1}$ – möglich nur, wenn $\det(K)\neq0$.</li>
+    </ul>
+
+    <!-- ================= 9 CAS ================= -->
+    <h2 id="cas"><span class="num">Abschnitt 9</span>Arbeiten mit dem GeoGebra CAS</h2>
+
+    <p>Im Aufgabenteil B (mit Hilfsmitteln) darf der GeoGebra CAS-Rechner verwendet werden. Die Rechenbefehle sind schnell getippt – der <strong>Lösungsweg</strong> muss aber dokumentiert werden (Ansatz, Zwischenschritte, Ergebnis).</p>
+
+    <table>
+      <thead><tr><th>Was du brauchst</th><th>Eingabe im CAS</th></tr></thead>
+      <tbody>
+        <tr><td>Matrix definieren</td><td><code>A := {{1, 2}, {3, 4}}</code></td></tr>
+        <tr><td>Matrix multiplizieren</td><td><code>A * B</code></td></tr>
+        <tr><td>Matrix mal Vektor</td><td><code>A * v</code> mit <code>v := (2, 3)</code></td></tr>
+        <tr><td>Einheitsmatrix</td><td><code>Einheitsmatrix(2)</code></td></tr>
+        <tr><td>Determinante</td><td><code>Determinante(A)</code></td></tr>
+        <tr><td>Inverse</td><td><code>Invertiere(A)</code></td></tr>
+        <tr><td>Rang</td><td><code>Rang(A)</code></td></tr>
+        <tr><td>Transponierte</td><td><code>Transponiere(A)</code></td></tr>
+        <tr><td>Gleichungssystem lösen</td><td><code>Löse({x + 2y = 5, 3x - y = 1}, {x, y})</code></td></tr>
+        <tr><td>Runden auf 2 Stellen</td><td><code>Numerisch(Ergebnis, 2)</code></td></tr>
+        <tr><td>Winkel in Grad</td><td><code>cos(30°)</code>, <code>sin(45°)</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="hinweis">
+      <strong>Typische CAS-Fehler:</strong>
+      <ul>
+        <li><strong>Grad vergessen:</strong> <code>cos(30)</code> rechnet im Bogenmaß! Immer das °-Zeichen setzen.</li>
+        <li><strong>Zeile und Spalte verwechselt:</strong> Ein Vektor wird beim Multiplizieren mit einer Matrix als Spaltenvektor behandelt – das Bild eines Punktes $P$ ist $A\cdot\vec p$, nicht $\vec p\cdot A$.</li>
+        <li><strong>Gerundet weiterrechnen:</strong> Zwischenergebnisse exakt lassen und erst am Ende runden (z. B. <code>Numerisch(..., 2)</code>).</li>
+        <li><strong>Nur Ergebnis hingeschrieben:</strong> Der Ansatz („Matrix der Drehung um $\alpha$“, „Verkettung $B\cdot A$“) muss in der Klausur auf dem Papier stehen.</li>
+        <li><strong>Probe vergessen:</strong> <code>A * Invertiere(A)</code> muss die Einheitsmatrix ergeben; das kostet nur eine Zeile.</li>
+      </ul>
+    </div>
+
+    <h3>9.1 Empfohlenes Vorgehen bei CAS-Aufgaben</h3>
+    <ol>
+      <li>Alle Größen (Matrizen, Vektoren, Winkel) sauber definieren und benennen.</li>
+      <li>Geometrische Struktur zuerst aufschreiben (welche Abbildung, welche Reihenfolge?).</li>
+      <li>Dann rechnen: <code>C := B * A</code>, <code>P' := C * p</code> usw.</li>
+      <li>Ergebnis in den Sachkontext zurückschreiben (mit Einheit, auf sinnvolle Stellen gerundet).</li>
+      <li>Probe / Plausibilität: Vorzeichen, Beträge, Erhaltung von Längen oder Flächen.</li>
+    </ol>
+
+    <!-- ================= 10 AUFGABEN ================= -->
+    <h2 id="aufgaben"><span class="num">Abschnitt 10</span>Aufgaben mit Lösungsweg</h2>
+
+    <p>Die Aufgaben sind im Stil der zentralen Abiturprüfung formuliert (Operatoren, Punkteverteilung, Wahlaufgaben). <strong>Jede Aufgabe zieht bei jedem Aufruf neue Zahlen</strong> – mit „Neue Zahlen“ bekommst du eine Variante derselben Aufgabe, mit „Lösung anzeigen“ den vollständigen Lösungsweg.</p>
+
+    <div class="merk">
+      <h4>So übst du</h4>
+      <ol>
+        <li>Aufgabe lesen und <strong>zuerst ohne Hilfsmittel</strong> auf Papier rechnen.</li>
+        <li>Ergebnis mit der Lösung vergleichen – nicht nur das Endergebnis, sondern auch die Zwischenschritte.</li>
+        <li>„Neue Zahlen“ drücken und die Aufgabe erneut rechnen, bis der Weg sitzt.</li>
+        <li>Im Aufgabenteil B zusätzlich mit dem GeoGebra CAS nachrechnen.</li>
+      </ol>
+    </div>
+
+    <h3 id="teil-a">Aufgabenteil A – ohne Hilfsmittel (oHiMi)</h3>
+    <p class="small">Im Abitur: vier Pflichtaufgaben und vier Wahlaufgaben (zwei aus vier, beliebig wählen) – je 5 Bewertungseinheiten. Alle Aufgaben haben Anwendungsbezüge aus der Technik. Hier: Aufgabe 1.1–1.4 Pflicht, 1.5–1.8 Wahl.</p>
+    <p><button type="button" id="alle-neu" class="no-print">Alle Aufgaben neu mischen</button></p>
+    <div data-task="a1"></div>
+    <div data-task="a2"></div>
+    <div data-task="a3"></div>
+    <div data-task="a4"></div>
+    <div data-task="a5"></div>
+    <div data-task="a6"></div>
+    <div data-task="a7"></div>
+    <div data-task="a8"></div>
+
+    <h3 id="teil-b">Aufgabenteil B – mit Hilfsmitteln (MMS)</h3>
+    <p class="small">Im Abitur: drei Pflichtaufgaben (Analysis, Stochastik, Analytische Geometrie / Lineare Algebra), je 30 Bewertungseinheiten, Bearbeitung mit GeoGebra CAS und Formelsammlung.</p>
+    <div data-task="b1"></div>
+    <div data-task="b2"></div>
+    <div data-task="b3"></div>
+
+    <!-- ================= 11 TIPPS ================= -->
+    <h2 id="tipps"><span class="num">Abschnitt 11</span>Prüfungstipps und typische Fehler</h2>
+
+    <h3>11.1 Prüfungsstruktur 2027 (WLK Mathematik, Technik)</h3>
+    <table>
+      <thead><tr><th>Teil</th><th>Aufbau</th><th>Hilfsmittel</th><th>BE</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>4 Pflichtaufgaben + 4 Wahlaufgaben (2 wählen)</td><td>keine</td><td>30</td></tr>
+        <tr><td>B</td><td>3 Pflichtaufgaben: Analysis, Stochastik, Lin. Algebra/Analyt. Geometrie</td><td>Formelsammlung + MMS</td><td>90</td></tr>
+        <tr><td>–</td><td>Darstellungsleistung</td><td>–</td><td>5</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Gesamtarbeitszeit 300 Minuten; Teil A wird vor Ausgabe der Hilfsmittel abgegeben. Die Hilfsmittel werden erst zu Teil B ausgegeben.</p>
+
+    <h3>11.2 Häufige Fehler</h3>
+    <ul>
+      <li><strong>Reihenfolge bei Verkettung:</strong> „erst $f$, dann $g$“ ist $B\cdot A$ – nicht $A\cdot B$.</li>
+      <li><strong>Vorzeichen der Drehmatrix:</strong> Gegen den Uhrzeigersinn (mathematisch positiv): $\begin{pmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{pmatrix}$. Im Uhrzeigersinn: $\alpha$ durch $-\alpha$ ersetzen.</li>
+      <li><strong>Sarrus:</strong> nur $3\times3$; sorgfältig die drei Plus- und drei Minusprodukte bilden.</li>
+      <li><strong>Matrix mal Vektor:</strong> Es ist $A\vec x$ (Spalte), nicht $\vec x A$.</li>
+      <li><strong>Umkehrbarkeit:</strong> Nur quadratische Matrizen mit $\det\neq0$ sind invertierbar.</li>
+      <li><strong>Verschiebung:</strong> Sie ist <em>nicht</em> linear – eine Abbildung mit Verschiebung ist affin; der Ursprung ist dann kein Fixpunkt.</li>
+      <li><strong>Fixpunkte:</strong> $A\vec x+\vec t=\vec x$ lösen, nicht $A\vec x=\vec x$ (bei affinen Abbildungen).</li>
+      <li><strong>Runden:</strong> Zwischenergebnisse nicht runden; Endergebnis sinnvoll (z. B. zwei Nachkommastellen) und mit Einheit angeben.</li>
+      <li><strong>CAS-Dokumentation:</strong> Ansatz und Zwischenschritte aufschreiben – nur das CAS-Ergebnis genügt nicht.</li>
+    </ul>
+
+    <h3>11.3 Zeitmanagement</h3>
+    <ul>
+      <li>Teil A zuerst bearbeiten, aber nicht zu lange an einer Aufgabe hängen bleiben (5 BE ≈ kurze Rechnung).</li>
+      <li>Im Teil B die drei Aufgaben gleichwertig behandeln; die Anwendungsaufgabe mit CAS zuerst strukturiert aufsetzen.</li>
+      <li>Zwischenergebnisse, die für Folgeaufgaben nötig sind, deutlich hinschreiben (Folgefehler!).</li>
+    </ul>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span>Abitur 2027 · WLK Mathematik (Technik) · Grundlage: Abiturvorgaben 2027 und Konstruktionsvorgaben 2027 (Standardsicherung NRW)</span>
+  <span>Übungsmaterial – keine Originalaufgaben</span>
+</footer>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/lib.js"></script>
+<script src="assets/tasks-matrizen.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

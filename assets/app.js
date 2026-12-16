@@ -1,0 +1,78 @@
+/* Rendern der Übungsaufgaben, Formelsatz mit KaTeX. */
+(function () {
+  "use strict";
+
+  function renderMath(el) {
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement(el, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false },
+      ],
+      throwOnError: false,
+    });
+  }
+
+  function article(task, data) {
+    const hilfsmittel = task.teil === "A" ? "ohne Hilfsmittel" : "mit MMS (GeoGebra CAS)";
+    const punkte = task.teil === "A" ? "5 Punkte" : "30 Punkte";
+    return `
+      <header>
+        <span class="nr">${task.nr}</span>
+        <h3>${task.titel}</h3>
+        <span class="be">${punkte}</span>
+      </header>
+      <p class="meta">${task.typ} · ${task.thema} · ${hilfsmittel}</p>
+      <div class="aufgabe-text">${data.aufgabe}</div>
+      <div class="aktionen no-print"><button type="button" data-act="neu">Neue Zahlen</button></div>
+      <details class="loesung">
+        <summary>Lösung anzeigen</summary>
+        <div class="loesung-body">${data.loesung}</div>
+      </details>`;
+  }
+
+  function mount(task, host) {
+    let data;
+    try {
+      data = task.gen();
+    } catch (err) {
+      host.innerHTML = `<p class="hinweis">Aufgabe konnte nicht erzeugt werden: ${err.message}</p>`;
+      console.error(err);
+      return;
+    }
+    host.classList.add("aufgabe");
+    host.innerHTML = article(task, data);
+    renderMath(host);
+    host.querySelector('[data-act="neu"]').addEventListener("click", () => mount(task, host));
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMath(document.body);
+    const tasks = window.MATRIX_TASKS || [];
+    const hosts = [];
+    tasks.forEach((task) => {
+      const host = document.querySelector(`[data-task="${task.id}"]`);
+      if (!host) return;
+      hosts.push({ task, host });
+      mount(task, host);
+    });
+
+    const alle = document.getElementById("alle-neu");
+    if (alle) {
+      alle.addEventListener("click", () => hosts.forEach(({ task, host }) => mount(task, host)));
+    }
+
+    // Inhaltsverzeichnis: aktuellen Abschnitt hervorheben
+    const links = [...document.querySelectorAll(".toc a")];
+    const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    if ("IntersectionObserver" in window && sections.length) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.classList.toggle("aktiv", a.getAttribute("href") === "#" + e.target.id));
+        });
+      }, { rootMargin: "-15% 0px -70% 0px" });
+      sections.forEach((s) => io.observe(s));
+    }
+  });
+})();

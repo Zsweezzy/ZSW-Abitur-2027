@@ -1,0 +1,465 @@
+/* Abitur 2027 · WLK Mathematik (Technik) · ZSW
+   Klausur-Optik: Papier, Serifen, Haarlinien, ein Akzent. */
+
+:root {
+  --paper: #fffefb;
+  --ink: #191713;
+  --muted: #6b645a;
+  --rule: #dcd6ca;
+  --rule-strong: #b3aa9b;
+  --accent: #1d3f63;
+  --accent-soft: #eef2f7;
+  --mark: #8a2b1f;
+  --serif: "Palatino Linotype", Palatino, "P052", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --max: 47rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Kopf ---------- */
+
+.masthead {
+  border-bottom: 1px solid var(--ink);
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: 2.6rem 1.5rem 1.1rem;
+}
+
+.masthead .eyebrow {
+  font-family: var(--sans);
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.2rem;
+  justify-content: space-between;
+}
+
+.masthead h1 {
+  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  margin: .9rem 0 .35rem;
+}
+
+.masthead .subtitle {
+  color: var(--muted);
+  font-size: 1rem;
+  margin: 0;
+  max-width: 46rem;
+}
+
+.masthead .rule-double {
+  border-top: 3px double var(--ink);
+  margin-top: 1.3rem;
+}
+
+/* ---------- Navigation ---------- */
+
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.topnav ul {
+  list-style: none;
+  display: flex;
+  gap: .1rem;
+  margin: 0 auto;
+  max-width: 62rem;
+  padding: .35rem .9rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topnav ul::-webkit-scrollbar { display: none; }
+
+.topnav a {
+  display: block;
+  padding: .5rem .7rem;
+  font-family: var(--sans);
+  font-size: .8rem;
+  letter-spacing: .02em;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 3px;
+}
+
+.topnav a:hover { color: var(--ink); background: var(--accent-soft); }
+.topnav a[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* ---------- Layout ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 3rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2.6rem 1.5rem 5rem;
+}
+
+.shell > main { min-width: 0; }
+
+.toc {
+  position: sticky;
+  top: 4rem;
+  align-self: start;
+  font-family: var(--sans);
+  font-size: .78rem;
+  line-height: 1.45;
+  border-left: 1px solid var(--rule);
+  padding-left: 1rem;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+.toc p {
+  margin: 0 0 .55rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-size: .64rem;
+}
+
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: .3rem 0; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }
+.toc a.aktiv { color: var(--ink); font-weight: 600; }
+
+/* ---------- Typografie ---------- */
+
+h2 {
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  margin: 3.2rem 0 .2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--ink);
+}
+
+h2 .num {
+  font-family: var(--sans);
+  font-size: .8rem;
+  letter-spacing: .12em;
+  color: var(--accent);
+  display: block;
+  margin-bottom: .35rem;
+}
+
+h3 { font-size: 1.12rem; font-weight: 600; margin: 2rem 0 .35rem; }
+h4 { font-size: .95rem; font-weight: 600; margin: 1.5rem 0 .25rem; }
+
+p { margin: .6rem 0; }
+ul, ol { margin: .55rem 0 .9rem; padding-left: 1.3rem; }
+li { margin: .28rem 0; }
+li > ul, li > ol { margin: .25rem 0; }
+
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .5px; }
+a:hover { text-decoration-thickness: 1.5px; }
+
+strong { font-weight: 600; }
+
+small, .small { font-size: .86rem; color: var(--muted); }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+/* ---------- Kästen ---------- */
+
+.merk {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: .85rem 1.1rem;
+  margin: 1.3rem 0;
+  font-size: .97rem;
+}
+
+.merk h4 { margin-top: 0; font-family: var(--sans); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.merk p:last-child, .merk ul:last-child { margin-bottom: 0; }
+
+.hinweis {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--mark);
+  padding: .8rem 1.1rem;
+  margin: 1.3rem 0;
+  font-size: .95rem;
+}
+.hinweis strong { color: var(--mark); }
+
+/* ---------- Tabellen ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: .95rem;
+}
+
+th, td {
+  text-align: left;
+  padding: .5rem .6rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+th {
+  font-family: var(--sans);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--rule-strong);
+  font-weight: 600;
+}
+
+tbody tr:last-child td { border-bottom: 1px solid var(--rule-strong); }
+
+td.mid, th.mid { text-align: center; }
+
+/* ---------- Formeln ---------- */
+
+.katex { font-size: 1.03em; }
+.katex-display { margin: .9rem 0; overflow-x: auto; overflow-y: hidden; padding: .1rem 0; }
+
+.formelblock {
+  text-align: center;
+  margin: 1.1rem 0;
+  overflow-x: auto;
+}
+
+/* ---------- Aufgaben ---------- */
+
+.aufgabe {
+  border-top: 1px solid var(--rule-strong);
+  padding: 1.6rem 0 .4rem;
+  margin-top: 2.2rem;
+}
+
+.aufgabe > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .6rem;
+  margin-bottom: .5rem;
+}
+
+.aufgabe .nr {
+  font-family: var(--sans);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--paper);
+  background: var(--ink);
+  padding: .12rem .45rem;
+  border-radius: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.aufgabe h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  flex: 1 1 auto;
+}
+
+.aufgabe .be {
+  font-family: var(--sans);
+  font-size: .75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.aufgabe .meta {
+  font-family: var(--sans);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: -.2rem 0 .7rem;
+}
+
+.aufgabe ol.teil { list-style: none; padding-left: 0; counter-reset: teil; margin: .7rem 0; }
+.aufgabe ol.teil > li {
+  counter-increment: teil;
+  display: grid;
+  grid-template-columns: 1.9rem 1fr;
+  gap: .3rem;
+  margin: .55rem 0;
+}
+.aufgabe ol.teil > li::before {
+  content: counter(teil, lower-alpha) ")";
+  font-family: var(--sans);
+  font-size: .85rem;
+  color: var(--muted);
+  padding-top: .12rem;
+}
+.aufgabe ol.teil > li > .text { min-width: 0; }
+.aufgabe .punkte { font-family: var(--sans); font-size: .72rem; color: var(--muted); white-space: nowrap; }
+
+.aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 1rem 0 .2rem;
+}
+
+button {
+  font-family: var(--sans);
+  font-size: .76rem;
+  letter-spacing: .02em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  padding: .38rem .75rem;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+button:hover { background: var(--accent-soft); border-color: var(--accent); }
+button:active { transform: translateY(1px); }
+
+details.loesung {
+  margin: .9rem 0 0;
+  border-left: 2px solid var(--rule-strong);
+  padding-left: 1rem;
+}
+
+details.loesung[open] { border-left-color: var(--accent); }
+
+details.loesung > summary {
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: .78rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  list-style: none;
+  padding: .3rem 0;
+  user-select: none;
+}
+
+details.loesung > summary::-webkit-details-marker { display: none; }
+details.loesung > summary::before { content: "▸ "; }
+details.loesung[open] > summary::before { content: "▾ "; }
+
+.loesung-body { font-size: .97rem; padding-bottom: .6rem; }
+.loesung-body h4 { font-family: var(--sans); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 1.1rem 0 .2rem; }
+
+.schritt { margin: .45rem 0; }
+
+.ergebnis {
+  display: inline-block;
+  background: var(--accent-soft);
+  padding: .02em .3em;
+  border-radius: 2px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Startseite ---------- */
+
+.hero-note {
+  font-size: 1.15rem;
+  line-height: 1.55;
+  max-width: 40rem;
+  margin: 0 0 2rem;
+}
+
+.karten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 1.6rem 0;
+}
+
+.karte {
+  border: 1px solid var(--rule);
+  padding: 1.1rem 1.2rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  transition: border-color .15s, background .15s;
+}
+
+.karte:hover { border-color: var(--accent); background: var(--accent-soft); }
+.karte .kicker { font-family: var(--sans); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.karte h3 { margin: 0; font-size: 1.08rem; }
+.karte p { margin: 0; font-size: .9rem; color: var(--muted); }
+.karte .status { margin-top: .5rem; font-family: var(--sans); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; }
+.karte.fertig .status { color: var(--accent); }
+.karte.bald .status { color: var(--muted); }
+
+.aufgabenliste { columns: 2; column-gap: 2rem; font-size: .93rem; }
+@media (max-width: 40rem) { .aufgabenliste { columns: 1; } }
+
+/* ---------- Fuß ---------- */
+
+.site-foot {
+  border-top: 1px solid var(--rule);
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.6rem 1.5rem 3rem;
+  font-family: var(--sans);
+  font-size: .74rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.5rem;
+  justify-content: space-between;
+}
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 56rem) {
+  .shell { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.8rem; }
+  .toc { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--rule); padding: .8rem 0 0; }
+  .toc ol { columns: 2; column-gap: 1.5rem; }
+}
+
+@media (max-width: 34rem) {
+  body { font-size: 1rem; }
+  .masthead { padding-top: 1.6rem; }
+  .toc ol { columns: 1; }
+  .aufgabe ol.teil > li { grid-template-columns: 1.5rem 1fr; }
+}
+
+/* ---------- Druck: wie eine Klausur ---------- */
+
+@media print {
+  :root { --paper: #fff; }
+  body { font-size: 10.5pt; line-height: 1.45; }
+  .topnav, .toc, .aktionen, .site-foot, .no-print { display: none !important; }
+  .shell { display: block; max-width: none; padding: 0; }
+  .masthead { max-width: none; padding: 0 0 .8rem; }
+  h2 { break-after: avoid; margin-top: 1.4rem; }
+  .aufgabe { break-inside: avoid; border-top: 1px solid #000; }
+  details.loesung { display: none; }
+  a { color: inherit; text-decoration: none; }
+}
