@@ -153,13 +153,23 @@ assert.ok(/>8<\/td><td>Axial-Zylinderrollenlager/.test(html) && !/>8<\/td><td>Ax
 assert.ok(!/"8", art: "Axial-Rillenkugellager"/.test(iwjs), "Baureihe 8 darf nicht als Axial-Rillenkugellager bezeichnet werden");
 assert.ok(/@media \(max-width: 64rem\)[\s\S]*font-size:\s*1rem/.test(css), "16px-Formularfelder für iPad fehlen");
 
-// Startseite: ein Mathematik-Block mit vier Themen-Reitern, Top-Tabs als Anker
+// Startseite: je ein Fach-Block (Mathematik / Ingenieurwissenschaften), Top-Tabs laden die Fachseiten
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-assert.strictEqual((index.match(/class="fach-einheit"/g) || []).length, 1, "Genau ein Mathematik-Block auf der Startseite");
-assert.strictEqual((index.match(/class="reiter (fertig|bald)"/g) || []).length, 4, "Vier Mathematik-Reiter erwartet");
+const matheBlock = index.slice(index.indexOf('<section class="fach fach-mathe"'), index.indexOf('<section class="fach fach-iw"'));
+assert.ok(matheBlock && !index.includes("themen-reiter") && !index.includes("fach-einheit"), "Mathematik muss ein einzelner Block ohne vier Reiter sein");
+assert.strictEqual((matheBlock.match(/class="karte /g) || []).length, 1, "Genau eine Mathematik-Karte erwartet");
+assert.ok(/href="themen\/mathematik\.html"/.test(matheBlock), "Mathematik-Karte muss zur Mathematik-Seite führen");
 const topNav = index.slice(index.indexOf('<nav class="topnav"'), index.indexOf("</nav>"));
-const topTargets = [...topNav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
-assert.deepStrictEqual(topTargets, ["mathematik", "ingenieurwissenschaften", "pruefung"], "Top-Tabs müssen auf Startseiten-Anker zeigen");
-for (const id of topTargets) assert.ok(new RegExp(`id="${id}"`).test(index), `Startseiten-Anker #${id} fehlt`);
+const topLinks = [...topNav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+assert.deepStrictEqual(topLinks, ["index.html", "themen/mathematik.html", "themen/ingenieurwissenschaften.html", "#pruefung"], "Fach-Tabs müssen Seiten laden, nicht auf der Startseite scrollen");
+for (const target of ["themen/mathematik.html", "themen/ingenieurwissenschaften.html"]) {
+  assert.ok(fs.existsSync(path.join(root, target)), `${target} fehlt`);
+}
+const mathePage = fs.readFileSync(path.join(root, "themen/mathematik.html"), "utf8");
+assert.strictEqual((mathePage.match(/class="karte (fertig|bald)"/g) || []).length, 4, "Mathematik-Seite braucht vier Themenkarten");
+for (const page of ["matrizen.html", "analysis.html", "vektoren.html", "stochastik.html"]) {
+  assert.ok(new RegExp(`href="${page.replace(".", "\\.")}"`).test(mathePage), `Mathematik-Seite muss auf ${page} verlinken`);
+}
+assert.ok(/<a href="mathematik\.html" aria-current="page">Mathematik<\/a>/.test(mathePage), "Mathematik-Tab muss auf der Mathematik-Seite aktiv sein");
 
 console.log(`OK: ${hosted.length} Diagramme gehostet und definiert, Feinschliff geprüft.`);

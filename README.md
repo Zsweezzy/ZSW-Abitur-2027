@@ -22,7 +22,8 @@ python3 -m http.server 8000
 
 | Seite | Inhalt | Status |
 |---|---|---|
-| `index.html` | Überblick mit Fach-Trennung (Mathematik / Ingenieurwissenschaften), Prüfungsaufbau je Fach, Quellen | fertig |
+| `index.html` | Überblick mit je einem Fach-Block (Mathematik / Ingenieurwissenschaften), Top-Tabs laden die Fachseiten, Prüfungsaufbau je Fach, Quellen | fertig |
+| `themen/mathematik.html` | Mathematik-Übersicht mit vier Themenfeldern (Matrizen, Analysis, Vektoren, Stochastik) | fertig |
 | `themen/matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), CAS-Hilfe, Prüfungstipps | fertig |
 | `themen/analysis.html` | Theorie, 8 oHiMi-Aufgaben (A 1–A 8), 3 MMS-Aufgaben (B 1–B 3), CAS-Hilfe, Prüfungstipps | fertig |
 | `themen/vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
@@ -33,7 +34,7 @@ python3 -m http.server 8000
 
 ```
 index.html                       Startseite (statisches HTML)
-themen/                          Themenseiten (Matrizen, Analysis, Vektoren, Stochastik, Ingenieurwissenschaften)
+themen/                          Themenseiten (Mathematik-Übersicht, Matrizen, Analysis, Vektoren, Stochastik, Ingenieurwissenschaften)
 assets/style.css                 Klausur-Optik, Druck-Layout
 assets/lib.js                    Mathe-Helfer: Zufall, Brüche, Matrizen, Gauß, LaTeX
 assets/tasks-matrizen.js         Aufgabengeneratoren für Matrizen
