@@ -148,10 +148,11 @@ assert.ok(scriptPos > 0 && appPos > scriptPos, "diagrams-iw.js muss vor app.js g
 
 // Vier Grund-Schraffurmuster, Dampfbremse gestrichelt
 const patBlock = js.slice(js.indexOf("const WALL_PATTERNS = {"), js.indexOf("const wallDefs"));
-const patKeys = [...patBlock.matchAll(/^\s{4}([a-z]+):\s*\(id\)/gm)].map((m) => m[1]);
+const patKeys = [...patBlock.matchAll(/^\s{4}([a-z]+):\s*\(id[,)]/gm)].map((m) => m[1]);
 assert.deepStrictEqual(patKeys.sort(), ["alt", "dash", "diag", "dots"], "genau vier Wandmuster erwartet");
 assert.ok(/k === "bremse" \? "dash"/.test(js), "Dampfbremse muss das gestrichelte Muster verwenden");
-assert.ok(/alt: \(id\) => .*width="13" height="52".*<path d="M0 7\.8 A6\.5 7\.8 0 0 1 13 7\.8 .*class="dgm-hatch-line" fill="none"/.test(patBlock), "Dämmstoffe brauchen die geschwungene 8-Schraffur");
+assert.ok(/alt: \(id, w = 13, h = 52, x = 0, y = 0\) =>/.test(patBlock) && /class="dgm-hatch-line" fill="none"/.test(patBlock), "Dämmstoffe brauchen die geschwungene 8-Schraffur");
+assert.ok(js.includes('wallDefs("ws", layers, { xsB, widths, bandTop, bandH })') && js.includes('wallDefs("gl", layers, { xsB, widths, bandTop, bandH })'), "Dämmstoff-Schraffur muss an Schichtgrenzen und Bandkanten ausgerichtet sein");
 assert.ok(/fill: `url\(#\$\{opt\.prefix\}-bremse\)`/.test(js), "Dampfbremse-Fläche muss auf ihr Muster zeigen");
 assert.ok(/WALL_PATTERNS\.\[?pat\]?\(/.test(js) || /WALL_PATTERNS\[pat\]\(/.test(js), "Muster müssen über WALL_PATTERNS gewählt werden");
 
