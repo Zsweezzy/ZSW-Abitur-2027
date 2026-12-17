@@ -832,6 +832,8 @@ body.zoom-offen { overflow: hidden; }
 .dgm-wire-c2 { stroke: #c03a22; }
 .dgm-wire-c3 { stroke: #2f7d4f; }
 .dgm-electron { fill: #1d5f8f; stroke: #fff; stroke-width: .8; }
+.dgm-charge-ball { fill: #1d5f8f; stroke: var(--paper); stroke-width: .7; }
+.dgm-field-ball { fill: var(--mark); stroke: var(--paper); stroke-width: .6; }
 .dgm-meter { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
 .dgm-meter-scale { fill: none; stroke: var(--muted); stroke-width: 1.2; }
 .dgm-meter-tick { stroke: var(--muted); stroke-width: 1; }

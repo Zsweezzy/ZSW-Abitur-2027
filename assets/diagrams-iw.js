@@ -101,10 +101,10 @@
     return P(d, "dgm-load-sym");
   };
   const capH = (x1, x2, y) => {
-    const mid = (x1 + x2) / 2, gap = 4;
+    const mid = (x1 + x2) / 2, gap = 6;
     return L(x1, y, mid - gap, y, "dgm-load-sym") +
-      L(mid - gap, y - 8, mid - gap, y + 8, "dgm-load-sym") +
-      L(mid + gap, y - 8, mid + gap, y + 8, "dgm-load-sym") +
+      L(mid - gap, y - 11, mid - gap, y + 11, "dgm-load-sym") +
+      L(mid + gap, y - 11, mid + gap, y + 11, "dgm-load-sym") +
       L(mid + gap, y, x2, y, "dgm-load-sym");
   };
   /* Gestapelter Bruch im SVG (z. B. U über √3). */
@@ -946,7 +946,12 @@
 
       // Ersatzschaltbild: Generator, Kabel mit Elektronen, Last (Spule/Kondensator/Widerstand) und Voltmeter
       const gx = 96, gy = 445, gr = 42;
-      body += T(20, 350, `Ersatzschaltbild – Last: ${info.name}, ${info.hint}`, "dgm-small");
+      const loadTxt = info.kind === "coil"
+        ? "Ersatzschaltbild – Spule (induktiv): Magnetfeld drückt Kugeln nach außen"
+        : info.kind === "cap"
+          ? "Ersatzschaltbild – Kondensator (kapazitiv): Ladung sammelt Kugeln an den Platten"
+          : "Ersatzschaltbild – Widerstand (ohmsch): U und I in Phase";
+      body += T(20, 350, loadTxt, "dgm-small");
       body += L(gx, 386, 562, 386, "dgm-wire") + L(562, 504, gx, 504, "dgm-wire");
       body += L(gx, 386, gx, gy - gr, "dgm-wire") + L(gx, gy + gr, gx, 504, "dgm-wire");
       body += generator(gx, gy, gr, aU, false);
@@ -954,9 +959,26 @@
       const lx = 452;
       if (info.kind === "coil") {
         body += L(lx, 386, lx, 421, "dgm-wire") + coilV(lx, 421, 469) + L(lx, 469, lx, 504, "dgm-wire");
+        // Magnetfeld: Kugeln wandern mit dem Strom nach außen weg
+        const curPhase = wT - phi;
+        for (let k = 0; k < 2; k++) {
+          const ep = (((curPhase / (2 * Math.PI) + k * 0.5) % 1) + 1) % 1;
+          const dx = 12 + 24 * ep, rr = (3.1 - 1.7 * ep).toFixed(2);
+          const op = (1 - 0.65 * ep).toFixed(2);
+          body += C((lx - dx).toFixed(1), 445, rr, "dgm-field-ball", `opacity="${op}"`) +
+            C((lx + dx).toFixed(1), 445, rr, "dgm-field-ball", `opacity="${op}"`);
+        }
       } else if (info.kind === "cap") {
-        body += L(lx, 386, lx, 439, "dgm-wire") + L(lx - 16, 439, lx + 16, 439, "dgm-load-sym") +
-          L(lx - 16, 451, lx + 16, 451, "dgm-load-sym") + L(lx, 451, lx, 504, "dgm-wire");
+        const topY = 437, botY = 453;
+        body += L(lx, 386, lx, topY, "dgm-wire") + L(lx - 20, topY, lx + 20, topY, "dgm-load-sym") +
+          L(lx - 20, botY, lx + 20, botY, "dgm-load-sym") + L(lx, botY, lx, 504, "dgm-wire");
+        // Ladung folgt der Spannung: Elektronen sammeln sich auf der negativen Platte
+        const q = Math.sin(wT), nCap = Math.round(6 * Math.abs(q));
+        const plateY = q > 0 ? botY - 4 : topY + 4;
+        for (let j = 0; j < nCap; j++) {
+          const bx = lx + (j - (nCap - 1) / 2) * 4.8;
+          body += C(bx.toFixed(1), plateY, 2.0, "dgm-charge-ball");
+        }
       } else {
         body += L(lx, 386, lx, 425, "dgm-wire") + R(lx - 11, 425, 22, 40, "dgm-res") + L(lx, 465, lx, 504, "dgm-wire");
       }
@@ -1063,76 +1085,44 @@
         C(x, y, 5, "dgm-node") + T(x + dx, y + dy, label, "dgm-label", anchor);
 
       let body = "";
+      let cir = "";
       if (stern) {
         const A = { x: 96, y: 74 }, B = { x: 188, y: 74 }, Cc = { x: 280, y: 74 }, N = { x: 188, y: 206 };
-        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
-        body += T(142, 34, `Außenleiterspannung U = ${nf(U, 0)} V`, "dgm-small", "middle");
-        body += res(A.x, A.y, N.x, N.y, "R");
-        body += res(B.x, B.y, N.x, N.y, "R");
-        body += res(Cc.x, Cc.y, N.x, N.y, "R");
-        body += node(A.x, A.y, "L1", -6, -12, "end") + node(B.x, B.y, "L2", 0, -12, "middle") + node(Cc.x, Cc.y, "L3", 6, -12, "start");
-        body += node(N.x, N.y, "N", 10, 4, "start");
-        body += TR(104, 276, SSUB("U", "Str", " ="), "dgm-small", "end");
-        body += svgFrac(130, 267, "U", "√3");
-        body += T(146, 276, `≈ ${nf(Ustr, 1)} V`, "dgm-small");
+        cir += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
+        cir += T(142, 34, `Außenleiterspannung U = ${nf(U, 0)} V`, "dgm-small", "middle");
+        cir += res(A.x, A.y, N.x, N.y, "R");
+        cir += res(B.x, B.y, N.x, N.y, "R");
+        cir += res(Cc.x, Cc.y, N.x, N.y, "R");
+        cir += node(A.x, A.y, "L1", -6, -12, "end") + node(B.x, B.y, "L2", 0, -12, "middle") + node(Cc.x, Cc.y, "L3", 6, -12, "start");
+        cir += node(N.x, N.y, "N", 10, 4, "start");
+        cir += TR(104, 276, SSUB("U", "Str", " ="), "dgm-small", "end");
+        cir += svgFrac(130, 267, "U", "√3");
+        cir += T(146, 276, `≈ ${nf(Ustr, 1)} V`, "dgm-small");
       } else {
         const A = { x: 96, y: 74 }, B = { x: 280, y: 74 }, Cc = { x: 188, y: 198 };
-        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
-        body += T(188, 34, `Außenleiterspannung U = ${nf(U, 0)} V`, "dgm-small", "middle");
-        body += res(A.x, A.y, B.x, B.y, "R");
-        body += res(B.x, B.y, Cc.x, Cc.y, "R");
-        body += res(Cc.x, Cc.y, A.x, A.y, "R");
-        body += node(A.x, A.y, "L1", -8, -10, "end") + node(B.x, B.y, "L2", 8, -10, "start") + node(Cc.x, Cc.y, "L3", 0, 20, "middle");
-        body += TR(188, 272, SSUB("U", "Str", ` = U = ${nf(Ustr, 0)} V`), "dgm-small", "middle");
+        cir += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
+        cir += T(188, 34, `Außenleiterspannung U = ${nf(U, 0)} V`, "dgm-small", "middle");
+        cir += res(A.x, A.y, B.x, B.y, "R");
+        cir += res(B.x, B.y, Cc.x, Cc.y, "R");
+        cir += res(Cc.x, Cc.y, A.x, A.y, "R");
+        cir += node(A.x, A.y, "L1", -8, -10, "end") + node(B.x, B.y, "L2", 8, -10, "start") + node(Cc.x, Cc.y, "L3", 0, 20, "middle");
+        cir += TR(188, 272, SSUB("U", "Str", ` = U = ${nf(Ustr, 0)} V`), "dgm-small", "middle");
       }
-
-      // Zeigerbild der drei um 120° versetzten Strangströme (um −φ gegenüber U₁ gedreht)
-      const pcx = 500, pcy = 148, pr = 72;
-      body += T(pcx, 28, "Zeigerbild: Strangströme", "dgm-label", "middle");
-      body += C(pcx, pcy, pr, "dgm-ref");
-      const angles = [-90, 30, 150];
-      const labels = ["I₁", "I₂", "I₃"];
-      const aU1 = (-90 * Math.PI) / 180;
-      body += arrow(pcx, pcy, pcx + Math.cos(aU1) * pr * 0.88, pcy + Math.sin(aU1) * pr * 0.88, "dgm-phasor-u", "dgm-head-ink", 7);
-      body += T(pcx - 6, pcy - pr * 0.88 - 4, "U₁", "dgm-small", "end");
-      const shifted = angles.map((deg) => deg + phiDeg); // positives φ: Strom eilt nach (im Uhrzeigersinn)
-      shifted.forEach((deg, i) => {
-        const a = (deg * Math.PI) / 180;
-        const tx = pcx + Math.cos(a) * pr, ty = pcy + Math.sin(a) * pr;
-        body += arrow(pcx, pcy, tx, ty, "dgm-accent", "dgm-head-accent", 7);
-        const lx = pcx + Math.cos(a) * (pr + 16);
-        const ly = pcy + Math.sin(a) * (pr + 16) + 4;
-        const anchor = Math.abs(Math.cos(a)) < 0.2 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
-        body += T(lx, ly, labels[i], "dgm-num", anchor);
-      });
-      if (phiDeg !== 0) {
-        const lo = Math.min(-90, -90 + phiDeg), hi = Math.max(-90, -90 + phiDeg);
-        const r1 = (lo * Math.PI) / 180, r2 = (hi * Math.PI) / 180, arP = 36;
-        body += P(`M${(pcx + Math.cos(r1) * arP).toFixed(1)} ${(pcy + Math.sin(r1) * arP).toFixed(1)} A${arP} ${arP} 0 0 1 ${(pcx + Math.cos(r2) * arP).toFixed(1)} ${(pcy + Math.sin(r2) * arP).toFixed(1)}`, "dgm-guide-warn");
-        const rMid = ((lo + hi) / 2) * Math.PI / 180;
-        body += T(pcx + Math.cos(rMid) * (arP + 9), pcy + Math.sin(rMid) * (arP + 9) + 3, "φ", "dgm-tiny", "middle");
-      }
-      const a1 = (shifted[0] * Math.PI) / 180, a2 = (shifted[1] * Math.PI) / 180, ar = 24;
-      body += P(`M${(pcx + Math.cos(a1) * ar).toFixed(1)} ${(pcy + Math.sin(a1) * ar).toFixed(1)} A${ar} ${ar} 0 0 1 ${(pcx + Math.cos(a2) * ar).toFixed(1)} ${(pcy + Math.sin(a2) * ar).toFixed(1)}`, "dgm-guide-warn");
-      const am = ((shifted[0] + 60) * Math.PI) / 180;
-      body += T(pcx + Math.cos(am) * (ar + 14), pcy + Math.sin(am) * (ar + 14) + 4, "120°", "dgm-tiny", "middle");
-      body += C(pcx, pcy, 3.2, "dgm-node");
-      body += TR(pcx, 264, SSUB("I", "Str", ` = ${nf(Istr, 2)} A`), "dgm-num", "middle");
-      body += T(pcx, 282, `φ = ${nfU(phiDeg, 0)}° (${phiRel})`, "dgm-small", "middle");
-
-      // Sinuskurven der drei um 120° versetzten Außenleiterspannungen
+      body += `<g transform="translate(140 0)">${cir}</g>`;
       const beta = (((t / 4) * 2 * Math.PI) % (4 * Math.PI) + 4 * Math.PI) % (4 * Math.PI);
-      const cx0 = 100, cx1 = 570, cyc = 430, camp = 56, cspan = cx1 - cx0;
+
+      // Sinuskurven links (wie beim Einphasen-Diagramm)
+      const cx0 = 100, cx1 = 396, cyc = 452, camp = 56, cspan = cx1 - cx0;
       const xOf = (th) => cx0 + (th / (4 * Math.PI)) * cspan;
-      body += T(cx0, 320, "Sinuskurven der drei Außenleiterspannungen u12, u23, u31", "dgm-label");
+      body += T(cx0, 322, "Sinuskurven der Außenleiterspannungen", "dgm-label");
       const phases = [
         { shift: 0, cls: "dgm-sin-p1", dot: "dgm-dot-p1", num: "dgm-num-u", label: "u12(t)" },
         { shift: (2 * Math.PI) / 3, cls: "dgm-sin-p2", dot: "dgm-dot-p2", num: "dgm-num-i", label: "u23(t)" },
         { shift: (4 * Math.PI) / 3, cls: "dgm-sin-p3", dot: "dgm-dot-p3", num: "dgm-num-p3", label: "u31(t)" },
       ];
       phases.forEach((ph, i) => {
-        const lx = cx0 + i * 108;
-        body += L(lx, 342, lx + 22, 342, ph.cls) + T(lx + 27, 346, ph.label, ph.num);
+        const lx = cx0 + i * 104;
+        body += L(lx, 344, lx + 22, 344, ph.cls) + T(lx + 27, 348, ph.label, ph.num);
       });
       body += R(cx0 - 6, cyc - camp - 8, cspan + 12, 2 * camp + 16, "dgm-frame");
       body += L(cx0, cyc, cx1, cyc, "dgm-axis") + L(cx0, cyc - camp, cx0, cyc + camp, "dgm-axis");
@@ -1172,43 +1162,108 @@
         body += arrow(xA, cyc + camp, xA, cyc - camp, "dgm-ink", "dgm-head-ink", 5);
         body += TR(xA + 16, cyc, `${USYM} = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${cyc})"`);
       }
-
       const xCur = xOf(beta);
       body += L(xCur, cyc - camp - 6, xCur, cyc + camp + 6, "dgm-guide");
       phases.forEach((ph) => {
-        body += C(xCur, cyc - camp * Math.sin(beta - ph.shift), 3.6, ph.dot);
+        body += C(xCur.toFixed(1), (cyc - camp * Math.sin(beta - ph.shift)).toFixed(1), 3.6, ph.dot);
       });
-      body += T(cx0, 530, `120° ≙ T/3 = ${nf(Tms / 3, 2)} ms bei f = ${nf(f, 0)} Hz`, "dgm-small");
+      body += T(cx0, 556, `120° ≙ T/3 = ${nf(Tms / 3, 2)} ms bei f = ${nf(f, 0)} Hz`, "dgm-small");
+
+      // Zeigerbild rechts, synchron mit den Kurven rotierend (wie beim Einphasen-Diagramm)
+      const pcx = 520, pcy = 452, pr = 66;
+      body += T(pcx, 322, "Zeigerbild: Strangströme", "dgm-label", "middle");
+      body += C(pcx, pcy, pr, "dgm-ref");
+      const aU1 = beta;
+      const uLabR = pr * 0.86 + 10;
+      body += arrow(pcx, pcy, pcx + Math.cos(aU1) * pr * 0.86, pcy - Math.sin(aU1) * pr * 0.86, "dgm-phasor-u", "dgm-head-ink", 7);
+      body += T((pcx + Math.cos(aU1) * uLabR).toFixed(1), (pcy - Math.sin(aU1) * uLabR + 3).toFixed(1), "U₁", "dgm-small",
+        Math.cos(aU1) > 0.2 ? "start" : Math.cos(aU1) < -0.2 ? "end" : "middle");
+      const labels = ["I₁", "I₂", "I₃"];
+      const shifted = [0, (-2 * Math.PI) / 3, (-4 * Math.PI) / 3].map((off) => beta - phi + off);
+      shifted.forEach((a, i) => {
+        const tx = pcx + Math.cos(a) * pr, ty = pcy - Math.sin(a) * pr;
+        body += arrow(pcx, pcy, tx.toFixed(1), ty.toFixed(1), "dgm-accent", "dgm-head-accent", 7);
+        const lx = pcx + Math.cos(a) * (pr + 16);
+        const ly = pcy - Math.sin(a) * (pr + 16) + 4;
+        const anchor = Math.abs(Math.cos(a)) < 0.2 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
+        body += T(lx.toFixed(1), ly.toFixed(1), labels[i], "dgm-num", anchor);
+      });
+      if (phiDeg !== 0) {
+        const lo = Math.min(aU1, shifted[0]), hi = Math.max(aU1, shifted[0]), arP = 34;
+        let arc = "";
+        for (let k = 0; k <= 16; k++) {
+          const ang = lo + ((hi - lo) * k) / 16;
+          arc += (k ? " L" : "M") + (pcx + Math.cos(ang) * arP).toFixed(1) + " " + (pcy - Math.sin(ang) * arP).toFixed(1);
+        }
+        body += P(arc, "dgm-guide-warn");
+        const mid = (lo + hi) / 2;
+        body += T((pcx + Math.cos(mid) * (arP + 10)).toFixed(1), (pcy - Math.sin(mid) * (arP + 10) + 3).toFixed(1), "φ", "dgm-tiny", "middle");
+      }
+      {
+        const a1 = shifted[0], a2 = shifted[1], ar = 22;
+        let arc = "";
+        for (let k = 0; k <= 12; k++) {
+          const ang = a1 + ((a2 - a1) * k) / 12;
+          arc += (k ? " L" : "M") + (pcx + Math.cos(ang) * ar).toFixed(1) + " " + (pcy - Math.sin(ang) * ar).toFixed(1);
+        }
+        body += P(arc, "dgm-guide-warn");
+        const am = a1 + (a2 - a1) / 2;
+        body += T((pcx + Math.cos(am) * (ar + 13)).toFixed(1), (pcy - Math.sin(am) * (ar + 13) + 4).toFixed(1), "120°", "dgm-tiny", "middle");
+      }
+      body += C(pcx, pcy, 3.2, "dgm-node");
+      body += TR(pcx, 546, SSUB("I", "Str", ` = ${nf(Istr, 2)} A`), "dgm-num", "middle");
+      body += T(pcx, 564, `φ = ${nfU(phiDeg, 0)}° (${phiRel})`, "dgm-small", "middle");
+
       // Generator, Kabel mit Elektronen, Last je Strang und Voltmeter
-      const gx2 = 100, gy2 = 665, gr2 = 42, wireX0 = 307, wireX1 = 353, wireEnd = 420;
-      const wy = [641, 665, 689];
+      const gx2 = 100, gy2 = 695, gr2 = 42, wireX0 = 307, wireX1 = 353, wireEnd = 420;
+      const wy = [661, 695, 729];
       const shifts = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
       const wireCls = ["dgm-wire-c1", "dgm-wire-c2", "dgm-wire-c3"];
       const phaseLbl = ["L1", "L2", "L3"];
-      body += T(100, 580, "Generator, Kabel mit Elektronen, Last je Strang und Voltmeter", "dgm-small");
+      body += T(100, 600, `Generator, Kabel mit Elektronen, Last (${info.name}) und Voltmeter`, "dgm-small");
       body += generator(gx2, gy2, gr2, beta, true, false);
       wy.forEach((y, i) => {
         const dy = y - gy2;
         const sx = gx2 + Math.sqrt(gr2 * gr2 - dy * dy) + 2;
+        const mid = (wireX0 + wireX1) / 2;
         body += L(sx.toFixed(1), y, wireX0, y, `dgm-wire ${wireCls[i]}`);
         body += L(wireX1, y, wireEnd, y, `dgm-wire ${wireCls[i]}`);
-        if (info.kind === "coil") body += coilH(wireX0, wireX1, y);
-        else if (info.kind === "cap") body += capH(wireX0, wireX1, y);
-        else body += L(wireX0, y, wireX0 + 7, y, "dgm-load-sym") + R(wireX0 + 7, y - 8, 32, 16, "dgm-res") + L(wireX0 + 39, y, wireX1, y, "dgm-load-sym");
+        if (info.kind === "coil") {
+          body += coilH(wireX0, wireX1, y);
+          // Feldkugeln wandern mit dem Strangstrom von der Spule weg
+          const curPhase = beta - shifts[i] - phi;
+          for (let k = 0; k < 2; k++) {
+            const ep = (((curPhase / (2 * Math.PI) + k * 0.5) % 1) + 1) % 1;
+            const bx = mid + (k ? 9 : -9);
+            body += C(bx.toFixed(1), (y - 8 - 5 - 13 * ep).toFixed(1), (2.9 - 1.7 * ep).toFixed(2), "dgm-field-ball", `opacity="${(1 - 0.6 * ep).toFixed(2)}"`);
+          }
+        } else if (info.kind === "cap") {
+          body += capH(wireX0, wireX1, y);
+          // Ladung folgt der Strangspannung: Elektronen sammeln sich auf der negativen Platte
+          const q = Math.sin(beta - shifts[i]);
+          const nCap = Math.round(3 * Math.abs(q));
+          const px = mid + (q > 0 ? 2.5 : -2.5);
+          for (let j = 0; j < nCap; j++) {
+            body += C(px.toFixed(1), (y + (j - (nCap - 1) / 2) * 5.5).toFixed(1), 1.7, "dgm-charge-ball");
+          }
+        } else {
+          body += L(wireX0, y, wireX0 + 7, y, "dgm-load-sym") + R(wireX0 + 7, y - 8, 32, 16, "dgm-res") + L(wireX0 + 39, y, wireX1, y, "dgm-load-sym");
+        }
         const sl = 12 * Math.sin(beta - shifts[i] - phi);
-        [186, 220, 254, 288].forEach((bx) => {
+        [180, 214, 248, 282].forEach((bx) => {
           body += C((bx + sl).toFixed(1), y, 3.4, "dgm-electron");
         });
         body += C(wireEnd, y, 3.5, "dgm-node");
         body += T(154, y - 8, phaseLbl[i], "dgm-tiny");
       });
       // Voltmeter zwischen L1 und L2 (misst u12 ~ sin(β))
-      body += L(wireEnd, wy[0], 478, wy[0], "dgm-wire") + L(478, wy[0], 513, 644, "dgm-wire");
-      body += L(wireEnd, wy[1], 506, wy[1], "dgm-wire");
-      body += voltmeter(540, gy2, 34, Math.sin(beta));
-      body += T(gx2, 728, "Drehstrom-Generator", "dgm-small", "middle");
-      body += T((wireX0 + wireX1) / 2, 728, `Last: ${info.name}`, "dgm-small", "middle");
-      body += T(540, 728, "Voltmeter", "dgm-small", "middle");
+      const mx = 548, my = 678;
+      const mxLead = mx - Math.sqrt(30 * 30 - (wy[0] - my) * (wy[0] - my));
+      body += L(wireEnd, wy[0], mxLead.toFixed(1), wy[0], "dgm-wire") + L(wireEnd, wy[1], mxLead.toFixed(1), wy[1], "dgm-wire");
+      body += voltmeter(mx, my, 30, Math.sin(beta));
+      body += T(gx2, 760, "Drehstrom-Generator", "dgm-small", "middle");
+      body += T((wireX0 + wireX1) / 2, 760, `Last: ${info.name}`, "dgm-small", "middle");
+      body += T(mx, 760, "Voltmeter", "dgm-small", "middle");
 
       const lagTxt = phiDeg > 0
         ? `eilen den Strangspannungen um $${nf(phiDeg, 0)}^\\circ$ nach (induktive Last, Spule)`
@@ -1217,7 +1272,7 @@
           : "sind mit den Strangspannungen in Phase (rein ohmsche Last)";
       const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt bei $U_{\\mathrm{eff}} = ${nf(U, 0)}\\ \\mathrm{V}$, $f = ${nf(f, 0)}\\ \\mathrm{Hz}$ und $\\varphi = ${nf(phiDeg, 0)}^\\circ$ ($\\cos\\varphi = ${nf(cosPhi, 2)}$, ${info.name}): $U_{\\mathrm{Str}} = ${stern ? "\\frac{U}{\\sqrt{3}}" : "U"} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$, $P = 3\\,U_{\\mathrm{Str}}I_{\\mathrm{Str}}\\cos\\varphi = ${nf(Pkw, 2)}\\ \\mathrm{kW}$ und $Q = 3\\,U_{\\mathrm{Str}}I_{\\mathrm{Str}}\\sin\\varphi = ${nf(Qkvar, 2)}\\ \\mathrm{kvar}$. Die drei Strangströme ${lagTxt}; die Außenleiterspannungen sind um $120^\\circ$ versetzt ($\\Delta t = T/3 = ${nf(Tms / 3, 2)}\\ \\mathrm{ms}$), mit $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$ und Spitze-Tal-Wert $\\underset{\\vee}{\\hat u} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. ${Math.abs(phiDeg) > 90 ? "Bei $|\\varphi| > 90^\\circ$ ist $\\cos\\varphi < 0$; die Wirkleistung wird zurückgespeist. " : ""}Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
       return {
-        svg: svg(640, 745, body, stern ? "Sternschaltung mit Generator, Zeigerbild, drei Sinuskurven, Kabel mit Elektronen, Last und Voltmeter" : "Dreieckschaltung mit Generator, Zeigerbild, drei Sinuskurven, Kabel mit Elektronen, Last und Voltmeter"),
+        svg: svg(640, 780, body, stern ? "Sternschaltung mit Generator, rotierendem Zeigerbild, drei Sinuskurven, Kabel mit Elektronen, Last und Voltmeter" : "Dreieckschaltung mit Generator, rotierendem Zeigerbild, drei Sinuskurven, Kabel mit Elektronen, Last und Voltmeter"),
         werte: [
           ["U_eff", `${nf(U, 0)} V`],
           ["û", `${nf(Uhat, 1)} V`],
@@ -1643,11 +1698,8 @@
       const thFlank0 = -0.22 * pitch1;
       const thetaStart = thFlank0 - g2 / rb1;
       const phiC = ((((th1 * Math.PI) / 180) - thetaStart) % pitch1 + pitch1) % pitch1;
-      const contactPts = [];
-      for (let n = 0; n <= 1; n++) {
-        const s = -g2 + rb1 * (phiC + n * pitch1);
-        if (s >= -g2 - 0.01 && s <= g1 + 0.01) contactPts.push(s);
-      }
+      // Genau ein Kontaktpunkt wandert pro Zahnteilung über die gesamte Eingriffslinie
+      const contactS = -g2 + (g1 + g2) * (phiC / pitch1);
       const gearPath = (r, z, phase) => {
         const ra = r + mod, rf = r - 1.25 * mod;
         const pitch = (2 * Math.PI) / z;
@@ -1682,17 +1734,15 @@
       body += L(px0, 62, px0, py0 - 9, "dgm-leader");
       body += C(px0, py0, 4.6, "dgm-node");
       body += T(px0, 54, "Wälzpunkt (fest)", "dgm-small", "middle");
-      // Bewegter Kontaktpunkt (bei Überschneidung zwei Zahnpaare gleichzeitig)
-      contactPts.forEach((s) => {
-        body += C((px0 + ux * s).toFixed(1), (py0 + uy * s).toFixed(1), 4.3, "dgm-contact-pt");
-      });
+      // Bewegter Kontaktpunkt (immer genau einer)
+      body += C((px0 + ux * contactS).toFixed(1), (py0 + uy * contactS).toFixed(1), 4.3, "dgm-contact-pt");
       body += T(12, 20, "Ritzel z₁ = 12", "dgm-label");
       body += T(628, 20, "Rad z₂ = 16", "dgm-label", "end");
       body += T(320, 346, "Ziehen zum Drehen (Maus oder Finger)", "dgm-small", "middle");
       body += C(182, 366, 4.2, "dgm-contact-pt") + T(190, 370, "Kontaktpunkt (bewegt)", "dgm-small");
       body += L(352, 366, 372, 366, "dgm-action-line") + T(378, 370, "Eingriffslinie", "dgm-small");
 
-      const fazit = `Die Teilkreise berühren sich im festen Wälzpunkt, unabhängig von der Drehung. Der aktuelle Kontaktpunkt wandert mit der Drehung entlang der Eingriffslinie (unter $\\alpha=20^\\circ$ zur Teilkreistangente) – je nach Zahnstellung an einer Stelle oder gleichzeitig an zwei Zahnpaaren. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
+      const fazit = `Die Teilkreise berühren sich im festen Wälzpunkt, unabhängig von der Drehung. Genau ein markierter Kontaktpunkt wandert mit der Drehung entlang der Eingriffslinie (unter $\\alpha=20^\\circ$ zur Teilkreistangente) von unten nach oben und springt dann zum nächsten Zahnpaar. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
       return {
         svg: svg(640, 384, body, "Nahansicht zweier kämmender Zahnräder mit fest markiertem Wälzpunkt, beweglichem Kontaktpunkt und Eingriffslinie"),
         werte: [
@@ -1858,7 +1908,7 @@
     const num = c.text
       ? `<input type="text" inputmode="decimal" class="dgm-num-in" data-in-num="${c.id}" value="${String(c.value).replace(".", ",")}" aria-label="${esc(plainFormel(c.label))}">`
       : `<output data-out="${c.id}"></output>`;
-    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${fmtHtml(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(plainFormel(c.label))}">${num}</span></label>`;
+    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${fmtHtml(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(plainFormel(c.label))}" title="Doppelklick setzt den Standardwert">${num}</span></label>`;
   }
 
   function flatControls(list) {
@@ -2144,6 +2194,16 @@
         openZoom(svgBox.querySelector("svg"), d.titel, e.currentTarget, key, d.zoom);
       });
       fig.addEventListener("input", update);
+      // Doppelklick auf einen Schieberegler setzt ihn auf seinen Standardwert zurück
+      fig.addEventListener("dblclick", (e) => {
+        const t = e.target;
+        const rng = t && t.closest ? t.closest('input[type="range"][data-in]') : null;
+        if (!rng) return;
+        const c = ctrls.find((x) => x.id === rng.getAttribute("data-in"));
+        if (!c || c.value === undefined) return;
+        rng.value = String(c.value);
+        rng.dispatchEvent(new Event("input", { bubbles: true }));
+      });
       update();
       if (d.anim) {
         const playBtn = fig.querySelector('[data-act="play"]');
