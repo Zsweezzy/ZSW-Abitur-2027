@@ -36,25 +36,105 @@
       : 611.15 * Math.exp((22.46 * t) / (272.62 + t)));
   };
 
+  /* Wandmaterialien, Muster und Wandaufbauten (Wärmeschutz + Glaser) */
+  const WALL_MATS = {
+    putz: { name: "Kalkputz", short: "Putz", lam: 0.87, mu: 10, pat: "plaster" },
+    gips: { name: "Gipsputz", short: "Gips", lam: 0.70, mu: 10, pat: "plaster" },
+    aussenputz: { name: "Außenputz", short: "AP", lam: 1.0, mu: 35, pat: "plaster" },
+    gipsplatte: { name: "Gipsplatte", short: "Gips", lam: 0.25, mu: 10, pat: "plaster" },
+    ks: { name: "Kalksandstein", short: "KS", lam: 1.10, mu: 15, pat: "brick" },
+    ziegel: { name: "Ziegel", short: "Zi", lam: 0.50, mu: 10, pat: "brick" },
+    beton: { name: "Beton", short: "Beton", lam: 2.0, mu: 130, pat: "concrete" },
+    eps: { name: "EPS (WDVS)", short: "EPS", lam: 0.035, mu: 30, pat: "insulation" },
+    ps: { name: "PS-Dämmung", short: "PS", lam: 0.035, mu: 30, pat: "insulation" },
+    mw: { name: "Mineralwolle", short: "MW", lam: 0.040, mu: 1, pat: "insulation" },
+    holzfaser: { name: "Holzfaser", short: "HF", lam: 0.040, mu: 5, pat: "insulation" },
+    holz: { name: "Vollholz", short: "Holz", lam: 0.13, mu: 5, pat: "timber" },
+  };
+  const MAT_OPTIONS = Object.entries(WALL_MATS).map(([k, m]) => [k, m.name]);
+  const WALL_PATTERNS = {
+    insulation: (id) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8da"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-line"/></pattern>`,
+    brick: (id) => `<pattern id="${id}" width="20" height="16" patternUnits="userSpaceOnUse"><rect width="20" height="16" fill="#eadcc6"/><path d="M0 0 H20 M0 8 H20 M0 0 V8 M10 8 V16" class="dgm-hatch-line" fill="none"/></pattern>`,
+    concrete: (id) => `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#dedcd6"/><circle cx="4" cy="5" r="1" class="dgm-dot"/><circle cx="13" cy="12" r="1" class="dgm-dot"/><polygon points="9,8 11,11 7,11" class="dgm-dot"/><circle cx="16" cy="3" r=".7" class="dgm-dot"/></pattern>`,
+    timber: (id) => `<pattern id="${id}" width="10" height="18" patternUnits="userSpaceOnUse"><rect width="10" height="18" fill="#e4d0ae"/><path d="M2 0 Q4 5 2 10 T2 18 M7 0 Q5 6 7 12 T7 18" fill="none" class="dgm-hatch-line"/></pattern>`,
+    plaster: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe9de"/><circle cx="3" cy="4" r=".6" class="dgm-dot"/><circle cx="9" cy="9" r=".6" class="dgm-dot"/></pattern>`,
+  };
+  const wallDefs = (prefix, layers) => {
+    const keys = [];
+    layers.forEach((l) => { if (!l.bremse && l.key && !keys.includes(l.key)) keys.push(l.key); });
+    return "<defs>" + keys.map((k) => WALL_PATTERNS[WALL_MATS[k].pat](`${prefix}-${k}`)).join("") + "</defs>";
+  };
+  const WS_PRESETS = {
+    ks_wdvs: { label: "Kalksandstein + WDVS", layers: [["putz", 1.5], ["ks", 20], ["eps", 12], ["putz", 1.5]] },
+    beton_wdvs: { label: "Beton + WDVS", layers: [["putz", 1.5], ["beton", 20], ["eps", 16], ["putz", 1.5]] },
+    ziegel_mw: { label: "Ziegel + Mineralwolle", layers: [["putz", 1.5], ["ziegel", 24], ["mw", 16], ["putz", 1.5]] },
+    holz_mw: { label: "Holzrahmen + Dämmung", layers: [["gipsplatte", 1.5], ["mw", 20], ["holz", 6], ["putz", 1.5]] },
+    altbau: { label: "Altbau (Ziegel massiv)", layers: [["putz", 1.5], ["ziegel", 36], ["putz", 2]] },
+  };
+  const GL_PRESETS = {
+    innen_beton: { label: "PS innen vor Beton", layers: [["gips", 1.5], ["ps", 8], ["beton", 20], ["aussenputz", 1.5]] },
+    innen_holzfaser: { label: "Holzfaser vor Beton", layers: [["gips", 1.5], ["holzfaser", 8], ["beton", 20], ["aussenputz", 1.5]] },
+    aussen_wdvs: { label: "Beton + WDVS außen", layers: [["gips", 1.5], ["beton", 20], ["eps", 12], ["aussenputz", 1.5]] },
+    ziegel: { label: "Ziegel + Außenputz", layers: [["gips", 1.5], ["ziegel", 24], ["aussenputz", 1.5]] },
+  };
+  const wallLayerControls = (presets, key, max = 4) => {
+    const out = [];
+    for (let i = 0; i < max; i++) {
+      const l = presets[key].layers[i];
+      out.push({ id: `mat${i + 1}`, label: `Schicht ${i + 1} – Material`, typ: "select", value: l ? l[0] : "putz", optionen: MAT_OPTIONS, slot: i + 1 });
+      out.push({ id: `d${i + 1}`, label: `Schicht ${i + 1} – Dicke`, min: 0.5, max: 40, step: 0.5, value: l ? l[1] : 1, unit: " cm", slot: i + 1 });
+    }
+    return out;
+  };
+  const wallLayers = (presets, vals, opt = {}) => {
+    const preset = presets[vals.aufbau] || presets[Object.keys(presets)[0]];
+    const layers = preset.layers.map((fallback, i) => {
+      const key = WALL_MATS[vals[`mat${i + 1}`]] ? vals[`mat${i + 1}`] : fallback[0];
+      const m = WALL_MATS[key];
+      const dcm = Math.max(0.1, Number(vals[`d${i + 1}`]) || fallback[1]);
+      const l = { key, name: m.name, short: m.short, d: dcm / 100, lam: m.lam, mu: m.mu, pat: m.pat, fill: `url(#${opt.prefix}-${key})` };
+      l.R = l.d / l.lam;
+      l.sd = l.mu * l.d;
+      return l;
+    });
+    if (opt.bremse) layers.splice(1, 0, { key: "bremse", bremse: true, name: "Dampfbremse", short: "DB", d: 0.002, lam: 0.23, mu: 0, sdFixed: 2, R: 0.002 / 0.23, sd: 2, fill: "#5b5147" });
+    return layers;
+  };
+  const wallPresetHooks = (presets) => ({
+    onInput(target, fig) {
+      if (target.getAttribute("data-in") !== "aufbau") return;
+      const p = presets[target.value] || presets[Object.keys(presets)[0]];
+      p.layers.forEach((l, i) => {
+        const mat = fig.querySelector(`[data-in="mat${i + 1}"]`);
+        const d = fig.querySelector(`[data-in="d${i + 1}"]`);
+        if (mat) mat.value = l[0];
+        if (d) d.value = l[1];
+      });
+    },
+    onUpdate(vals, fig) {
+      const p = presets[vals.aufbau] || presets[Object.keys(presets)[0]];
+      const n = p.layers.length;
+      fig.querySelectorAll("[data-slot]").forEach((el) => { el.hidden = Number(el.getAttribute("data-slot")) > n; });
+      const sum = fig.querySelector(".dgm-details summary");
+      if (sum) sum.textContent = `Schichten anpassen (${n} Schichten)`;
+    },
+  });
+
   const DIAGRAMS = {};
 
   /* ================= 1. Wärmeschutz ================= */
   DIAGRAMS.waermeschutz = {
     titel: "Temperaturverlauf in einer Außenwand",
-    beschreibung: "Dämmdicke und Temperaturen verändern – R_T, U-Wert und Oberflächentemperatur reagieren sofort.",
+    beschreibung: "Wandaufbau wählen oder Schichten anpassen – R_T, U-Wert und Oberflächentemperatur reagieren sofort.",
     controls: [
-      { id: "dD", label: "Dämmdicke", min: 0, max: 20, step: 1, value: 12, unit: " cm" },
+      { id: "aufbau", label: "Wandaufbau", typ: "select", value: "ks_wdvs", optionen: Object.entries(WS_PRESETS).map(([k, p]) => [k, p.label]) },
       { id: "ti", label: "Innentemperatur", min: 16, max: 24, step: 1, value: 20, unit: " °C" },
       { id: "te", label: "Außentemperatur", min: -10, max: 10, step: 1, value: -5, unit: " °C" },
+      { typ: "details", label: "Schichten anpassen (4 Schichten)", children: wallLayerControls(WS_PRESETS, "ks_wdvs") },
     ],
+    ...wallPresetHooks(WS_PRESETS),
     render(v) {
-      const layers = [
-        { name: "Innenputz", d: 0.015, lam: 0.87, fill: "#ece6da" },
-        { name: "Kalksandstein", d: 0.20, lam: 1.10, fill: "#e2d5c0" },
-      ];
-      if (v.dD > 0) layers.push({ name: "Dämmung", d: v.dD / 100, lam: 0.035, fill: "url(#ws-hatch)" });
-      layers.push({ name: "Außenputz", d: 0.015, lam: 0.87, fill: "#ece6da" });
-      layers.forEach((l) => { l.R = l.d / l.lam; });
+      const layers = wallLayers(WS_PRESETS, v, { prefix: "ws" });
 
       const Rsi = 0.13, Rse = 0.04;
       const Rsum = layers.reduce((s, l) => s + l.R, 0);
@@ -81,20 +161,20 @@
       const yT = 118, yB = 276;
       const yOf = (t) => yB - ((t - thMin) / (thMax - thMin)) * (yB - yT);
 
-      let body = defs("ws-hatch", "hatch");
-      // Wandband
+      let body = wallDefs("ws", layers);
+      // Wandband mit materialeigenem Muster
       const bandTop = 42, bandH = 56;
       layers.forEach((l, i) => {
         const w = widths[i];
         body += R(xsB[i], bandTop, w, bandH, "dgm-layer", `fill="${l.fill}"`);
         body += L(xsB[i], bandTop, xsB[i], yB, "dgm-guide");
-        const label = `${l.name} ${nf(l.d * 100, l.d < 0.02 ? 1 : 0)} cm`;
+        const dcm = nf(l.d * 100, l.d < 0.02 ? 1 : 0);
         if (w >= 64) {
-          body += T((xsB[i] + xsB[i + 1]) / 2, bandTop - 7, label, "dgm-small", "middle");
+          body += T((xsB[i] + xsB[i + 1]) / 2, bandTop - 7, `${l.name} ${dcm} cm`, "dgm-small", "middle");
         } else {
-          const n = i === 0 ? "Innenputz" : "Außenputz";
-          body += T((xsB[i] + xsB[i + 1]) / 2 + 3, bandTop + bandH / 2, n, "dgm-tiny", "middle",
-            `transform="rotate(-90 ${(xsB[i] + xsB[i + 1]) / 2 + 3} ${bandTop + bandH / 2})"`);
+          const cx = (xsB[i] + xsB[i + 1]) / 2;
+          const cy = bandTop + bandH / 2;
+          body += T(cx + 3, cy, `${l.short} ${dcm}`, "dgm-tiny", "middle", `transform="rotate(-90 ${cx + 3} ${cy})"`);
         }
       });
       body += L(xsB[xsB.length - 1], bandTop, xsB[xsB.length - 1], yB, "dgm-guide");
@@ -130,10 +210,9 @@
       body += C(xe, yOf(thSe), 3.4, "dgm-dot-accent");
       body += T(xs + 8, yOf(thSi) - 8, `${nf(thSi, 1)} °C`, "dgm-num");
 
-      // Grenzfläche KS/Dämmung bzw. KS/Außenputz markieren
-      const idxIns = layers.findIndex((l) => l.name === "Dämmung");
-      const idxCold = idxIns >= 0 ? idxIns : 1;
-      const thCold = idxIns >= 0 ? bounds[idxIns].th : bounds[1].th;
+      // kälteste Schichtgrenze (vor der Außenschicht)
+      const idxCold = Math.max(0, layers.length - 2);
+      const thCold = bounds[idxCold].th;
       const xCold = xsB[idxCold + 1];
       body += L(xCold, yOf(thCold), xCold, yB, "dgm-guide-warn");
       body += T(xCold + 6, yB - 8, `${nf(thCold, 1)} °C`, "dgm-num-warn");
@@ -147,7 +226,7 @@
           ["R_T", `${nf(RT, 3)} m²K/W`],
           ["U-Wert", `${nf(U, 3)} W/(m²K)`],
           ["θ_si innen", `${nf(thSi, 1)} °C`],
-          ["θ Dämmung kalt", `${nf(thCold, 1)} °C`],
+          ["θ kälteste Grenze", `${nf(thCold, 1)} °C`],
         ],
         fazit,
       };
@@ -157,26 +236,16 @@
   /* ================= 2. Glaser ================= */
   DIAGRAMS.glaser = {
     titel: "Glaser-Diagramm: Dampfdruck, Sättigung und Tauwasser",
-    beschreibung: "Innendämmung vor Betonwand – Dämmdicke, Außentemperatur und Dampfbremse verändern Tau- und Verdunstungsmenge.",
+    beschreibung: "Wandaufbau und Dampfbremse wählen – Tauwassermenge, Verdunstung und Taufläche reagieren sofort.",
     controls: [
-      { id: "dIns", label: "Dämmdicke (PS)", min: 4, max: 12, step: 1, value: 8, unit: " cm" },
+      { id: "aufbau", label: "Wandaufbau", typ: "select", value: "innen_beton", optionen: Object.entries(GL_PRESETS).map(([k, p]) => [k, p.label]) },
       { id: "te", label: "Außentemperatur", min: -10, max: 0, step: 1, value: -5, unit: " °C" },
       { id: "bremse", label: "Dampfbremse", typ: "select", value: "0", optionen: [["0", "ohne Dampfbremse"], ["1", "mit Dampfbremse (s_d = 2 m)"]] },
+      { typ: "details", label: "Schichten anpassen (4 Schichten)", children: wallLayerControls(GL_PRESETS, "innen_beton") },
     ],
+    ...wallPresetHooks(GL_PRESETS),
     render(v) {
-      const layers = [
-        { name: "Gipsputz", d: 0.015, lam: 0.70, mu: 10, fill: "#ece6da" },
-        { name: "PS-Dämmung", d: v.dIns / 100, lam: 0.035, mu: 30, fill: "url(#gl-hatch)" },
-        { name: "Beton", d: 0.20, lam: 2.0, mu: 130, fill: "#d9d7d2" },
-        { name: "Außenputz", d: 0.015, lam: 1.0, mu: 35, fill: "#e8e1d3" },
-      ];
-      if (v.bremse === "1") {
-        layers.splice(1, 0, { name: "Bremse", d: 0.002, lam: 0.23, mu: 0, sdFixed: 2, fill: "#5b5147" });
-      }
-      layers.forEach((l) => {
-        l.R = l.d / l.lam;
-        l.sd = l.sdFixed !== undefined ? l.sdFixed : l.mu * l.d;
-      });
+      const layers = wallLayers(GL_PRESETS, v, { prefix: "gl", bremse: v.bremse === "1" });
       const Rsi = 0.25, Rse = 0.04;
       const RT = Rsi + layers.reduce((s, l) => s + l.R, 0) + Rse;
       const sdT = layers.reduce((s, l) => s + l.sd, 0);
@@ -191,7 +260,7 @@
       layers.forEach((l) => {
         th -= (dT * l.R) / RT;
         sdCum += l.sd;
-        bounds.push({ th, psat: psat(th), sd: sdCum, Rafter: 0 });
+        bounds.push({ th, psat: psat(th), sd: sdCum });
       });
       const thSe = th - (dT * Rse) / RT;
       const checks = bounds.slice(0, -1).map((b, idx) => {
@@ -229,19 +298,18 @@
       const pMax = 2600;
       const yP = (p) => yB - (Math.min(p, pMax) / pMax) * (yB - yT);
 
-      let body = defs("gl-hatch", "hatch");
+      let body = wallDefs("gl", layers);
       const bandTop = 36, bandH = 52;
       layers.forEach((l, i) => {
         body += R(xsB[i], bandTop, widths[i], bandH, "dgm-layer", `fill="${l.fill}"`);
         body += L(xsB[i], bandTop, xsB[i], yB, "dgm-guide");
         const w = widths[i];
-        const short = l.name === "PS-Dämmung" ? "PS" : l.name;
         if (w >= 62) {
           body += T((xsB[i] + xsB[i + 1]) / 2, bandTop - 7, l.name, "dgm-small", "middle");
         } else {
           const cx = (xsB[i] + xsB[i + 1]) / 2;
           const cy = bandTop + bandH / 2;
-          body += T(cx + 3, cy, short, "dgm-tiny", "middle", `transform="rotate(-90 ${cx + 3} ${cy})"`);
+          body += T(cx + 3, cy, l.short, l.bremse ? "dgm-tiny dgm-on-dark" : "dgm-tiny", "middle", `transform="rotate(-90 ${cx + 3} ${cy})"`);
         }
       });
       body += L(xsB[xsB.length - 1], bandTop, xsB[xsB.length - 1], yB, "dgm-guide");
@@ -263,13 +331,8 @@
       layers.forEach((l, i) => satPts.push([xsB[i + 1], yP(bounds[i].psat)]));
       body += P("M" + satPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-ink");
 
-      // p_lin über s_d an den Schichtgrenzen (innerhalb der Schichten linear)
-      const linPts = [[xs, yP(pi)]];
-      layers.forEach((l, i) => {
-        const pLine = pi + ((pe - pi) * bounds[i].sd) / sdT;
-        linPts.push([xsB[i + 1], yP(pLine)]);
-      });
-      body += P("M" + linPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-dashed-accent");
+      // Dampfteildruck: durchgehende Gerade mit gleichbleibender Steigung von pi nach pe
+      body += P(`M${xs} ${yP(pi).toFixed(1)} L${xe} ${yP(pe).toFixed(1)}`, "dgm-accent");
 
       if (tau) {
         const xt = xsB[tau.idx + 1];
@@ -283,7 +346,7 @@
       // Legende (freie Fläche oben rechts)
       body += L(462, 140, 490, 140, "dgm-ink");
       body += T(496, 143, "p_sat(ϑ)", "dgm-small");
-      body += L(462, 158, 490, 158, "dgm-dashed-accent");
+      body += L(462, 158, 490, 158, "dgm-accent");
       body += T(496, 161, "p ohne Tau", "dgm-small");
 
       let fazit;
@@ -418,8 +481,8 @@
 
   /* ================= 4. Drehstrom ================= */
   DIAGRAMS.drehstrom = {
-    titel: "Stern- und Dreieckschaltung",
-    beschreibung: "Schaltung umschalten und Strangwiderstand verändern – Spannungen, Ströme und Leistung vergleichen.",
+    titel: "Stern- und Dreieckschaltung mit Zeigerbild",
+    beschreibung: "Schaltung umschalten und Strangwiderstand verändern – Schaltbild, Zeigerbild, Ströme und Leistung vergleichen.",
     controls: [
       { id: "schaltung", label: "Schaltung", typ: "select", value: "stern", optionen: [["stern", "Stern (Y)"], ["dreieck", "Dreieck (Δ)"]] },
       { id: "R", label: "Strangwiderstand R", min: 10, max: 100, step: 5, value: 40, unit: " Ω" },
@@ -451,28 +514,51 @@
 
       let body = "";
       if (stern) {
-        const A = { x: 170, y: 58 }, B = { x: 320, y: 58 }, Cc = { x: 470, y: 58 }, N = { x: 320, y: 218 };
-        body += arrow(A.x, 26, B.x, 26, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 26, A.x, 26, "dgm-ink", "dgm-head-ink", 5);
-        body += T((A.x + B.x) / 2, 19, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
+        const A = { x: 96, y: 74 }, B = { x: 188, y: 74 }, Cc = { x: 280, y: 74 }, N = { x: 188, y: 206 };
+        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 5);
+        body += T(142, 34, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
         body += res(A.x, A.y, N.x, N.y, "R");
         body += res(B.x, B.y, N.x, N.y, "R");
         body += res(Cc.x, Cc.y, N.x, N.y, "R");
         body += node(A.x, A.y, "L1", -6, -12, "end") + node(B.x, B.y, "L2", 0, -12, "middle") + node(Cc.x, Cc.y, "L3", 6, -12, "start");
         body += node(N.x, N.y, "N", 10, 4, "start");
-        body += T(320, 278, "Strangspannung U_Str = U/√3 ≈ 231 V", "dgm-small", "middle");
+        body += T(142, 272, "U_Str = U/√3 ≈ 231 V", "dgm-small", "middle");
       } else {
-        const A = { x: 190, y: 84 }, B = { x: 470, y: 84 }, Cc = { x: 330, y: 228 };
-        body += arrow(A.x, 44, B.x, 44, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 44, A.x, 44, "dgm-ink", "dgm-head-ink", 5);
-        body += T((A.x + B.x) / 2, 36, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
+        const A = { x: 96, y: 74 }, B = { x: 280, y: 74 }, Cc = { x: 188, y: 198 };
+        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 5);
+        body += T(188, 34, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
         body += res(A.x, A.y, B.x, B.y, "R");
         body += res(B.x, B.y, Cc.x, Cc.y, "R");
         body += res(Cc.x, Cc.y, A.x, A.y, "R");
         body += node(A.x, A.y, "L1", -8, -10, "end") + node(B.x, B.y, "L2", 8, -10, "start") + node(Cc.x, Cc.y, "L3", 0, 20, "middle");
-        body += T(320, 278, "Strangspannung U_Str = U = 400 V", "dgm-small", "middle");
+        body += T(188, 272, "U_Str = U = 400 V", "dgm-small", "middle");
       }
+
+      // Zeigerbild der drei um 120° versetzten Strangströme
+      const pcx = 500, pcy = 152, pr = 76;
+      body += T(pcx, 28, "Zeigerbild: Strangströme", "dgm-label", "middle");
+      body += C(pcx, pcy, pr, "dgm-ref");
+      const angles = [-90, 30, 150];
+      const labels = ["I₁", "I₂", "I₃"];
+      angles.forEach((deg, i) => {
+        const a = (deg * Math.PI) / 180;
+        const tx = pcx + Math.cos(a) * pr, ty = pcy + Math.sin(a) * pr;
+        body += arrow(pcx, pcy, tx, ty, "dgm-accent", "dgm-head-accent", 7);
+        const lx = pcx + Math.cos(a) * (pr + 16);
+        const ly = pcy + Math.sin(a) * (pr + 16) + 4;
+        const anchor = Math.abs(Math.cos(a)) < 0.2 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
+        body += T(lx, ly, labels[i], "dgm-num", anchor);
+      });
+      const a1 = (-90 * Math.PI) / 180, a2 = (30 * Math.PI) / 180, ar = 28;
+      body += P(`M${(pcx + Math.cos(a1) * ar).toFixed(1)} ${(pcy + Math.sin(a1) * ar).toFixed(1)} A${ar} ${ar} 0 0 1 ${(pcx + Math.cos(a2) * ar).toFixed(1)} ${(pcy + Math.sin(a2) * ar).toFixed(1)}`, "dgm-guide-warn");
+      const am = (-30 * Math.PI) / 180;
+      body += T(pcx + Math.cos(am) * (ar + 16), pcy + Math.sin(am) * (ar + 16) + 4, "120°", "dgm-tiny", "middle");
+      body += C(pcx, pcy, 3.2, "dgm-node");
+      body += T(pcx, 272, `I_Str = ${nf(Istr, 2)} A`, "dgm-num", "middle");
+
       const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt $U_{\\mathrm{Str}} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$ und $P = ${nf(Pkw, 2)}\\ \\mathrm{kW}$. Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
       return {
-        svg: svg(640, 290, body, stern ? "Sternschaltung" : "Dreieckschaltung"),
+        svg: svg(640, 290, body, stern ? "Sternschaltung mit Zeigerbild" : "Dreieckschaltung mit Zeigerbild"),
         werte: [
           ["U_Str", `${nf(Ustr, 1)} V`],
           ["I_Str", `${nf(Istr, 2)} A`],
@@ -804,28 +890,33 @@
       const Ft = (2 * M1 * 1000) / d1;
       const Fr = Ft * Math.tan((20 * Math.PI) / 180);
 
-      const s = Math.min(340 / a, 100 / (d2 / 2), 80 / (d1 / 2));
-      const r1 = (d1 / 2) * s, r2 = (d2 / 2) * s, dPx = a * s;
+      const add = m;
+      const s = Math.min(320 / (a + 2 * add), 98 / (d2 / 2 + add), 80 / (d1 / 2 + add));
+      const r1 = (d1 / 2) * s, r2 = (d2 / 2) * s, dPx = a * s, modPx = m * s;
       const cy = 150;
-      const totalW = dPx + r1 + r2;
+      const totalW = dPx + r1 + r2 + 2 * modPx;
       const start = 330 - totalW / 2;
-      const c1 = start + r1, c2 = c1 + dPx;
+      const c1 = start + r1 + modPx, c2 = c1 + dPx;
       let body = "";
-      // Zahnkränze
-      body += C(c1, cy, r1, "dgm-gear");
-      body += C(c2, cy, r2, "dgm-gear2");
-      // Zähne als kurze Striche
-      const teeth = (cx, r, n) => {
-        let out = "";
-        for (let k = 0; k < n; k++) {
-          const ang = (k / n) * Math.PI * 2;
-          const x1 = cx + Math.cos(ang) * (r - 3), y1 = cy + Math.sin(ang) * (r - 3);
-          const x2 = cx + Math.cos(ang) * (r + 4), y2 = cy + Math.sin(ang) * (r + 4);
-          out += L(x1, y1, x2, y2, "dgm-ink");
+      // Zahnkränze mit Zahnprofil (Flanken als Geraden angenähert, Rad 2 um halbe Teilung versetzt)
+      const gearPath = (cx, r, z, phase) => {
+        const ra = r + modPx, rf = Math.max(3, r - 1.2 * modPx);
+        const pitch = (2 * Math.PI) / z;
+        const pt = (ang, rad) => `${(cx + Math.cos(ang) * rad).toFixed(1)} ${(cy + Math.sin(ang) * rad).toFixed(1)}`;
+        const pts = [];
+        for (let k = 0; k < z; k++) {
+          const a0 = phase + k * pitch;
+          pts.push(pt(a0 - 0.31 * pitch, rf));
+          pts.push(pt(a0 - 0.18 * pitch, ra));
+          pts.push(pt(a0 + 0.18 * pitch, ra));
+          pts.push(pt(a0 + 0.31 * pitch, rf));
+          pts.push(pt(a0 + 0.5 * pitch, rf));
         }
-        return out;
+        return "M" + pts.join(" L") + " Z";
       };
-      body += teeth(c1, r1, 24) + teeth(c2, r2, 32);
+      body += P(gearPath(c1, r1, z1, 0), "dgm-gear");
+      body += P(gearPath(c2, r2, z2, Math.PI + Math.PI / z2), "dgm-gear2");
+      body += C(c1, cy, r1, "dgm-ref") + C(c2, cy, r2, "dgm-ref");
       body += L(c1, cy, c2, cy, "dgm-centerline");
       body += C(c1, cy, 4, "dgm-node") + C(c2, cy, 4, "dgm-node");
       body += T(c1 - r1 - 10, cy - 5, `z₁ = ${z1}`, "dgm-label", "end");
@@ -833,10 +924,10 @@
       body += T(c2, cy - 10, `z₂ = ${z2}`, "dgm-label", "middle");
       body += T(c2, cy + 20, `d₂ = ${nf(d2, 0)} mm`, "dgm-small", "middle");
       // Drehrichtungspfeile
-      body += P(`M${c1 - 18} ${cy - r1 - 14} A22 9 0 0 1 ${c1 + 18} ${cy - r1 - 12}`, "dgm-accent");
-      body += arrow(c1 + 10, cy - r1 - 17, c1 + 21, cy - r1 - 13, "dgm-accent", "dgm-head-accent", 5);
-      body += P(`M${c2 - 18} ${cy - r2 - 14} A22 9 0 0 0 ${c2 + 18} ${cy - r2 - 12}`, "dgm-accent");
-      body += arrow(c2 - 10, cy - r2 - 17, c2 - 21, cy - r2 - 13, "dgm-accent", "dgm-head-accent", 5);
+      body += P(`M${c1 - 18} ${cy - r1 - modPx - 12} A22 9 0 0 1 ${c1 + 18} ${cy - r1 - modPx - 10}`, "dgm-accent");
+      body += arrow(c1 + 10, cy - r1 - modPx - 15, c1 + 21, cy - r1 - modPx - 11, "dgm-accent", "dgm-head-accent", 5);
+      body += P(`M${c2 - 18} ${cy - r2 - modPx - 12} A22 9 0 0 0 ${c2 + 18} ${cy - r2 - modPx - 10}`, "dgm-accent");
+      body += arrow(c2 - 10, cy - r2 - modPx - 15, c2 - 21, cy - r2 - modPx - 11, "dgm-accent", "dgm-head-accent", 5);
       // Kräfte im Eingriffspunkt
       const px = c1 + r1;
       body += C(px, cy, 3.5, "dgm-dot-warn");
@@ -845,11 +936,10 @@
       body += arrow(px + 6, cy, px + 42, cy, "dgm-ink", "dgm-head-ink", 6);
       body += T(px + 24, cy - 9, "F_r", "dgm-num", "middle");
       // Achsabstand
-      body += L(c1, cy + r1 + 26, c1, cy + r1 + 44, "dgm-guide");
-      body += L(c2, cy + r2 + 26, c2, cy + r2 + 44, "dgm-guide");
-      const yA = 286;
+      const yA = 272;
+      body += L(c1, cy + r1 + modPx + 8, c1, yA + 5, "dgm-guide");
+      body += L(c2, cy + r2 + modPx + 8, c2, yA + 5, "dgm-guide");
       body += arrow(c1, yA, c2, yA, "dgm-ink", "dgm-head-ink", 5) + arrow(c2, yA, c1, yA, "dgm-ink", "dgm-head-ink", 5);
-      body += L(c1, yA - 12, c1, yA + 6, "dgm-guide") + L(c2, yA - 12, c2, yA + 6, "dgm-guide");
       body += T((c1 + c2) / 2, yA - 7, `a = ${nf(a, 1)} mm`, "dgm-num", "middle");
 
       const eta = 0.97;
@@ -955,11 +1045,19 @@
 
   /* ================= Initialisierung ================= */
   function controlHtml(c) {
+    if (c.typ === "details") {
+      return `<details class="dgm-details"><summary>${esc(c.label)}</summary><div class="dgm-details-body">${c.children.map(controlHtml).join("")}</div></details>`;
+    }
+    const slot = c.slot ? ` data-slot="${c.slot}"` : "";
     if (c.typ === "select") {
       const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
-      return `<label class="dgm-ctrl"><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
+      return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
     }
-    return `<label class="dgm-ctrl"><span class="dgm-ctrl-label">${esc(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}"><output data-out="${c.id}"></output></span></label>`;
+    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}"><output data-out="${c.id}"></output></span></label>`;
+  }
+
+  function flatControls(list) {
+    return list.flatMap((c) => (c.typ === "details" ? flatControls(c.children) : [c]));
   }
 
   function init() {
@@ -977,16 +1075,23 @@
       const svgBox = fig.querySelector(".diagramm-svg");
       const werteBox = fig.querySelector(".diagramm-werte");
       const fazitBox = fig.querySelector(".diagramm-fazit");
-      const update = () => {
+      const ctrls = flatControls(d.controls);
+      const readVals = () => {
         const vals = {};
-        d.controls.forEach((c) => {
+        ctrls.forEach((c) => {
           const inp = fig.querySelector(`[data-in="${c.id}"]`);
+          if (!inp) return;
           vals[c.id] = c.typ === "select" ? inp.value : Number(inp.value);
           if (c.typ !== "select") {
             const out = fig.querySelector(`[data-out="${c.id}"]`);
             if (out) out.textContent = String(inp.value).replace(".", ",") + (c.unit || "");
           }
         });
+        return vals;
+      };
+      const update = (ev) => {
+        if (ev && d.onInput) d.onInput(ev.target, fig);
+        const vals = readVals();
         const res = d.render(vals);
         svgBox.innerHTML = res.svg;
         werteBox.innerHTML = res.werte.map(([k, val]) => `<div><span>${esc(k)}</span><strong>${esc(val)}</strong></div>`).join("");
@@ -997,6 +1102,7 @@
             throwOnError: false,
           });
         }
+        if (d.onUpdate) d.onUpdate(vals, fig);
       };
       fig.addEventListener("input", update);
       update();

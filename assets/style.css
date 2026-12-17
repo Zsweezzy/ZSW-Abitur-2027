@@ -561,6 +561,27 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
   width: 100%;
 }
 .dgm-ctrl input[type="range"] { accent-color: var(--accent); flex: 1; min-width: 0; height: 1.1rem; }
+.dgm-ctrl[hidden] { display: none; }
+.dgm-details {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--rule);
+  padding-top: .4rem;
+  font-family: var(--sans);
+}
+.dgm-details summary {
+  cursor: pointer;
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--accent);
+  padding: .15rem 0;
+}
+.dgm-details-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem .95rem;
+  padding-top: .4rem;
+}
 .diagramm-svg { margin: .2rem 0 .4rem; }
 .diagramm-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
 .diagramm-svg text { font-family: var(--sans); }
@@ -623,6 +644,7 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
 .dgm-text { font-size: 11px; fill: var(--ink); }
 .dgm-small { font-size: 10px; fill: var(--muted); }
 .dgm-tiny { font-size: 8px; fill: var(--muted); }
+.dgm-on-dark { fill: #fff; opacity: .88; }
 .dgm-label { font-size: 10px; font-weight: 700; fill: var(--ink); letter-spacing: .04em; }
 .dgm-num { font-size: 10.5px; font-weight: 700; fill: var(--accent); }
 .dgm-num-warn { font-size: 10.5px; font-weight: 700; fill: var(--mark); }
