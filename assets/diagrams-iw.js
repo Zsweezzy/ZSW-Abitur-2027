@@ -39,6 +39,48 @@
     return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${rad.toFixed(1)} ${rad.toFixed(1)} 0 0 ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}" class="${cls}"/>` +
       `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" class="${head}"/>`;
   };
+  /* Formelzeichen: U_eff als echten Index, Spitze-Tal-Wert als û mit Gegen-Circumflex unten. */
+  const USYM = "û\u032D";
+  const SSUB = (base, sub, tail = "") =>
+    `${esc(base)}<tspan dy="3" font-size="8.2">${esc(sub)}</tspan><tspan dy="-3">${esc(tail)}</tspan>`;
+  const TR = (x, y, raw, cls = "dgm-text", anchor = "start", extra = "") =>
+    `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${extra}>${raw}</text>`;
+  const fmtHtml = (s) => esc(s)
+    .replace(/U_eff/g, "U<sub>eff</sub>")
+    .replace(/U_SS/g, USYM)
+    .replace(/U_Str/g, "U<sub>Str</sub>")
+    .replace(/I_Str/g, "I<sub>Str</sub>")
+    .replace(/I_L/g, "I<sub>L</sub>");
+  /* Generator-Symbol: Statorwicklung(en) und rotierender zweipoliger Läufer. */
+  const generator = (cx, cy, r, angle, three) => {
+    const deg = (angle * 180) / Math.PI;
+    const rr = r - 6;
+    let s = C(cx, cy, r, "dgm-gen-ring");
+    const coil = (a, span, cls) => {
+      const a1 = ((a - span) * Math.PI) / 180, a2 = ((a + span) * Math.PI) / 180;
+      const x1 = cx + Math.cos(a1) * rr, y1 = cy + Math.sin(a1) * rr;
+      const x2 = cx + Math.cos(a2) * rr, y2 = cy + Math.sin(a2) * rr;
+      return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${rr} ${rr} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" class="dgm-gen-coil ${cls}"/>`;
+    };
+    if (three) {
+      s += coil(-90, 25, "dgm-gen-c1") + coil(30, 25, "dgm-gen-c2") + coil(150, 25, "dgm-gen-c3");
+      [[-90, "L1"], [30, "L2"], [150, "L3"]].forEach(([a, lab]) => {
+        const rad = (a * Math.PI) / 180;
+        s += T(cx + Math.cos(rad) * (r + 12), cy + Math.sin(rad) * (r + 12) + 3, lab, "dgm-tiny", "middle");
+      });
+    } else {
+      s += coil(-90, 32, "dgm-gen-c1") + coil(90, 32, "dgm-gen-c1");
+    }
+    const rl = r * 0.52, rh = r * 0.19;
+    s += `<g class="dgm-gen-rotor" transform="translate(${cx} ${cy}) rotate(${(-deg).toFixed(1)})">` +
+      `<path d="M0 ${-rh} H${(-rl * 0.62).toFixed(1)} A${rh.toFixed(1)} ${rh.toFixed(1)} 0 0 0 ${(-rl * 0.62).toFixed(1)} ${rh} H0 Z" class="dgm-gen-s"/>` +
+      `<path d="M0 ${-rh} H${(rl * 0.62).toFixed(1)} A${rh.toFixed(1)} ${rh.toFixed(1)} 0 0 1 ${(rl * 0.62).toFixed(1)} ${rh} H0 Z" class="dgm-gen-n"/>` +
+      T(-rl * 0.55, 2.5, "S", "dgm-gen-ns", "middle") +
+      T(rl * 0.55, 2.5, "N", "dgm-gen-ns", "middle") +
+      `</g>`;
+    s += C(cx, cy, 2.4, "dgm-node");
+    return s;
+  };
   /* Architektur-Maßkette: dünne Maßlinie, 45°-Schrägstriche, Zahl darüber. */
   const dimH = (x1, x2, y, label, opt = {}) => {
     if (x1 > x2) [x1, x2] = [x2, x1];
@@ -710,7 +752,7 @@
   /* ================= 3b. Einphasenwechselstrom ================= */
   DIAGRAMS.wechselstrom = {
     titel: "Einphasenwechselstrom: Sinuskurven und Zeigerdiagramm",
-    beschreibung: "U_eff, Frequenz und Phasenverschiebung verändern, abspielen und Beschriftungen zuschalten – Zeigerpaar und Sinuskurven laufen synchron.",
+    beschreibung: "U_eff, Frequenz und Phasenverschiebung verändern, abspielen und Beschriftungen zuschalten – Generator, Zeigerpaar und Sinuskurven laufen synchron.",
     controls: [
       { id: "Ueff", label: "Effektivwert U_eff", min: 10, max: 400, step: 5, value: 230, unit: " V" },
       { id: "f", label: "Frequenz f", min: 10, max: 100, step: 1, value: 50, unit: " Hz" },
@@ -771,7 +813,7 @@
       if (v.labUeff) {
         const y = yc - amp / Math.SQRT2;
         body += L(x0, y, x1, y, "dgm-guide");
-        body += T(x0 - 8, y + 3.5, `U_eff = ${nf(Ueff, 0)} V`, "dgm-num-u", "end");
+        body += TR(x0 - 8, y + 3.5, SSUB("U", "eff", ` = ${nf(Ueff, 0)} V`), "dgm-num-u", "end");
       }
       if (v.labUss) {
         const xA = x1 + 16;
@@ -779,7 +821,7 @@
         body += L(x1, yc + amp, xA + 4, yc + amp, "dgm-guide");
         body += arrow(xA, yc - amp, xA, yc + amp, "dgm-ink", "dgm-head-ink", 5);
         body += arrow(xA, yc + amp, xA, yc - amp, "dgm-ink", "dgm-head-ink", 5);
-        body += T(xA + 16, yc, `U_SS = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${yc})"`);
+        body += TR(xA + 16, yc, `${USYM} = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${yc})"`);
       }
 
       // Zeitmarker auf beiden Kurven
@@ -815,8 +857,13 @@
       body += T(pcx, pcy + pr + 34, `φ = ${nf(phiDeg, 0)}°`, "dgm-num", "middle");
       body += T(pcx, 274, `ωt = ${nf(((aU * 180) / Math.PI) % 360, 0)}°`, "dgm-small", "middle");
       body += T(x0, 274, `Δt = ${nf(dt, 2)} ms bei T = ${Ttxt} ms`, "dgm-small");
+      // Generator: Läufer dreht synchron mit dem Zeiger
+      const gy = 360;
+      body += generator(200, gy, 42, aU, false);
+      body += T(272, gy - 8, "Einphasen-Generator", "dgm-label");
+      body += T(272, gy + 10, "Läufer dreht mit ω und erzeugt u(t) = û · sin(ωt)", "dgm-small");
 
-      const fazit = `Bei $U_{\\mathrm{eff}} = ${nf(Ueff, 0)}\\ \\mathrm{V}$ und $f = ${nf(f, 0)}\\ \\mathrm{Hz}$ ($T = ${Ttxt}\\ \\mathrm{ms}$) ist der Scheitelwert $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$ und der Spitze-Tal-Wert $U_{\\mathrm{SS}} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. Bei $\\varphi = ${nf(phiDeg, 0)}^\\circ$ eilt der Strom der Spannung um $\\Delta t = ${nf(dt, 2)}\\ \\mathrm{ms}$ nach. Der Leistungsfaktor ist $\\cos\\varphi = ${nf(cosPhi, 2)}$. ${
+      const fazit = `Bei $U_{\\mathrm{eff}} = ${nf(Ueff, 0)}\\ \\mathrm{V}$ und $f = ${nf(f, 0)}\\ \\mathrm{Hz}$ ($T = ${Ttxt}\\ \\mathrm{ms}$) ist der Scheitelwert $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$ und der Spitze-Tal-Wert $\\underset{\\vee}{\\hat u} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. Bei $\\varphi = ${nf(phiDeg, 0)}^\\circ$ eilt der Strom der Spannung um $\\Delta t = ${nf(dt, 2)}\\ \\mathrm{ms}$ nach. Der Leistungsfaktor ist $\\cos\\varphi = ${nf(cosPhi, 2)}$. ${
         phiDeg === 0
           ? "Spannung und Strom sind in Phase (rein ohmsche Last)."
           : phiDeg < 90
@@ -824,7 +871,7 @@
             : "Bei großen Phasenverschiebungen sinkt der Wirkanteil $\\cos\\varphi$ stark; die Blindleistung dominiert."
       }`;
       return {
-        svg: svg(640, 300, body, "Sinuskurven von Spannung und Strom mit rotierendem Zeigerdiagramm"),
+        svg: svg(640, 420, body, "Sinuskurven von Spannung und Strom mit rotierendem Zeigerdiagramm und Generator"),
         werte: [
           ["U_eff", `${nf(Ueff, 0)} V`],
           ["û", `${nf(Uhat, 1)} V`],
@@ -842,7 +889,7 @@
   /* ================= 4. Drehstrom ================= */
   DIAGRAMS.drehstrom = {
     titel: "Stern- und Dreieckschaltung mit Zeigerbild und Sinuskurven",
-    beschreibung: "Schaltung, U_eff, Frequenz und Strangwiderstand verändern – Schaltbild, Zeigerbild, Sinuskurven sowie Ströme und Leistung vergleichen.",
+    beschreibung: "Schaltung, U_eff, Frequenz und Strangwiderstand verändern – Generator, Schaltbild, Zeigerbild, Sinuskurven sowie Ströme und Leistung vergleichen.",
     controls: [
       { id: "schaltung", label: "Schaltung", typ: "select", value: "stern", optionen: [["stern", "Stern (Y)"], ["dreieck", "Dreieck (Δ)"]] },
       { id: "R", label: "Strangwiderstand R", min: 10, max: 100, step: 5, value: 40, unit: " Ω" },
@@ -894,7 +941,7 @@
         body += res(Cc.x, Cc.y, N.x, N.y, "R");
         body += node(A.x, A.y, "L1", -6, -12, "end") + node(B.x, B.y, "L2", 0, -12, "middle") + node(Cc.x, Cc.y, "L3", 6, -12, "start");
         body += node(N.x, N.y, "N", 10, 4, "start");
-        body += T(142, 272, `U_Str = U/√3 ≈ ${nf(Ustr, 1)} V`, "dgm-small", "middle");
+        body += TR(142, 272, SSUB("U", "Str", ` = U/√3 ≈ ${nf(Ustr, 1)} V`), "dgm-small", "middle");
       } else {
         const A = { x: 96, y: 74 }, B = { x: 280, y: 74 }, Cc = { x: 188, y: 198 };
         body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
@@ -903,7 +950,7 @@
         body += res(B.x, B.y, Cc.x, Cc.y, "R");
         body += res(Cc.x, Cc.y, A.x, A.y, "R");
         body += node(A.x, A.y, "L1", -8, -10, "end") + node(B.x, B.y, "L2", 8, -10, "start") + node(Cc.x, Cc.y, "L3", 0, 20, "middle");
-        body += T(188, 272, `U_Str = U = ${nf(Ustr, 0)} V`, "dgm-small", "middle");
+        body += TR(188, 272, SSUB("U", "Str", ` = U = ${nf(Ustr, 0)} V`), "dgm-small", "middle");
       }
 
       // Zeigerbild der drei um 120° versetzten Strangströme
@@ -926,7 +973,7 @@
       const am = (-30 * Math.PI) / 180;
       body += T(pcx + Math.cos(am) * (ar + 16), pcy + Math.sin(am) * (ar + 16) + 4, "120°", "dgm-tiny", "middle");
       body += C(pcx, pcy, 3.2, "dgm-node");
-      body += T(pcx, 272, `I_Str = ${nf(Istr, 2)} A`, "dgm-num", "middle");
+      body += TR(pcx, 272, SSUB("I", "Str", ` = ${nf(Istr, 2)} A`), "dgm-num", "middle");
 
       // Sinuskurven der drei um 120° versetzten Außenleiterspannungen
       const beta = (((t / 4) * 2 * Math.PI) % (4 * Math.PI) + 4 * Math.PI) % (4 * Math.PI);
@@ -970,7 +1017,7 @@
       if (v.labUeff) {
         const y = cyc - camp / Math.SQRT2;
         body += L(cx0, y, cx1, y, "dgm-guide");
-        body += T(cx0 - 8, y + 3.5, `U_eff = ${nf(U, 0)} V`, "dgm-num-u", "end");
+        body += TR(cx0 - 8, y + 3.5, SSUB("U", "eff", ` = ${nf(U, 0)} V`), "dgm-num-u", "end");
       }
       if (v.labUss) {
         const xA = cx1 + 14;
@@ -978,7 +1025,7 @@
         body += L(cx1, cyc + camp, xA + 4, cyc + camp, "dgm-guide");
         body += arrow(xA, cyc - camp, xA, cyc + camp, "dgm-ink", "dgm-head-ink", 5);
         body += arrow(xA, cyc + camp, xA, cyc - camp, "dgm-ink", "dgm-head-ink", 5);
-        body += T(xA + 16, cyc, `U_SS = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${cyc})"`);
+        body += TR(xA + 16, cyc, `${USYM} = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${cyc})"`);
       }
 
       const xCur = xOf(beta);
@@ -987,10 +1034,15 @@
         body += C(xCur, cyc - camp * Math.sin(beta - ph.shift), 3.6, ph.dot);
       });
       body += T(cx0, 530, `120° ≙ T/3 = ${nf(Tms / 3, 2)} ms bei f = ${nf(f, 0)} Hz`, "dgm-small");
+      // Generator: Läufer dreht synchron mit den Sinuskurven
+      const gy = 622;
+      body += generator(200, gy, 42, beta, true);
+      body += T(272, gy - 8, "Drehstrom-Generator", "dgm-label");
+      body += T(272, gy + 10, "Läufer dreht mit ω, drei Spannungen um 120° versetzt", "dgm-small");
 
-      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt bei $U_{\\mathrm{eff}} = ${nf(U, 0)}\\ \\mathrm{V}$ und $f = ${nf(f, 0)}\\ \\mathrm{Hz}$: $U_{\\mathrm{Str}} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$ und $P = ${nf(Pkw, 2)}\\ \\mathrm{kW}$. Die drei Außenleiterspannungen sind um $120^\\circ$ versetzt ($\\Delta t = T/3 = ${nf(Tms / 3, 2)}\\ \\mathrm{ms}$); ihr Scheitelwert ist $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$, der Spitze-Tal-Wert $U_{\\mathrm{SS}} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
+      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt bei $U_{\\mathrm{eff}} = ${nf(U, 0)}\\ \\mathrm{V}$ und $f = ${nf(f, 0)}\\ \\mathrm{Hz}$: $U_{\\mathrm{Str}} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$ und $P = ${nf(Pkw, 2)}\\ \\mathrm{kW}$. Die drei Außenleiterspannungen sind um $120^\\circ$ versetzt ($\\Delta t = T/3 = ${nf(Tms / 3, 2)}\\ \\mathrm{ms}$); ihr Scheitelwert ist $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$, der Spitze-Tal-Wert $\\underset{\\vee}{\\hat u} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
       return {
-        svg: svg(640, 552, body, stern ? "Sternschaltung mit Zeigerbild und drei Sinuskurven" : "Dreieckschaltung mit Zeigerbild und drei Sinuskurven"),
+        svg: svg(640, 680, body, stern ? "Sternschaltung mit Generator, Zeigerbild und drei Sinuskurven" : "Dreieckschaltung mit Generator, Zeigerbild und drei Sinuskurven"),
         werte: [
           ["U_eff", `${nf(U, 0)} V`],
           ["û", `${nf(Uhat, 1)} V`],
@@ -1392,12 +1444,11 @@
   let gearNahAngle = 0;
   DIAGRAMS.getriebe_nah = {
     titel: "Zahneingriff im Detail",
-    beschreibung: "Nahansicht zweier kämmender Zähne – mit Maus oder Finger ein Rad drehen, das andere läuft gegenläufig mit; die Auflagefläche der Flanken ist markiert.",
+    beschreibung: "Nahansicht zweier kämmender Zähne – mit Maus oder Finger ein Rad drehen, das andere läuft gegenläufig mit; der Wälzpunkt ist fest markiert.",
     controls: [],
     interactive: true,
     render() {
       const z1 = 12, z2 = 16, r1 = 96, r2 = 128, mod = 16, gearCy = 180, c1x = 150, c2x = 374;
-      const alpha = (20 * Math.PI) / 180;
       const th1 = gearNahAngle;
       const th1r = (th1 * Math.PI) / 180;
       const th2r = -th1r * (z1 / z2);
@@ -1427,31 +1478,18 @@
       body += T(c1x, gearCy + 4, "1", "dgm-label", "middle");
       body += T(c2x, gearCy + 4, "2", "dgm-label", "middle");
 
-      // Eingriffslinie, Wälzpunkt und wandernde Auflagefläche
+      // Fester Wälzpunkt: Berührpunkt der beiden Teilkreise
       const px0 = c1x + r1, py0 = gearCy;
-      const rb1 = r1 * Math.cos(alpha), rb2 = r2 * Math.cos(alpha), ra1 = r1 + mod, ra2 = r2 + mod;
-      const pathHalf = (Math.sqrt(ra1 * ra1 - rb1 * rb1) + Math.sqrt(ra2 * ra2 - rb2 * rb2) - (r1 + r2) * Math.sin(alpha)) / 2;
-      const ux = Math.sin(alpha), uy = Math.cos(alpha);
-      const P1 = (2 * Math.PI) / z1;
-      const w = (((th1r + P1 / 2) % P1) + P1) % P1;
-      const s = -pathHalf + (w / P1) * 2 * pathHalf;
-      const kx = px0 + ux * s, ky = py0 + uy * s;
-      body += L(px0 - ux * pathHalf * 1.25, py0 - uy * pathHalf * 1.25, px0 + ux * pathHalf * 1.25, py0 + uy * pathHalf * 1.25, "dgm-guide-warn");
-      body += C(px0, py0, 3.2, "dgm-node");
-      body += T(px0 - 14, py0 - 12, "Wälzpunkt", "dgm-small", "end");
-      const tx = Math.cos(alpha), ty = -Math.sin(alpha);
-      const barHalf = 15;
-      body += `<line x1="${(kx - tx * barHalf).toFixed(1)}" y1="${(ky - ty * barHalf).toFixed(1)}" x2="${(kx + tx * barHalf).toFixed(1)}" y2="${(ky + ty * barHalf).toFixed(1)}" class="dgm-contact"/>`;
-      body += C(kx, ky, 4.5, "dgm-contact-dot");
-      body += L(246, 28, kx, ky - 2, "dgm-guide-warn");
-      body += T(246, 22, "Auflagefläche (Kontakt)", "dgm-num-warn", "middle");
+      body += L(px0, 62, px0, py0 - 9, "dgm-leader");
+      body += C(px0, py0, 4.6, "dgm-node");
+      body += T(px0, 54, "Wälzpunkt (fest)", "dgm-small", "middle");
       body += T(12, 20, "Ritzel z₁ = 12", "dgm-label");
       body += T(628, 20, "Rad z₂ = 16", "dgm-label", "end");
       body += T(320, 350, "Ziehen zum Drehen (Maus oder Finger)", "dgm-small", "middle");
 
-      const fazit = `Die Auflagefläche der Zahnflanken liegt auf der Eingriffslinie (Eingriffswinkel $\\alpha=20^\\circ$) und wandert beim Drehen entlang der Strecke um den Wälzpunkt. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
+      const fazit = `Die Teilkreise berühren sich im festen Wälzpunkt, unabhängig von der Drehung. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
       return {
-        svg: svg(640, 360, body, "Nahansicht zweier kämmender Zahnräder mit markierter Auflagefläche"),
+        svg: svg(640, 360, body, "Nahansicht zweier kämmender Zahnräder mit fest markiertem Wälzpunkt"),
         werte: [
           ["Zähnezahl z₁ / z₂", `${z1} / ${z2}`],
           ["Übersetzung i", nf(z2 / z1, 2)],
@@ -1595,27 +1633,27 @@
   /* ================= Initialisierung ================= */
   function controlHtml(c) {
     if (c.typ === "details") {
-      return `<details class="dgm-details"><summary>${esc(c.label)}</summary><div class="dgm-details-body">${c.children.map(controlHtml).join("")}</div></details>`;
+      return `<details class="dgm-details"><summary>${fmtHtml(c.label)}</summary><div class="dgm-details-body">${c.children.map(controlHtml).join("")}</div></details>`;
     }
     if (c.typ === "layer") {
       const slot = c.slot ? ` data-slot="${c.slot}"` : "";
-      return `<div class="dgm-layer-row"${slot}><span class="dgm-layer-name">${esc(c.label)}</span>${c.children.map(controlHtml).join("")}</div>`;
+      return `<div class="dgm-layer-row"${slot}><span class="dgm-layer-name">${fmtHtml(c.label)}</span>${c.children.map(controlHtml).join("")}</div>`;
     }
     const slot = c.slot ? ` data-slot="${c.slot}"` : "";
     if (c.typ === "button") {
-      return `<button type="button" class="dgm-btn" data-act="${esc(c.id)}">${esc(c.label)}</button>`;
+      return `<button type="button" class="dgm-btn" data-act="${esc(c.id)}">${fmtHtml(c.label)}</button>`;
     }
     if (c.typ === "check") {
-      return `<label class="dgm-ctrl dgm-ctrl-check"${slot}><input type="checkbox" data-in="${esc(c.id)}"${c.value ? " checked" : ""}><span class="dgm-ctrl-label">${esc(c.label)}</span></label>`;
+      return `<label class="dgm-ctrl dgm-ctrl-check"${slot}><input type="checkbox" data-in="${esc(c.id)}"${c.value ? " checked" : ""}><span class="dgm-ctrl-label">${fmtHtml(c.label)}</span></label>`;
     }
     if (c.typ === "select") {
-      const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
-      return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
+      const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${fmtHtml(txt)}</option>`).join("");
+      return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${fmtHtml(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
     }
     const num = c.text
       ? `<input type="text" inputmode="decimal" class="dgm-num-in" data-in-num="${c.id}" value="${String(c.value).replace(".", ",")}" aria-label="${esc(c.label)}">`
       : `<output data-out="${c.id}"></output>`;
-    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}">${num}</span></label>`;
+    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${fmtHtml(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}">${num}</span></label>`;
   }
 
   function flatControls(list) {
@@ -1837,7 +1875,7 @@
       fig.classList.add("diagramm");
       if (d.interactive) fig.classList.add("diagramm-interaktiv");
       fig.innerHTML =
-        `<figcaption><span class="diagramm-titel">${esc(d.titel)}</span><span class="diagramm-hinweis">${esc(d.beschreibung)}</span></figcaption>` +
+        `<figcaption><span class="diagramm-titel">${fmtHtml(d.titel)}</span><span class="diagramm-hinweis">${fmtHtml(d.beschreibung)}</span></figcaption>` +
         `<div class="diagramm-steuerung">${d.controls.map(controlHtml).join("")}</div>` +
         `<div class="diagramm-svg"></div>` +
         `<div class="diagramm-werte"></div>` +
@@ -1887,7 +1925,7 @@
         const vals = readVals();
         const res = d.render(vals, animT);
         svgBox.innerHTML = res.svg;
-        werteBox.innerHTML = res.werte.map(([k, val]) => `<div><span>${esc(k)}</span><strong>${esc(val)}</strong></div>`).join("");
+        werteBox.innerHTML = res.werte.map(([k, val]) => `<div><span>${fmtHtml(k)}</span><strong>${esc(val)}</strong></div>`).join("");
         fazitBox.innerHTML = res.fazit || "";
         if (window.renderMathInElement) {
           window.renderMathInElement(fazitBox, {

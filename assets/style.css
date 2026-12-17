@@ -558,6 +558,7 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
   background: var(--paper);
   margin-bottom: .6rem;
 }
+.diagramm-steuerung:empty { display: none; }
 .dgm-ctrl {
   display: flex;
   flex-direction: column;
@@ -764,8 +765,15 @@ body.zoom-offen { overflow: hidden; }
 .dgm-dim { stroke: var(--ink); stroke-width: .8; fill: none; }
 .dgm-dim-text { font-size: 9.5px; fill: var(--ink); font-variant-numeric: tabular-nums; }
 .dgm-force { stroke-width: 2.4; }
-.dgm-contact { stroke: var(--mark); stroke-width: 8; stroke-linecap: round; opacity: .72; }
-.dgm-contact-dot { fill: var(--mark); }
+.dgm-leader { stroke: var(--rule-strong); stroke-width: .8; fill: none; }
+.dgm-gen-ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.7; }
+.dgm-gen-coil { fill: none; stroke-width: 4; stroke-linecap: round; }
+.dgm-gen-c1 { stroke: #1d5f8f; }
+.dgm-gen-c2 { stroke: #c03a22; }
+.dgm-gen-c3 { stroke: #2f7d4f; }
+.dgm-gen-n { fill: var(--mark); stroke: var(--ink); stroke-width: 1; }
+.dgm-gen-s { fill: #1d5f8f; stroke: var(--ink); stroke-width: 1; }
+.dgm-gen-ns { font-family: var(--sans); font-size: 7px; font-weight: 700; fill: #fff; }
 .diagramm-interaktiv .diagramm-svg {
   user-select: none;
   -webkit-user-select: none;
