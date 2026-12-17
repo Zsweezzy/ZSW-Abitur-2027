@@ -335,6 +335,36 @@ td.mid, th.mid { text-align: center; }
   margin: 1rem 0 .2rem;
 }
 
+.aufgaben-steuerung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem .9rem;
+  margin: .9rem 0;
+}
+
+.sachbezug-schalter {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-family: var(--sans);
+  font-size: .76rem;
+  letter-spacing: .02em;
+  color: var(--ink);
+  cursor: pointer;
+  padding: .38rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper);
+}
+
+.sachbezug-schalter input {
+  accent-color: var(--accent);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
 button {
   font-family: var(--sans);
   font-size: .76rem;
@@ -915,6 +945,8 @@ body.zoom-offen { overflow: hidden; }
   .dgm-details summary,
   details.loesung > summary { min-height: 2.5rem; padding-top: .65rem; padding-bottom: .65rem; }
   button { min-height: 2.75rem; padding: .5rem .9rem; font-size: .9rem; }
+  .sachbezug-schalter { min-height: 2.75rem; padding: .5rem .75rem; font-size: .85rem; }
+  .sachbezug-schalter input { width: 1.25rem; height: 1.25rem; }
   .topnav a { padding: .65rem .8rem; }
   .dgm-ctrl { font-size: .8rem; }
   .dgm-ctrl select,

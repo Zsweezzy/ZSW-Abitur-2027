@@ -46,6 +46,18 @@ for (const task of tasks) {
     if (!data || !data.aufgabe || !data.loesung) { errors++; console.log(`FEHLER ${task.id}: leeres Ergebnis`); continue; }
     checkLatexString(data.aufgabe, `${task.id}.aufgabe`);
     checkLatexString(data.loesung, `${task.id}.loesung`);
+    if (task.id.startsWith("iw-")) {
+      if (!data.aufgabeSach) { errors++; console.log(`FEHLER ${task.id}: aufgabeSach fehlt`); }
+      else {
+        if (data.aufgabeSach === data.aufgabe) { errors++; console.log(`FEHLER ${task.id}: aufgabeSach identisch mit aufgabe`); }
+        if (!/Aufzug|Bunker/.test(data.aufgabeSach)) { errors++; console.log(`FEHLER ${task.id}: kein Sachbezug (Aufzug/Bunker) in aufgabeSach`); }
+        const rest = (s) => s.replace(/^\s*<p>[\s\S]*?<\/p>/, "");
+        if (rest(data.aufgabeSach) !== rest(data.aufgabe)) { errors++; console.log(`FEHLER ${task.id}: Sachbezug verändert mehr als den Kontextabsatz`); }
+        checkLatexString(data.aufgabeSach, `${task.id}.aufgabeSach`);
+      }
+    } else if (data.aufgabeSach) {
+      errors++; console.log(`FEHLER ${task.id}: unerwarteter Sachbezug außerhalb IW`);
+    }
     if (errors > 20) break;
   }
   if (errors > 20) break;
@@ -59,7 +71,7 @@ iwTasks.forEach((task, i) => {
   if (task.nr !== `Aufgabe ${n}`) { errors++; console.log(`FEHLER ${task.id}: nr ist "${task.nr}"`); }
   for (let run = 0; run < 5; run++) {
     const data = task.gen();
-    for (const [key, text] of [["aufgabe", data.aufgabe], ["loesung", data.loesung]]) {
+    for (const [key, text] of [["aufgabe", data.aufgabe], ["aufgabeSach", data.aufgabeSach], ["loesung", data.loesung]]) {
       const oldLabel = /(^|[>\n])\s*[a-f]\)/.exec(text);
       if (oldLabel) { errors++; console.log(`FEHLER ${task.id}.${key}: alte Teilaufgabe "${oldLabel[0].trim()}"`); }
       if (!new RegExp(`(^|[>\\n])\\s*${n}\\.1\\b`).test(text)) {

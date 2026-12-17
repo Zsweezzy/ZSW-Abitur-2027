@@ -6,7 +6,7 @@
   <title>Ingenieurwissenschaften · Abitur 2027 · PbLK Technik</title>
   <meta name="description" content="Ingenieurwissenschaften für das Abitur NRW 2027 im Profil bildenden Leistungskurs Technik: Beton, Stahlbeton, Wechselstrom, Drehstrom, Motor, Drehen, Welle, Getriebe, Wärmeschutz, Feuchteschutz, Passfeder, Wälzlager.">
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/style.css?v=20261217-14">
+  <link rel="stylesheet" href="../assets/style.css?v=20261217-15">
 </head>
 <body class="fach-iw">
 
@@ -645,7 +645,7 @@
 
     <h2 id="aufgaben"><span class="num">Abschnitt 13</span>Aufgaben</h2>
 
-    <p>Die Aufgaben sind im Stil der zentralen Abiturprüfung formuliert: material- und projektbezogen, mit Operatoren, Teilaufgaben und vollständigem Lösungsweg. <strong>Jede Aufgabe zieht bei jedem Aufruf neue Zahlen</strong> – mit „Neue Zahlen“ bekommst du eine Variante, mit „Lösung anzeigen“ den Rechenweg.</p>
+    <p>Die Aufgaben sind im Stil der zentralen Abiturprüfung formuliert: material- und projektbezogen, mit Operatoren, Teilaufgaben und vollständigem Lösungsweg. <strong>Jede Aufgabe zieht bei jedem Aufruf neue Zahlen</strong> – mit „Neue Zahlen“ bekommst du eine Variante, mit „Lösung anzeigen“ den Rechenweg. Mit dem Schalter „Sachbezüge anzeigen“ werden die Aufgaben in reale Anwendungsszenarien wie Aufzugs- oder Bunkerprojekte eingebettet; ohne Haken erscheinen sie in der bisherigen technischen Formulierung.</p>
 
     <div class="merk">
       <h4>So übst du</h4>
@@ -657,7 +657,13 @@
       </ol>
     </div>
 
-    <p><button type="button" id="alle-neu" class="no-print">Alle Aufgaben neu mischen</button></p>
+    <div class="aufgaben-steuerung no-print">
+      <button type="button" id="alle-neu">Alle Aufgaben neu mischen</button>
+      <label class="sachbezug-schalter" for="sachbezug">
+        <input type="checkbox" id="sachbezug" checked>
+        <span>Sachbezüge anzeigen</span>
+      </label>
+    </div>
 
     <h3 id="aufgaben-uebersicht">Projekt-, Analyse- und Dimensionierungsaufgaben</h3>
     <p class="small">Alle Aufgaben: mit MMS (GeoGebra CAS), Formelsammlung und den Tabellen im Anhang. Die Punktangaben sind Übungsrichtwerte.</p>
@@ -713,9 +719,9 @@
 
 <script src="../vendor/katex/katex.min.js"></script>
 <script src="../vendor/katex/contrib/auto-render.min.js"></script>
-<script src="../assets/lib.js?v=20261217-14"></script>
-<script src="../assets/tasks-iw.js?v=20261217-14"></script>
-<script src="../assets/diagrams-iw.js?v=20261217-14"></script>
-<script src="../assets/app.js?v=20261217-14"></script>
+<script src="../assets/lib.js?v=20261217-15"></script>
+<script src="../assets/tasks-iw.js?v=20261217-15"></script>
+<script src="../assets/diagrams-iw.js?v=20261217-15"></script>
+<script src="../assets/app.js?v=20261217-15"></script>
 </body>
 </html>
