@@ -151,8 +151,10 @@ const patBlock = js.slice(js.indexOf("const WALL_PATTERNS = {"), js.indexOf("con
 const patKeys = [...patBlock.matchAll(/^\s{4}([a-z]+):\s*\(id[,)]/gm)].map((m) => m[1]);
 assert.deepStrictEqual(patKeys.sort(), ["alt", "dash", "diag", "dots"], "genau vier Wandmuster erwartet");
 assert.ok(/k === "bremse" \? "dash"/.test(js), "Dampfbremse muss das gestrichelte Muster verwenden");
-assert.ok(/alt: \(id, w = 13, h = 52, x = 0, y = 0\) =>/.test(patBlock) && /class="dgm-hatch-line" fill="none"/.test(patBlock), "Dämmstoffe brauchen die geschwungene 8-Schraffur");
-assert.ok(js.includes('wallDefs("ws", layers, { xsB, widths, bandTop, bandH })') && js.includes('wallDefs("gl", layers, { xsB, widths, bandTop, bandH })'), "Dämmstoff-Schraffur muss an Schichtgrenzen und Bandkanten ausgerichtet sein");
+assert.ok(/alt: \(id, w = 13, h = 52, x = 0, y = 0, turn = false\) =>/.test(patBlock) && /class="dgm-hatch-line" fill="none"/.test(patBlock), "Dämmstoffe brauchen die geschwungene 8-Schraffur");
+assert.ok(js.includes('wallDefs("ws", layers, { xsB, widths, bandTop, bandH, turn: true })') && js.includes('wallDefs("gl", layers, { xsB, widths, bandTop, bandH })'), "Dämmstoff-Schraffur muss an Schichtgrenzen und Bandkanten ausgerichtet sein");
+const wsLabel = js.slice(js.indexOf("DIAGRAMS.waermeschutz = {"), js.indexOf("DIAGRAMS.glaser = {"));
+assert.ok(wsLabel.includes('T(x0 - 8, bandTop + bandH / 2 + 4, "innen", "dgm-label", "end")'), "Wärmeschutz: „innen“ muss links neben der Achse stehen");
 const wsBlock = js.slice(js.indexOf("DIAGRAMS.waermeschutz = {"), js.indexOf("DIAGRAMS.glaser = {"));
 assert.ok(wsBlock.includes("const thMin = v.te, thMax = v.ti;") && wsBlock.includes("const yT = 42, yB = 276;") && wsBlock.includes("const bandTop = yT, bandH = yB - bandTop;"), "Wärmeschutz: 20 °C muss an der oberen Schraffurkante liegen und die Schraffur bis -5 °C reichen");
 assert.ok(/fill: `url\(#\$\{opt\.prefix\}-bremse\)`/.test(js), "Dampfbremse-Fläche muss auf ihr Muster zeigen");

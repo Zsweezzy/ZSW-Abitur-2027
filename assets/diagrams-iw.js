@@ -244,9 +244,14 @@
   /* Vier Grundmuster: durchgehend diagonal, alternierend diagonal, wilde Punkte, komplett gestrichelt. */
   const WALL_PATTERNS = {
     diag: (id) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8da"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-line"/></pattern>`,
-    alt: (id, w = 13, h = 52, x = 0, y = 0) => {
-      const rT = h * 0.15, rB = h * 0.154, m = w / 2, yB = h - rB;
+    alt: (id, w = 13, h = 52, x = 0, y = 0, turn = false) => {
       const f = (n) => Number(n.toFixed(2));
+      if (turn) {
+        // um 90° gedreht: Bögen links/rechts an den Schichtgrenzen
+        const rT = w * 0.15, xR = w - rT, rB = w * 0.154, m = h / 2;
+        return `<pattern id="${id}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" patternUnits="userSpaceOnUse"><rect width="${f(w)}" height="${f(h)}" fill="#f0eadc"/><path d="M${f(xR)} 0 A${f(rT)} ${f(m)} 0 0 1 ${f(xR)} ${f(h)} M${f(rB)} ${f(-m)} A${f(rB)} ${f(m)} 0 0 0 ${f(rB)} ${f(m)} M${f(rB)} ${f(m)} A${f(rB)} ${f(m)} 0 0 0 ${f(rB)} ${f(3 * m)} M${f(xR)} 0 L${f(rB)} ${f(m)} M${f(xR)} 0 L${f(rB)} ${f(-m)} M${f(xR)} ${f(h)} L${f(rB)} ${f(m)} M${f(xR)} ${f(h)} L${f(rB)} ${f(3 * m)}" class="dgm-hatch-line" fill="none"/></pattern>`;
+      }
+      const rT = h * 0.15, rB = h * 0.154, m = w / 2, yB = h - rB;
       return `<pattern id="${id}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" patternUnits="userSpaceOnUse"><rect width="${f(w)}" height="${f(h)}" fill="#f0eadc"/><path d="M0 ${f(rT)} A${f(m)} ${f(rT)} 0 0 1 ${f(w)} ${f(rT)} M${f(-m)} ${f(yB)} A${f(m)} ${f(rB)} 0 0 0 ${f(m)} ${f(yB)} M${f(m)} ${f(yB)} A${f(m)} ${f(rB)} 0 0 0 ${f(w + m)} ${f(yB)} M0 ${f(rT)} L${f(m)} ${f(yB)} M0 ${f(rT)} L${f(-m)} ${f(yB)} M${f(w)} ${f(rT)} L${f(m)} ${f(yB)} M${f(w)} ${f(rT)} L${f(w + m)} ${f(yB)}" class="dgm-hatch-line" fill="none"/></pattern>`;
     },
     dots: (id) => `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#efe9de"/><circle cx="2.2" cy="3.1" r=".9" class="dgm-dot"/><circle cx="6.4" cy="1.7" r=".5" class="dgm-dot"/><circle cx="11.2" cy="4.3" r="1" class="dgm-dot"/><circle cx="15.4" cy="2.2" r=".6" class="dgm-dot"/><circle cx="8.3" cy="8.1" r=".75" class="dgm-dot"/><circle cx="3.8" cy="10.4" r="1.05" class="dgm-dot"/><circle cx="13.4" cy="11.2" r=".85" class="dgm-dot"/><circle cx="6.7" cy="14.3" r=".55" class="dgm-dot"/><circle cx="1.4" cy="15.1" r=".5" class="dgm-dot"/><circle cx="11.8" cy="15.6" r=".95" class="dgm-dot"/><circle cx="16.7" cy="9.1" r=".45" class="dgm-dot"/><circle cx="16.2" cy="16.9" r=".55" class="dgm-dot"/></pattern>`,
@@ -266,11 +271,17 @@
     if (layout) {
       layers.forEach((l, i) => {
         if (l.pat !== "alt") return;
-        // ganze Schlaufen über die Schichtbreite, Bögen an Ober- und Unterkante
-        const n = Math.max(1, Math.round(layout.widths[i] / (layout.bandH / 4)));
-        const tw = layout.widths[i] / n;
+        const lw = layout.widths[i];
         l.fill = `url(#${prefix}-alt-${i})`;
-        defs += WALL_PATTERNS.alt(`${prefix}-alt-${i}`, tw, layout.bandH, layout.xsB[i], layout.bandTop);
+        if (layout.turn) {
+          // gedreht: eine Schlaufe über die Schichtbreite, Reihen bis zur Bandhöhe
+          const rows = Math.max(1, Math.round(layout.bandH / (lw / 4)));
+          defs += WALL_PATTERNS.alt(`${prefix}-alt-${i}`, lw, layout.bandH / rows, layout.xsB[i], layout.bandTop, true);
+        } else {
+          // ganze Schlaufen über die Schichtbreite, Bögen an Ober- und Unterkante
+          const n = Math.max(1, Math.round(lw / (layout.bandH / 4)));
+          defs += WALL_PATTERNS.alt(`${prefix}-alt-${i}`, lw / n, layout.bandH, layout.xsB[i], layout.bandTop);
+        }
       });
     }
     return "<defs>" + defs + "</defs>";
@@ -406,7 +417,7 @@
       const yOf = (t) => yB - ((t - thMin) / (thMax - thMin)) * (yB - yT);
 
       // Wandband mit materialeigenem Muster
-      let body = wallDefs("ws", layers, { xsB, widths, bandTop, bandH });
+      let body = wallDefs("ws", layers, { xsB, widths, bandTop, bandH, turn: true });
       layers.forEach((l, i) => {
         const w = widths[i];
         body += R(xsB[i], bandTop, w, bandH, "dgm-layer", `fill="${l.fill}"`);
@@ -422,7 +433,7 @@
       });
       body += L(xsB[xsB.length - 1], bandTop, xsB[xsB.length - 1], yB, "dgm-guide");
       body += R(xs, bandTop, xe - xs, bandH, "dgm-frame");
-      body += T(xs / 2 + 22, bandTop + bandH / 2 + 4, "innen", "dgm-label", "middle");
+      body += T(x0 - 8, bandTop + bandH / 2 + 4, "innen", "dgm-label", "end");
       body += T((xe + x1) / 2 + 4, bandTop + bandH / 2 + 4, "außen", "dgm-label", "middle");
 
       // Temperatur-Achse
