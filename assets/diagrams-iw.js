@@ -1374,16 +1374,17 @@
       const factor = Math.exp(-e.deltaY * unit * 0.002);
       setZoom(zoomUi.zoom * factor, { x: e.clientX, y: e.clientY });
     }, { passive: false });
-    // Touch: zwei Finger zoomen (Pinch), ein Finger verschiebt die Ansicht
+    // Maus-Drag und Ein-Finger-Wischen verschieben die Ansicht, zwei Finger zoomen (Pinch)
     const pointers = new Map();
     let pinch = null, pan = null;
     const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
     vp.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       e.preventDefault();
       try { vp.setPointerCapture(e.pointerId); } catch (err) { /* Safari-Fallback */ }
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      vp.classList.add("is-panning");
       if (pointers.size === 1) {
         pinch = null;
         pan = { x: e.clientX, y: e.clientY, left: vp.scrollLeft, top: vp.scrollTop };
@@ -1394,7 +1395,7 @@
       }
     });
     vp.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "touch" || !pointers.has(e.pointerId)) return;
+      if (!pointers.has(e.pointerId)) return;
       e.preventDefault();
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 2 && pinch) {
@@ -1406,7 +1407,7 @@
       }
     });
     const endTouch = (e) => {
-      if (e.pointerType !== "touch" || !pointers.has(e.pointerId)) return;
+      if (!pointers.has(e.pointerId)) return;
       pointers.delete(e.pointerId);
       pinch = null;
       if (pointers.size === 1) {
@@ -1415,13 +1416,16 @@
       } else {
         pan = null;
       }
+      if (!pointers.size) vp.classList.remove("is-panning");
     };
     vp.addEventListener("pointerup", endTouch);
     vp.addEventListener("pointercancel", endTouch);
+    zoomUi.resetPan = () => { pointers.clear(); pinch = null; pan = null; vp.classList.remove("is-panning"); };
     const close = () => {
       if (wrap.hidden) return;
       wrap.hidden = true;
       document.body.classList.remove("zoom-offen");
+      if (zoomUi.resetPan) zoomUi.resetPan();
       zoomUi.stage.replaceChildren();
       zoomUi.svg = null;
       const t = zoomUi.trigger;
