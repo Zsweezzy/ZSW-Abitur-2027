@@ -113,6 +113,7 @@ const tocBlock = html.slice(html.indexOf('<aside class="toc"'), html.indexOf("</
 const tocTargets = [...tocBlock.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
 for (const id of tocTargets) assert.ok(new RegExp(`id="${id}"`).test(html), `TOC-Ziel #${id} fehlt`);
 assert.ok(/<li class="toc-gruppe">Aufgaben &amp; Prüfung<\/li>/.test(tocBlock), "TOC-Gruppe Aufgaben & Prüfung fehlt");
+assert.ok(!/\(\d{2}\.\d\)<\/a>/.test(tocBlock), "TOC darf keine Halbjahreszahlen wie (12.1) enthalten");
 assert.ok(/href="#aufgaben">13 Aufgaben</.test(tocBlock) && !/13 18 Aufgaben/.test(tocBlock), "Aufgaben-Zahl im TOC muss ohne 18 erscheinen");
 const sectionIds = [...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
 assert.deepStrictEqual(sectionIds, [
