@@ -20,14 +20,12 @@
   <div class="rule-double"></div>
 </header>
 
-<nav class="topnav" aria-label="Fächer">
+<nav class="topnav" aria-label="Fachbereiche">
   <ul>
     <li><a href="index.html" aria-current="page">Start</a></li>
-    <li><a href="themen/matrizen.html">Matrizen</a></li>
-    <li><a href="themen/analysis.html">Analysis</a></li>
-    <li><a href="themen/vektoren.html">Vektoren &amp; Geometrie</a></li>
-    <li><a href="themen/stochastik.html">Stochastik</a></li>
-    <li><a href="themen/ingenieurwissenschaften.html">Ingenieurwissenschaften</a></li>
+    <li><a href="#mathematik">Mathematik</a></li>
+    <li><a href="#ingenieurwissenschaften">Ingenieurwissenschaften</a></li>
+    <li><a href="#pruefung">Prüfungsaufbau</a></li>
   </ul>
 </nav>
 
@@ -35,53 +33,74 @@
   <aside class="toc" aria-label="Inhalt">
     <p>Inhalt</p>
     <ol>
-      <li><a href="#themen">Themen</a></li>
+      <li><a href="#mathematik">Mathematik</a></li>
+      <li><a href="#ingenieurwissenschaften">Ingenieurwissenschaften</a></li>
       <li><a href="#pruefung">Prüfungsaufbau</a></li>
-      <li><a href="#so-ueben">So übst du</a></li>
+      <li><a href="#so-ueben">So üben</a></li>
       <li><a href="#quellen">Quellen</a></li>
     </ol>
   </aside>
 
   <main>
-    <p class="hero-note">Alle relevanten Themen für das Abitur 2027 im WLK Mathematik-Tech, aufbereitet wie eine Klausur: Definitionen, Merksätze, Aufgaben mit vollständigem Lösungsweg – und einem Zufallsgenerator für neue Zahlen.</p>
+    <p class="hero-note">Zwei getrennte Fächer, zwei getrennte Lernbereiche: <strong>Mathematik</strong> (Weiteres Leistungskursfach Technik) und <strong>Ingenieurwissenschaften</strong> (Profil bildendes Leistungskursfach Technik – eigenständige schriftliche Abiturprüfung). Beide im Stil der Klausur aufbereitet: Definitionen, Merksätze, Aufgaben mit vollständigem Lösungsweg, Zufallsgenerator für neue Zahlen – und in den Ingenieurwissenschaften zusätzlich interaktive Diagramme mit Reglern.</p>
 
-    <h2 id="themen"><span class="num">Übersicht</span>Themen</h2>
+    <section class="fach fach-mathe" aria-labelledby="mathematik">
+      <div class="fach-kopf">
+        <h2 id="mathematik"><span class="num">Fach 1</span>Mathematik</h2>
+        <span class="fach-tag">WLK Technik · 300 min</span>
+      </div>
+      <p class="fach-intro">Zentrale schriftliche Abiturprüfung in zwei Teilen (oHiMi und mit Hilfsmitteln) – vier Themenfelder, blauer Farbakzent.</p>
 
-    <div class="karten">
-      <a class="karte fertig" href="themen/matrizen.html">
-        <span class="kicker">Lineare Algebra</span>
-        <h3>Matrizen &amp; lineare Abbildungen</h3>
-        <p>Grundlagen, Determinanten, Gauß, Abbildungen in Ebene und Raum, Verkettung, CAS. 11 Aufgaben mit Lösungsweg.</p>
-        <span class="status">✓ verfügbar</span>
-      </a>
-      <a class="karte fertig" href="themen/analysis.html">
-        <span class="kicker">Analysis</span>
-        <h3>Ganzrationale &amp; Exponentialfunktionen</h3>
-        <p>Extrem- und Wendepunkte, Ableitungsregeln, Funktionsterme, Splines, Integral, Mittelwert, Bogenlänge. 11 Aufgaben mit Lösungsweg.</p>
-        <span class="status">✓ verfügbar</span>
-      </a>
-      <a class="karte bald" href="themen/vektoren.html">
-        <span class="kicker">Lineare Algebra / Geometrie</span>
-        <h3>Vektoren, Geraden &amp; Ebenen</h3>
-        <p>Betrag, Skalar- und Vektorprodukt, Winkel, Geraden und Ebenen in Parameterform, Lagebeziehungen.</p>
-        <span class="status">in Arbeit</span>
-      </a>
-      <a class="karte bald" href="themen/stochastik.html">
-        <span class="kicker">Stochastik</span>
-        <h3>Wahrscheinlichkeit &amp; Verteilungen</h3>
-        <p>Baumdiagramme, Vierfeldertafel, Satz von Bayes, Erwartungswert, Binomial- und Normalverteilung.</p>
-        <span class="status">in Arbeit</span>
-      </a>
-      <a class="karte fertig" href="themen/ingenieurwissenschaften.html">
-        <span class="kicker">Eigenständiges Fach · PbLK Technik</span>
-        <h3>Ingenieurwissenschaften</h3>
-        <p>Beton, Drehstrom, Drehen, Asynchronmotor, Stahlbeton (kd-Verfahren), Welle, Getriebe, Wärmeschutz, Feuchteschutz, Passfeder, Wälzlager, Statik. 11 Aufgaben mit Lösungsweg.</p>
-        <span class="status">✓ verfügbar</span>
-      </a>
-    </div>
+      <div class="karten">
+        <a class="karte fertig" href="themen/matrizen.html">
+          <span class="kicker">Lineare Algebra</span>
+          <h3>Matrizen &amp; lineare Abbildungen</h3>
+          <p>Grundlagen, Determinanten, Gauß, Abbildungen in Ebene und Raum, Verkettung, CAS. 11 Aufgaben mit Lösungsweg.</p>
+          <span class="status">✓ verfügbar</span>
+        </a>
+        <a class="karte fertig" href="themen/analysis.html">
+          <span class="kicker">Analysis</span>
+          <h3>Ganzrationale &amp; Exponentialfunktionen</h3>
+          <p>Extrem- und Wendepunkte, Ableitungsregeln, Funktionsterme, Splines, Integral, Mittelwert, Bogenlänge. 11 Aufgaben mit Lösungsweg.</p>
+          <span class="status">✓ verfügbar</span>
+        </a>
+        <a class="karte bald" href="themen/vektoren.html">
+          <span class="kicker">Lineare Algebra / Geometrie</span>
+          <h3>Vektoren, Geraden &amp; Ebenen</h3>
+          <p>Betrag, Skalar- und Vektorprodukt, Winkel, Geraden und Ebenen in Parameterform, Lagebeziehungen.</p>
+          <span class="status">in Arbeit</span>
+        </a>
+        <a class="karte bald" href="themen/stochastik.html">
+          <span class="kicker">Stochastik</span>
+          <h3>Wahrscheinlichkeit &amp; Verteilungen</h3>
+          <p>Baumdiagramme, Vierfeldertafel, Satz von Bayes, Erwartungswert, Binomial- und Normalverteilung.</p>
+          <span class="status">in Arbeit</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="fach fach-iw" aria-labelledby="ingenieurwissenschaften">
+      <div class="fach-kopf">
+        <h2 id="ingenieurwissenschaften"><span class="num">Fach 2</span>Ingenieurwissenschaften</h2>
+        <span class="fach-tag">PbLK Technik · eigenständiges Fach · 270 min</span>
+      </div>
+      <p class="fach-intro">Eigenständige schriftliche Abiturprüfung mit materialgebundenen Aufgaben – warmer Farbakzent, eigene Navigation und interaktive Diagramme mit Reglern.</p>
+
+      <div class="karten">
+        <a class="karte fertig" href="themen/ingenieurwissenschaften.html">
+          <span class="kicker">Eigenständiges Fach · PbLK Technik</span>
+          <h3>Ingenieurwissenschaften</h3>
+          <p>Beton, Drehstrom, Drehen, Asynchronmotor, Stahlbeton (kd-Verfahren), Welle, Getriebe, Wärmeschutz, Feuchteschutz, Passfeder, Wälzlager, Statik. 18 Aufgaben mit Lösungsweg und 10 interaktive Diagramme.</p>
+          <span class="status">✓ verfügbar</span>
+        </a>
+      </div>
+    </section>
 
     <h2 id="pruefung"><span class="num">Formales</span>Prüfungsaufbau 2027</h2>
 
+    <p>Die beiden Fächer werden <strong>getrennt geprüft</strong> – mit unterschiedlicher Dauer, Aufgabenformat und Hilfsmitteln.</p>
+
+    <h3>Mathematik (WLK Technik)</h3>
     <p>Die schriftliche Abiturprüfung besteht aus zwei Teilen und dauert insgesamt 300 Minuten (einschließlich Auswahlzeit).</p>
 
     <table>
@@ -93,14 +112,38 @@
       </tbody>
     </table>
 
-    <p>Jede Teilaufgabe im Teil A zählt 5 Bewertungseinheiten, jede Aufgabe im Teil B 30 Bewertungseinheiten. Bei allen Aufgaben des Teils A und mindestens zwei Aufgaben des Teils B sind Anwendungsbezüge aus der Technik vorgesehen. Der Teil A wird vor Ausgabe der Hilfsmittel abgegeben.</p>
+    <p>Jede Teilaufgabe im Teil A zählt 5 Bewertungseinheiten, jede Aufgabe im Teil B 30 Bewertungseinheiten. Bei allen Aufgaben des Teils A und mindestens zwei Aufgaben des Teil B sind Anwendungsbezüge aus der Technik vorgesehen. Der Teil A wird vor Ausgabe der Hilfsmittel abgegeben.</p>
+
+    <h3>Ingenieurwissenschaften (PbLK Technik)</h3>
+    <p>Eigenständige schriftliche Prüfung von <strong>270 Minuten</strong> Dauer mit materialgebundenen Aufgaben.</p>
+
+    <table>
+      <thead><tr><th>Merkmal</th><th>Vorgabe 2027</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Dauer</strong></td><td>270 Minuten (einschließlich Auswahlzeit)</td></tr>
+        <tr><td><strong>Aufgaben</strong></td><td>höchstens 3 materialgebundene Aufgaben</td></tr>
+        <tr><td><strong>Inhalte</strong></td><td>Aufgaben greifen Inhalte aus mindestens zwei Kurshalbjahren auf</td></tr>
+        <tr><td><strong>Anforderungsbereiche</strong></td><td>AFB II &gt; AFB I &gt; AFB III</td></tr>
+        <tr><td><strong>Hilfsmittel</strong></td><td>MMS (GeoGebra CAS), Formelsammlung Ingenieurwissenschaften, Zeichengeräte</td></tr>
+        <tr><td><strong>Darstellungsleistung</strong></td><td>höchstens 10 % der Gesamtleistung</td></tr>
+      </tbody>
+    </table>
 
     <div class="merk">
-      <h4>Inhaltliche Schwerpunkte 2027</h4>
+      <h4>Inhaltliche Schwerpunkte Mathematik 2027</h4>
       <ul>
         <li><strong>Analysis:</strong> ganzrationale Funktionen und Exponentialfunktionen (Scharfunktionen, Verknüpfungen, Verkettungen), Extrem-/Wendepunkte, Ableitungsregeln, Funktionsterme aus Eigenschaften, Splines (MMS), Integral (ohne partielle Integration/Substitution im oHiMi), orientierter Flächeninhalt, Rekonstruktion von Beständen, Anwendungen mit vorgegebenen Formeln (z. B. Mittelwert, Bogenlänge).</li>
         <li><strong>Lineare Algebra / Analytische Geometrie:</strong> Vektoren im Raum (Betrag, Skalarprodukt, Vektorprodukt, Winkel), Geraden und Ebenen in Parameterform, Lagebeziehungen (keine Winkel/Abstände); im oHiMi keine Ebenen. <strong>Matrizen:</strong> Grundlagen, Abbildungsmatrizen in 2D, Verkettung und Umkehrung, Abbildungen im 3D mit vorgegebenen Matrizen.</li>
         <li><strong>Stochastik:</strong> Wahrscheinlichkeitsbegriff, Baumdiagramme/Vierfeldertafeln/Pfadregeln, bedingte Wahrscheinlichkeit/Satz von Bayes, Zufallsgrößen und Verteilungen, Erwartungswert, Binomialverteilung mit Erwartungswert und Standardabweichung, Normalverteilung.</li>
+      </ul>
+    </div>
+
+    <div class="merk">
+      <h4>Inhaltliche Schwerpunkte Ingenieurwissenschaften 2027</h4>
+      <ul>
+        <li><strong>Baustoffkunde und Mechanik:</strong> Beton (Siebversuch, Rezeptur, w/z-Wert), Stahlbeton (kd-Verfahren, Bewehrung), Statik (Auflager, Querkraft, Biegemoment, Durchbiegung), Welle (Biegung, Torsion).</li>
+        <li><strong>Elektrotechnik und Fertigung:</strong> Drehstrom (Stern/Dreieck, Leistung), Drehstromasynchronmotor, Drehen und Schneidstoffe.</li>
+        <li><strong>Maschinenelemente und Gebäudetechnik:</strong> Zahnradgetriebe, Passfeder (DIN 6892 Methode C), Wälzlager (Lebensdauer, Fest-/Loslager), Wärmeschutz (U-Wert, Temperaturverlauf), Feuchteschutz (Glaser-Verfahren).</li>
       </ul>
     </div>
 
@@ -109,7 +152,8 @@
       <li><strong>Erst ohne Hilfsmittel rechnen</strong> – auf Papier, mit sauberem Ansatz und Zwischenschritten.</li>
       <li><strong>Lösung aufklappen</strong> und Schritt für Schritt vergleichen.</li>
       <li><strong>„Neue Zahlen“</strong> drücken und dieselbe Aufgabe mit anderen Werten rechnen, bis der Weg sicher sitzt.</li>
-      <li>Bei Teil-B-Aufgaben zusätzlich im <strong>GeoGebra CAS</strong> nachrechnen und die Eingaben dokumentieren.</li>
+      <li>Bei Teil-B-Aufgaben und in Ingenieurwissenschaften zusätzlich im <strong>GeoGebra CAS</strong> nachrechnen und die Eingaben dokumentieren.</li>
+      <li>In Ingenieurwissenschaften die <strong>interaktiven Diagramme</strong> auf der Fachseite nutzen: Regler verändern und die Auswirkung auf U-Wert, Tauwasser, Momentenlinie, Pressung oder Lebensdauer direkt beobachten.</li>
     </ol>
 
     <h2 id="quellen"><span class="num">Grundlagen</span>Quellen</h2>

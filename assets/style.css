@@ -463,3 +463,178 @@ details.loesung[open] > summary::before { content: "▾ "; }
   details.loesung { display: none; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* ---------- Fachbereiche: Mathematik / Ingenieurwissenschaften ---------- */
+
+body.fach-iw,
+.fach.fach-iw {
+  --accent: #8a4b12;
+  --accent-soft: #f7efe2;
+}
+
+.fach { --accent: #1d3f63; --accent-soft: #eef2f7; }
+.fach.fach-mathe { --accent: #1d3f63; --accent-soft: #eef2f7; }
+
+body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
+
+.fach-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .2rem .9rem;
+  margin: 2.4rem 0 .2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--ink);
+}
+.fach-kopf .fach-tag { margin-bottom: .38rem; }
+.fach-kopf h2 { border: 0; margin: 0; padding: 0; }
+.fach-tag {
+  font-family: var(--sans);
+  font-size: .66rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid currentColor;
+  padding: .12rem .42rem;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.fach-intro { color: var(--muted); font-size: .92rem; margin: .25rem 0 0; }
+.fach .karten { margin-top: 1.1rem; }
+.fach .karte:hover { border-color: var(--accent); background: var(--accent-soft); }
+.fach .karte.fertig .status { color: var(--accent); }
+.fach.fach-iw .karten { grid-template-columns: minmax(0, 30rem); }
+
+/* ---------- Interaktive Diagramme (Ingenieurwissenschaften) ---------- */
+
+.diagramm {
+  margin: 1.7rem 0;
+  padding: 1rem 1.05rem .9rem;
+  border: 1px solid var(--rule);
+  background: #fffdf8;
+  break-inside: avoid;
+}
+.diagramm figcaption { display: flex; flex-direction: column; gap: .15rem; margin-bottom: .7rem; }
+.diagramm-titel {
+  font-family: var(--sans);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.diagramm-hinweis { font-size: .86rem; color: var(--muted); line-height: 1.4; }
+.diagramm-steuerung {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: .55rem .95rem;
+  padding: .65rem .8rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  margin-bottom: .6rem;
+}
+.dgm-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-family: var(--sans);
+  font-size: .72rem;
+  color: var(--muted);
+}
+.dgm-ctrl-label { letter-spacing: .02em; }
+.dgm-ctrl-row { display: flex; align-items: center; gap: .5rem; }
+.dgm-ctrl output {
+  font-size: .74rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 4.6rem;
+  text-align: right;
+}
+.dgm-ctrl select {
+  font-family: var(--sans);
+  font-size: .76rem;
+  padding: .25rem .3rem;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 3px;
+  width: 100%;
+}
+.dgm-ctrl input[type="range"] { accent-color: var(--accent); flex: 1; min-width: 0; height: 1.1rem; }
+.diagramm-svg { margin: .2rem 0 .4rem; }
+.diagramm-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
+.diagramm-svg text { font-family: var(--sans); }
+.diagramm-werte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: .35rem .9rem;
+  border-top: 1px solid var(--rule);
+  padding-top: .55rem;
+  font-family: var(--sans);
+  font-size: .72rem;
+}
+.diagramm-werte > div { display: flex; flex-direction: column; gap: .05rem; }
+.diagramm-werte span { color: var(--muted); letter-spacing: .04em; }
+.diagramm-werte strong { font-size: .86rem; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.diagramm-fazit { font-size: .92rem; margin: .65rem 0 0; }
+
+/* SVG-Stile */
+.dgm-axis { stroke: var(--rule-strong); stroke-width: 1; fill: none; }
+.dgm-grid { stroke: var(--rule); stroke-width: .8; stroke-dasharray: 2 4; fill: none; }
+.dgm-ink { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.dgm-guide { stroke: var(--rule-strong); stroke-width: .8; stroke-dasharray: 3 4; fill: none; }
+.dgm-guide-warn { stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.dgm-centerline { stroke: var(--rule-strong); stroke-width: .9; stroke-dasharray: 10 4 2 4; fill: none; }
+.dgm-accent { stroke: var(--accent); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-dashed-accent { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 6 4; fill: none; stroke-linejoin: round; }
+.dgm-dashed-muted { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 4; fill: none; }
+.dgm-rule { stroke: var(--rule); stroke-width: 1; }
+.dgm-warn { stroke: var(--mark); stroke-width: 1.8; fill: none; }
+.dgm-ref { stroke: var(--rule-strong); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+.dgm-beam { stroke: var(--ink); stroke-width: 3; fill: none; stroke-linecap: round; }
+.dgm-frame { stroke: var(--ink); stroke-width: 1; fill: none; }
+.dgm-layer { stroke: var(--rule-strong); stroke-width: .6; }
+.dgm-zone { fill: var(--mark); opacity: .14; }
+.dgm-hatch-line { stroke: var(--rule-strong); stroke-width: 1; }
+.dgm-dot { fill: var(--rule-strong); }
+.dgm-head-ink { fill: var(--ink); }
+.dgm-head-accent { fill: var(--accent); }
+.dgm-head-warn { fill: var(--mark); }
+.dgm-ink-fill { fill: var(--ink); }
+.dgm-area-accent { fill: var(--accent); opacity: .12; }
+.dgm-dot-accent { fill: var(--accent); }
+.dgm-dot-warn { fill: var(--mark); }
+.dgm-node { fill: var(--ink); }
+.dgm-res { fill: var(--paper); stroke: var(--accent); stroke-width: 1.8; }
+.dgm-hub { fill: var(--accent-soft); stroke: var(--rule-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.dgm-shaft { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.dgm-key { fill: var(--accent); opacity: .85; stroke: var(--ink); stroke-width: 1; }
+.dgm-barbg { fill: var(--rule); opacity: .45; }
+.dgm-bar-accent { fill: var(--accent); }
+.dgm-bar-warn { fill: var(--mark); }
+.dgm-bar-muted { fill: var(--rule-strong); }
+.dgm-piece { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 1.8; }
+.dgm-tool { fill: var(--mark); opacity: .85; stroke: var(--ink); stroke-width: 1; }
+.dgm-gear { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 1.8; }
+.dgm-gear2 { fill: var(--paper); stroke: var(--accent); stroke-width: 1.8; }
+.dgm-concrete { stroke: var(--ink); stroke-width: 1.8; }
+.dgm-stirrup { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.dgm-rebar { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+.dgm-text { font-size: 11px; fill: var(--ink); }
+.dgm-small { font-size: 10px; fill: var(--muted); }
+.dgm-tiny { font-size: 8px; fill: var(--muted); }
+.dgm-label { font-size: 10px; font-weight: 700; fill: var(--ink); letter-spacing: .04em; }
+.dgm-num { font-size: 10.5px; font-weight: 700; fill: var(--accent); }
+.dgm-num-warn { font-size: 10.5px; font-weight: 700; fill: var(--mark); }
+.dgm-big { font-size: 20px; font-weight: 700; fill: var(--accent); }
+
+@media print {
+  .diagramm-steuerung { display: none !important; }
+  .diagramm { break-inside: avoid; border-color: #999; background: #fff; }
+  .diagramm-fazit { display: block; }
+}
+
+@media (max-width: 56rem) {
+  table { display: block; max-width: 100%; overflow-x: auto; contain: paint; }
+  .merk, .hinweis { overflow-wrap: anywhere; }
+}

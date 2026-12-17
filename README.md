@@ -22,12 +22,12 @@ python3 -m http.server 8000
 
 | Seite | Inhalt | Status |
 |---|---|---|
-| `index.html` | Überblick, Prüfungsaufbau, Quellen | fertig |
+| `index.html` | Überblick mit Fach-Trennung (Mathematik / Ingenieurwissenschaften), Prüfungsaufbau je Fach, Quellen | fertig |
 | `themen/matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), CAS-Hilfe, Prüfungstipps | fertig |
 | `themen/analysis.html` | Theorie, 8 oHiMi-Aufgaben (A 1–A 8), 3 MMS-Aufgaben (B 1–B 3), CAS-Hilfe, Prüfungstipps | fertig |
 | `themen/vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
 | `themen/stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
-| `themen/ingenieurwissenschaften.html` | Theorie 12.1/12.2/13.1, kd-Tabelle, 11 Projekt-/Dimensionierungsaufgaben, Prüfungstipps | fertig |
+| `themen/ingenieurwissenschaften.html` | Theorie 12.1/12.2/13.1, 10 interaktive Diagramme mit Reglern, 18 Projekt-/Dimensionierungsaufgaben, Prüfungstipps | fertig |
 
 ## Aufbau
 
@@ -39,6 +39,7 @@ assets/lib.js                    Mathe-Helfer: Zufall, Brüche, Matrizen, Gauß,
 assets/tasks-matrizen.js         Aufgabengeneratoren für Matrizen
 assets/tasks-analysis.js         Aufgabengeneratoren für Analysis
 assets/tasks-iw.js               Aufgabengeneratoren für Ingenieurwissenschaften
+assets/diagrams-iw.js            Interaktive SVG-Diagramme für Ingenieurwissenschaften (Regler)
 assets/app.js                    Rendern der Aufgaben, Lösung aufklappen, KaTeX
 vendor/katex/                    KaTeX 0.16.11 (lokal)
 tests/check.js                   Selbsttest der Generatoren (Node)

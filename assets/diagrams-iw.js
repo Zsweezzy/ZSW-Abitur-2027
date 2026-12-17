@@ -1,0 +1,1008 @@
+/* Interaktive Diagramme für Ingenieurwissenschaften (SVG + Regler, offline). */
+(function () {
+  "use strict";
+
+  const nf = (x, d = 1) => (isFinite(x) ? x.toFixed(d).replace(".", ",") : "–");
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const T = (x, y, s, cls = "dgm-text", anchor = "start", extra = "") =>
+    `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;
+  const L = (x1, y1, x2, y2, cls = "dgm-ink", extra = "") =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}" ${extra}/>`;
+  const C = (cx, cy, r, cls = "dgm-ink", extra = "") =>
+    `<circle cx="${cx}" cy="${cy}" r="${r}" class="${cls}" ${extra}/>`;
+  const R = (x, y, w, h, cls = "dgm-ink", extra = "") =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}" ${extra}/>`;
+  const P = (d, cls = "dgm-accent", extra = "") => `<path d="${d}" class="${cls}" ${extra}/>`;
+  const arrow = (x1, y1, x2, y2, cls = "dgm-ink", head = "dgm-head-ink", size = 7) => {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const hx = x2 - Math.cos(a) * size, hy = y2 - Math.sin(a) * size;
+    const px = -Math.sin(a) * size * 0.45, py = Math.cos(a) * size * 0.45;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>` +
+      `<polygon points="${x2},${y2} ${hx + px},${hy + py} ${hx - px},${hy - py}" class="${head}"/>`;
+  };
+  const svg = (w, h, body, label) =>
+    `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+  const defs = (id, kind) => {
+    if (kind === "hatch") {
+      return `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="dgm-hatch-line"/></pattern></defs>`;
+    }
+    return `<defs><pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#f3efe6"/><circle cx="2" cy="3" r=".8" class="dgm-dot"/><circle cx="7" cy="8" r=".8" class="dgm-dot"/></pattern></defs>`;
+  };
+  const psat = (t) => {
+    if (Math.abs(t - 20) < 1e-9) return 2337;
+    if (Math.abs(t + 5) < 1e-9) return 401;
+    return Math.round(t >= 0
+      ? 611.21 * Math.exp((17.502 * t) / (240.97 + t))
+      : 611.15 * Math.exp((22.46 * t) / (272.62 + t)));
+  };
+
+  const DIAGRAMS = {};
+
+  /* ================= 1. Wärmeschutz ================= */
+  DIAGRAMS.waermeschutz = {
+    titel: "Temperaturverlauf in einer Außenwand",
+    beschreibung: "Dämmdicke und Temperaturen verändern – R_T, U-Wert und Oberflächentemperatur reagieren sofort.",
+    controls: [
+      { id: "dD", label: "Dämmdicke", min: 0, max: 20, step: 1, value: 12, unit: " cm" },
+      { id: "ti", label: "Innentemperatur", min: 16, max: 24, step: 1, value: 20, unit: " °C" },
+      { id: "te", label: "Außentemperatur", min: -10, max: 10, step: 1, value: -5, unit: " °C" },
+    ],
+    render(v) {
+      const layers = [
+        { name: "Innenputz", d: 0.015, lam: 0.87, fill: "#ece6da" },
+        { name: "Kalksandstein", d: 0.20, lam: 1.10, fill: "#e2d5c0" },
+      ];
+      if (v.dD > 0) layers.push({ name: "Dämmung", d: v.dD / 100, lam: 0.035, fill: "url(#ws-hatch)" });
+      layers.push({ name: "Außenputz", d: 0.015, lam: 0.87, fill: "#ece6da" });
+      layers.forEach((l) => { l.R = l.d / l.lam; });
+
+      const Rsi = 0.13, Rse = 0.04;
+      const Rsum = layers.reduce((s, l) => s + l.R, 0);
+      const RT = Rsi + Rsum + Rse;
+      const U = 1 / RT;
+      const dT = v.ti - v.te;
+      let th = v.ti - (dT * Rsi) / RT;
+      const thSi = th;
+      const bounds = [];
+      layers.forEach((l) => {
+        th -= (dT * l.R) / RT;
+        bounds.push({ th, l });
+      });
+      const thSe = th;
+
+      const x0 = 62, xs = 90, xe = 566, x1 = 596;
+      const totalD = layers.reduce((s, l) => s + l.d, 0);
+      const widths = layers.map((l) => (l.d / totalD) * (xe - xs));
+      const xsB = [xs];
+      widths.forEach((w) => xsB.push(xsB[xsB.length - 1] + w));
+
+      const thMin = Math.floor(Math.min(v.te, 0) - 2);
+      const thMax = Math.ceil(v.ti + 2);
+      const yT = 118, yB = 276;
+      const yOf = (t) => yB - ((t - thMin) / (thMax - thMin)) * (yB - yT);
+
+      let body = defs("ws-hatch", "hatch");
+      // Wandband
+      const bandTop = 42, bandH = 56;
+      layers.forEach((l, i) => {
+        const w = widths[i];
+        body += R(xsB[i], bandTop, w, bandH, "dgm-layer", `fill="${l.fill}"`);
+        body += L(xsB[i], bandTop, xsB[i], yB, "dgm-guide");
+        const label = `${l.name} ${nf(l.d * 100, l.d < 0.02 ? 1 : 0)} cm`;
+        if (w >= 64) {
+          body += T((xsB[i] + xsB[i + 1]) / 2, bandTop - 7, label, "dgm-small", "middle");
+        } else {
+          const n = i === 0 ? "Innenputz" : "Außenputz";
+          body += T((xsB[i] + xsB[i + 1]) / 2 + 3, bandTop + bandH / 2, n, "dgm-tiny", "middle",
+            `transform="rotate(-90 ${(xsB[i] + xsB[i + 1]) / 2 + 3} ${bandTop + bandH / 2})"`);
+        }
+      });
+      body += L(xsB[xsB.length - 1], bandTop, xsB[xsB.length - 1], yB, "dgm-guide");
+      body += R(xs, bandTop, xe - xs, bandH, "dgm-frame");
+      body += T(xs / 2 + 22, bandTop + bandH / 2 + 4, "innen", "dgm-label", "middle");
+      body += T((xe + x1) / 2 + 4, bandTop + bandH / 2 + 4, "außen", "dgm-label", "middle");
+
+      // Temperatur-Achse
+      const step = (thMax - thMin) > 24 ? 10 : 5;
+      const firstTick = Math.ceil(thMin / step) * step;
+      for (let t = firstTick; t <= thMax; t += step) {
+        const y = yOf(t);
+        body += L(x0, y, x1, y, "dgm-grid");
+        body += T(x0 - 8, y + 3.5, `${t} °C`, "dgm-small", "end");
+      }
+      body += L(x0, yT, x0, yB, "dgm-axis");
+      body += L(x0, yB, x1, yB, "dgm-axis");
+
+      // Temperaturpolyline: Luft innen -> Oberfläche -> Schichten -> Oberfläche außen -> Luft außen
+      const pts = [[x0, yOf(v.ti)], [xs, yOf(thSi)]];
+      layers.forEach((l, i) => {
+        pts.push([xsB[i], yOf(i === 0 ? thSi : bounds[i - 1].th)]);
+        pts.push([xsB[i + 1], yOf(bounds[i].th)]);
+      });
+      pts.push([xe, yOf(thSe)], [x1, yOf(v.te)]);
+      const uniq = [];
+      pts.forEach((p) => {
+        const last = uniq[uniq.length - 1];
+        if (!last || Math.abs(last[0] - p[0]) > 0.1 || Math.abs(last[1] - p[1]) > 0.1) uniq.push(p);
+      });
+      body += P("M" + uniq.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-accent");
+      body += C(xs, yOf(thSi), 3.4, "dgm-dot-accent");
+      body += C(xe, yOf(thSe), 3.4, "dgm-dot-accent");
+      body += T(xs + 8, yOf(thSi) - 8, `${nf(thSi, 1)} °C`, "dgm-num");
+
+      // Grenzfläche KS/Dämmung bzw. KS/Außenputz markieren
+      const idxIns = layers.findIndex((l) => l.name === "Dämmung");
+      const idxCold = idxIns >= 0 ? idxIns : 1;
+      const thCold = idxIns >= 0 ? bounds[idxIns].th : bounds[1].th;
+      const xCold = xsB[idxCold + 1];
+      body += L(xCold, yOf(thCold), xCold, yB, "dgm-guide-warn");
+      body += T(xCold + 6, yB - 8, `${nf(thCold, 1)} °C`, "dgm-num-warn");
+
+      const uOk = U <= 0.24;
+      const surfaceOk = thSi >= 12.6;
+      const fazit = `${uOk ? "GEG-Höchstwert" : "<strong>GEG-Höchstwert nicht erreicht</strong>"}: $U = ${nf(U, 3)}\\ \\mathrm{W/(m^2K)}$ ${uOk ? "$\\le 0{,}24$ – eingehalten." : "$&gt; 0{,}24$ – Dämmung verstärken."} Die innere Oberfläche bleibt mit $\\vartheta_{si} = ${nf(thSi, 1)}\\ ^\\circ\\mathrm{C}$ ${surfaceOk ? "oberhalb der Schimmelgrenze (ca. 12,6 °C bei 20 °C / 50 %)." : "<strong>unter der Schimmelgrenze (ca. 12,6 °C bei 20 °C / 50 %)</strong> – Tauwassergefahr."}`;
+      return {
+        svg: svg(640, 292, body, "Temperaturverlauf durch eine Außenwand"),
+        werte: [
+          ["R_T", `${nf(RT, 3)} m²K/W`],
+          ["U-Wert", `${nf(U, 3)} W/(m²K)`],
+          ["θ_si innen", `${nf(thSi, 1)} °C`],
+          ["θ Dämmung kalt", `${nf(thCold, 1)} °C`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 2. Glaser ================= */
+  DIAGRAMS.glaser = {
+    titel: "Glaser-Diagramm: Dampfdruck, Sättigung und Tauwasser",
+    beschreibung: "Innendämmung vor Betonwand – Dämmdicke, Außentemperatur und Dampfbremse verändern Tau- und Verdunstungsmenge.",
+    controls: [
+      { id: "dIns", label: "Dämmdicke (PS)", min: 4, max: 12, step: 1, value: 8, unit: " cm" },
+      { id: "te", label: "Außentemperatur", min: -10, max: 0, step: 1, value: -5, unit: " °C" },
+      { id: "bremse", label: "Dampfbremse", typ: "select", value: "0", optionen: [["0", "ohne Dampfbremse"], ["1", "mit Dampfbremse (s_d = 2 m)"]] },
+    ],
+    render(v) {
+      const layers = [
+        { name: "Gipsputz", d: 0.015, lam: 0.70, mu: 10, fill: "#ece6da" },
+        { name: "PS-Dämmung", d: v.dIns / 100, lam: 0.035, mu: 30, fill: "url(#gl-hatch)" },
+        { name: "Beton", d: 0.20, lam: 2.0, mu: 130, fill: "#d9d7d2" },
+        { name: "Außenputz", d: 0.015, lam: 1.0, mu: 35, fill: "#e8e1d3" },
+      ];
+      if (v.bremse === "1") {
+        layers.splice(1, 0, { name: "Bremse", d: 0.002, lam: 0.23, mu: 0, sdFixed: 2, fill: "#5b5147" });
+      }
+      layers.forEach((l) => {
+        l.R = l.d / l.lam;
+        l.sd = l.sdFixed !== undefined ? l.sdFixed : l.mu * l.d;
+      });
+      const Rsi = 0.25, Rse = 0.04;
+      const RT = Rsi + layers.reduce((s, l) => s + l.R, 0) + Rse;
+      const sdT = layers.reduce((s, l) => s + l.sd, 0);
+      const ti = 20, dT = ti - v.te;
+      const pi = 1168, pe = Math.round(0.8 * psat(v.te));
+      const delta0 = 2e-10, t = 7.776e6;
+
+      let th = ti - (dT * Rsi) / RT;
+      const thSi = th;
+      const bounds = [];
+      let sdCum = 0;
+      layers.forEach((l) => {
+        th -= (dT * l.R) / RT;
+        sdCum += l.sd;
+        bounds.push({ th, psat: psat(th), sd: sdCum, Rafter: 0 });
+      });
+      const thSe = th - (dT * Rse) / RT;
+      const checks = bounds.slice(0, -1).map((b, idx) => {
+        const pLine = pi + ((pe - pi) * b.sd) / sdT;
+        return { idx, th: b.th, psat: b.psat, sd: b.sd, pLine, diff: pLine - b.psat };
+      });
+      const positive = checks.filter((c) => c.diff > 0).sort((a, b) => b.diff - a.diff);
+      const tau = positive[0] || null;
+      let sdc = 0, sdev = 0, pc = 0, mc = 0, mev = 0;
+      if (tau) {
+        sdc = tau.sd;
+        sdev = sdT - sdc;
+        pc = tau.psat;
+        const gc = delta0 * ((pi - pc) / sdc - (pc - pe) / sdev);
+        mc = Math.max(0, gc * t);
+        const gev = delta0 * (500 / sdc + 500 / sdev);
+        mev = gev * t;
+      }
+      const mOk = mc <= 1.0 + 1e-9;
+      const evOk = mev >= mc - 1e-9;
+      const unbed = mOk && evOk;
+
+      const x0 = 62, xs = 86, xe = 570, x1 = 596;
+      const plotW = xe - xs;
+      const rawW = layers.map((l) => l.d);
+      const minFrac = 0.035;
+      const totalRaw = rawW.reduce((s, x) => s + x, 0);
+      let widths = rawW.map((w) => Math.max(minFrac, w / totalRaw) * plotW);
+      const scaleW = plotW / widths.reduce((s, w) => s + w, 0);
+      widths = widths.map((w) => w * scaleW);
+      const xsB = [xs];
+      widths.forEach((w) => xsB.push(xsB[xsB.length - 1] + w));
+
+      const yT = 112, yB = 278;
+      const pMax = 2600;
+      const yP = (p) => yB - (Math.min(p, pMax) / pMax) * (yB - yT);
+
+      let body = defs("gl-hatch", "hatch");
+      const bandTop = 36, bandH = 52;
+      layers.forEach((l, i) => {
+        body += R(xsB[i], bandTop, widths[i], bandH, "dgm-layer", `fill="${l.fill}"`);
+        body += L(xsB[i], bandTop, xsB[i], yB, "dgm-guide");
+        const w = widths[i];
+        const short = l.name === "PS-Dämmung" ? "PS" : l.name;
+        if (w >= 62) {
+          body += T((xsB[i] + xsB[i + 1]) / 2, bandTop - 7, l.name, "dgm-small", "middle");
+        } else {
+          const cx = (xsB[i] + xsB[i + 1]) / 2;
+          const cy = bandTop + bandH / 2;
+          body += T(cx + 3, cy, short, "dgm-tiny", "middle", `transform="rotate(-90 ${cx + 3} ${cy})"`);
+        }
+      });
+      body += L(xsB[xsB.length - 1], bandTop, xsB[xsB.length - 1], yB, "dgm-guide");
+      body += R(xs, bandTop, xe - xs, bandH, "dgm-frame");
+      body += T(xs / 2 + 14, bandTop + bandH / 2 + 4, "innen", "dgm-label", "middle");
+      body += T((xe + x1) / 2 + 2, bandTop + bandH / 2 + 4, "außen", "dgm-label", "middle");
+
+      // Achsen
+      for (let p = 0; p <= pMax; p += 500) {
+        const y = yP(p);
+        body += L(x0, y, x1, y, "dgm-grid");
+        body += T(x0 - 8, y + 3.5, `${p} Pa`, "dgm-small", "end");
+      }
+      body += L(x0, yT, x0, yB, "dgm-axis");
+      body += L(x0, yB, x1, yB, "dgm-axis");
+
+      // Sättigungsdruckkurve p_sat(theta)
+      const satPts = [[xs, yP(psat(thSi))]];
+      layers.forEach((l, i) => satPts.push([xsB[i + 1], yP(bounds[i].psat)]));
+      body += P("M" + satPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-ink");
+
+      // p_lin über s_d an den Schichtgrenzen (innerhalb der Schichten linear)
+      const linPts = [[xs, yP(pi)]];
+      layers.forEach((l, i) => {
+        const pLine = pi + ((pe - pi) * bounds[i].sd) / sdT;
+        linPts.push([xsB[i + 1], yP(pLine)]);
+      });
+      body += P("M" + linPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-dashed-accent");
+
+      if (tau) {
+        const xt = xsB[tau.idx + 1];
+        body += R(xt - 16, bandTop, 32, bandH, "dgm-zone");
+        body += L(xt, bandTop, xt, yB, "dgm-guide-warn");
+        body += C(xt, yP(tau.psat), 3.6, "dgm-dot-warn");
+        body += T(xt, bandTop + bandH + 14, "Taufläche", "dgm-num-warn", "middle");
+      }
+      body += T(xs, yP(pi) - 7, `${pi} Pa`, "dgm-num");
+      body += T(xe, yP(pe) - 7, `${pe} Pa`, "dgm-num", "end");
+      // Legende (freie Fläche oben rechts)
+      body += L(462, 140, 490, 140, "dgm-ink");
+      body += T(496, 143, "p_sat(ϑ)", "dgm-small");
+      body += L(462, 158, 490, 158, "dgm-dashed-accent");
+      body += T(496, 161, "p ohne Tau", "dgm-small");
+
+      let fazit;
+      if (!tau) {
+        fazit = "An keiner Schichtgrenze überschreitet der Dampfteildruck die Sättigungskurve – es entsteht <strong>kein Tauwasser</strong>. Der Aufbau ist unbedenklich.";
+      } else if (unbed) {
+        fazit = `Tauwasser $m_c = ${nf(mc, 3)}\\ \\mathrm{kg/m^2}$ ${mOk ? "$\\le 1{,}0$" : "$&gt; 1{,}0$"}; Verdunstung $m_{ev} = ${nf(mev, 3)}\\ \\mathrm{kg/m^2}$ ${evOk ? "$\\ge m_c$" : "$&lt; m_c$"}. ${unbed ? "Der Aufbau ist <strong>unbedenklich</strong>." : ""}`;
+      } else {
+        fazit = `Tauwasser $m_c = ${nf(mc, 3)}\\ \\mathrm{kg/m^2}$ ${mOk ? "(unter 1,0)" : "(&gt; 1,0 – Grenzwert überschritten)"}, aber die Verdunstung $m_{ev} = ${nf(mev, 3)}\\ \\mathrm{kg/m^2}$ ist ${evOk ? "ausreichend" : "kleiner als $m_c$"}. ${evOk ? "" : "Das Wasser reichert sich langfristig an – <strong>nicht unbedenklich</strong>."}`;
+      }
+      return {
+        svg: svg(640, 292, body, "Glaser-Diagramm mit Sättigungs- und Dampfdruckkurve"),
+        werte: [
+          ["R_T", `${nf(RT, 3)} m²K/W`],
+          ["s_d,T", `${nf(sdT, 2)} m`],
+          ["Taufläche bei", tau ? `${nf(tau.th, 1)} °C` : "keine"],
+          ["s_d,c", tau ? `${nf(sdc, 2)} m` : "–"],
+          ["m_c / m_ev", tau ? `${nf(mc, 3)} / ${nf(mev, 3)} kg/m²` : "0 / 0 kg/m²"],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 3. Statik ================= */
+  DIAGRAMS.statik = {
+    titel: "Einfeldträger mit Strecken- und Einzellast",
+    beschreibung: "Lasten, Stützweite und Profil verändern – Querkraft-, Momentenlinie und Durchbiegung passen sich an.",
+    controls: [
+      { id: "l", label: "Stützweite l", min: 3, max: 10, step: 0.5, value: 6, unit: " m" },
+      { id: "q", label: "Streckenlast q_d", min: 0, max: 30, step: 1, value: 8, unit: " kN/m" },
+      { id: "F", label: "Einzellast F_d (Feldmitte)", min: 0, max: 120, step: 5, value: 30, unit: " kN" },
+      { id: "prof", label: "Profil", typ: "select", value: "5790", optionen: [["3892", "IPE 240"], ["5790", "IPE 270"], ["8356", "IPE 300"], ["16270", "IPE 360"]] },
+    ],
+    render(v) {
+      const l = v.l, q = v.q, F = v.F;
+      const A = (q * l) / 2 + F / 2;
+      const Qmax = A;
+      const Mmax = (q * l * l) / 8 + (F * l) / 4;
+      const E = 210000;
+      const I = Number(v.prof) * 1e4;
+      const Lmm = l * 1000;
+      const qk = q / 1.5; // N/mm (Näherung)
+      const Fk = (F * 1000) / 1.5;
+      const fq = (5 * qk * Math.pow(Lmm, 4)) / (384 * E * I);
+      const fF = (Fk * Math.pow(Lmm, 3)) / (48 * E * I);
+      const fGes = fq + fF;
+      const fZul = Lmm / 250;
+      const fOk = fGes <= fZul + 1e-9;
+      const profName = { 3892: "IPE 240", 5790: "IPE 270", 8356: "IPE 300", 16270: "IPE 360" }[v.prof];
+
+      const x0 = 66, x1 = 594, mid = (x0 + x1) / 2, W = x1 - x0;
+      const xOf = (xm) => x0 + (xm / l) * W;
+      const yBeam = 68;
+      let body = "";
+
+      // Träger und Auflager
+      body += L(x0, yBeam, x1, yBeam, "dgm-beam");
+      body += `<polygon points="${x0},${yBeam} ${x0 - 10},${yBeam + 16} ${x0 + 10},${yBeam + 16}" class="dgm-ink-fill"/>`;
+      body += `<polygon points="${x1},${yBeam} ${x1 - 10},${yBeam + 16} ${x1 + 10},${yBeam + 16}" class="dgm-ink-fill"/>`;
+      body += L(x0 - 14, yBeam + 16, x0 + 14, yBeam + 16, "dgm-ink");
+      body += L(x1 - 14, yBeam + 16, x1 + 14, yBeam + 16, "dgm-ink");
+      // Streckenlast
+      if (q > 0) {
+        body += L(x0 + 4, 34, x1 - 4, 34, "dgm-accent");
+        for (let i = 0; i <= 12; i++) {
+          const x = x0 + 4 + ((W - 8) * i) / 12;
+          body += arrow(x, 34, x, yBeam - 4, "dgm-accent", "dgm-head-accent", 5);
+        }
+        body += T(x0 + 4, 25, `q_d = ${nf(q, 0)} kN/m`, "dgm-num");
+      }
+      // Einzellast
+      if (F > 0) {
+        body += arrow(mid, 18, mid, yBeam - 4, "dgm-ink", "dgm-head-ink", 8);
+        body += T(mid + 8, 28, `F_d = ${nf(F, 0)} kN`, "dgm-text");
+      }
+      // Durchbiegung (überhöht)
+      const sag = Math.min(14, Math.max(0, (fGes / Math.max(fZul, 1e-9)) * 10));
+      if (sag > 0.3) {
+        const dPath = `M${x0} ${yBeam} Q${mid} ${yBeam + sag * 1.6} ${x1} ${yBeam}`;
+        body += P(dPath, "dgm-dashed-muted");
+      }
+      body += T(x0 - 8, yBeam + 30, "A", "dgm-label", "end");
+      body += T(x1 + 8, yBeam + 30, "B", "dgm-label", "start");
+
+      // Querkraftlinie (Q(x) = A − q·x links, Sprung −F in Feldmitte, rechts gespiegelt)
+      const yQ0 = 170, scaleQ = 24 / Math.max(Qmax, 1);
+      body += T(x0, 122, "Querkraft Q [kN]", "dgm-label");
+      body += L(x0, yQ0, x1, yQ0, "dgm-axis");
+      const Q_at_mid_minus = A - q * (l / 2);
+      const Q_at_mid_plus = Q_at_mid_minus - F;
+      const yQ = (val) => yQ0 - val * scaleQ;
+      const polyPts = [[x0, A], [mid, Q_at_mid_minus], [mid, Q_at_mid_plus], [x1, -A]];
+      body += `<polygon points="${x0},${yQ0} ${x0},${yQ(A)} ${mid},${yQ(Q_at_mid_minus)} ${mid},${yQ0}" class="dgm-area-accent"/>`;
+      body += `<polygon points="${mid},${yQ0} ${mid},${yQ(Q_at_mid_plus)} ${x1},${yQ(-A)} ${x1},${yQ0}" class="dgm-area-accent"/>`;
+      body += P("M" + polyPts.map(([x, val]) => `${x.toFixed(1)} ${yQ(val).toFixed(1)}`).join(" L"), "dgm-accent");
+      if (Qmax > 1e-9) {
+        body += T(x0 + 4, yQ(A) - 5, `+${nf(A, 1)}`, "dgm-num");
+        body += T(x1 - 4, yQ(-A) + 13, `−${nf(A, 1)}`, "dgm-num", "end");
+      }
+
+      // Momentenlinie
+      const yM0 = 314, yMTop = 250;
+      const scaleM = (yM0 - yMTop) / Math.max(Mmax * 1.05, 1);
+      body += T(x0, 230, "Biegemoment M [kNm]", "dgm-label");
+      body += L(x0, yM0, x1, yM0, "dgm-axis");
+      const mPts = [];
+      for (let i = 0; i <= 60; i++) {
+        const xm = (l * i) / 60;
+        const M = (q * xm * (l - xm)) / 2 + (xm <= l / 2 ? (F * xm) / 2 : (F * (l - xm)) / 2);
+        mPts.push(`${xOf(xm).toFixed(1)},${(yM0 - M * scaleM).toFixed(1)}`);
+      }
+      body += `<polygon points="${x0},${yM0} ${mPts.join(" ")} ${x1},${yM0}" class="dgm-area-accent"/>`;
+      body += P("M" + mPts.map((p) => p.replace(",", " ")).join(" L"), "dgm-accent");
+      body += C(mid, yM0 - Mmax * scaleM, 3.2, "dgm-dot-accent");
+      if (Mmax > 1e-9) body += T(mid + 8, yM0 - Mmax * scaleM - 4, `M_max = ${nf(Mmax, 1)} kNm`, "dgm-num");
+      body += L(x0, yM0, x0, yMTop, "dgm-axis");
+
+      const fazit = `Auflagerkräfte je ${nf(A, 1)} kN, Größtwerte $Q_{\\max} = ${nf(Qmax, 1)}\\ \\mathrm{kN}$ und $M_{\\max} = ${nf(Mmax, 1)}\\ \\mathrm{kNm}$. Durchbiegung (Näherung mit $q_k=q_d/1{,}5$, $F_k=F_d/1{,}5$, Profil ${profName}): $f = ${nf(fGes, 2)}\\ \\mathrm{mm}$ gegenüber $f_{\\mathrm{zul}} = l/250 = ${nf(fZul, 1)}\\ \\mathrm{mm}$ – ${fOk ? "eingehalten." : "<strong>überschritten</strong>: größeres Profil wählen oder Stützweite verringern."}`;
+      return {
+        svg: svg(640, 334, body, "Einfeldträger mit Querkraft- und Momentenlinie"),
+        werte: [
+          ["Auflagerkräfte A = B", `${nf(A, 1)} kN`],
+          ["Q_max", `${nf(Qmax, 1)} kN`],
+          ["M_max", `${nf(Mmax, 1)} kNm`],
+          ["f / f_zul", `${nf(fGes, 2)} / ${nf(fZul, 1)} mm`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 4. Drehstrom ================= */
+  DIAGRAMS.drehstrom = {
+    titel: "Stern- und Dreieckschaltung",
+    beschreibung: "Schaltung umschalten und Strangwiderstand verändern – Spannungen, Ströme und Leistung vergleichen.",
+    controls: [
+      { id: "schaltung", label: "Schaltung", typ: "select", value: "stern", optionen: [["stern", "Stern (Y)"], ["dreieck", "Dreieck (Δ)"]] },
+      { id: "R", label: "Strangwiderstand R", min: 10, max: 100, step: 5, value: 40, unit: " Ω" },
+    ],
+    render(v) {
+      const U = 400;
+      const R = v.R;
+      const stern = v.schaltung === "stern";
+      const Ustr = stern ? U / Math.sqrt(3) : U;
+      const Istr = Ustr / R;
+      const IL = stern ? Istr : Math.sqrt(3) * Istr;
+      const Ptot = 3 * Ustr * Istr;
+      const Pkw = Ptot / 1000;
+
+      const res = (ax, ay, bx, by, label) => {
+        const mx = (ax + bx) / 2, my = (ay + by) / 2;
+        const len = Math.hypot(bx - ax, by - ay);
+        const ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI;
+        const nx = -(by - ay) / len, ny = (bx - ax) / len;
+        let lx = mx + nx * 20, ly = my + ny * 20;
+        if (lx < 40) lx = 40;
+        if (lx > 600) lx = 600;
+        return L(ax, ay, bx, by, "dgm-accent") +
+          `<g transform="translate(${mx} ${my}) rotate(${ang})"><rect x="-23" y="-9" width="46" height="18" class="dgm-res"/></g>` +
+          T(lx, ly + 4, label, "dgm-num", "middle");
+      };
+      const node = (x, y, label, dx, dy, anchor) =>
+        C(x, y, 5, "dgm-node") + T(x + dx, y + dy, label, "dgm-label", anchor);
+
+      let body = "";
+      if (stern) {
+        const A = { x: 170, y: 58 }, B = { x: 320, y: 58 }, Cc = { x: 470, y: 58 }, N = { x: 320, y: 218 };
+        body += arrow(A.x, 26, B.x, 26, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 26, A.x, 26, "dgm-ink", "dgm-head-ink", 5);
+        body += T((A.x + B.x) / 2, 19, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
+        body += res(A.x, A.y, N.x, N.y, "R");
+        body += res(B.x, B.y, N.x, N.y, "R");
+        body += res(Cc.x, Cc.y, N.x, N.y, "R");
+        body += node(A.x, A.y, "L1", -6, -12, "end") + node(B.x, B.y, "L2", 0, -12, "middle") + node(Cc.x, Cc.y, "L3", 6, -12, "start");
+        body += node(N.x, N.y, "N", 10, 4, "start");
+        body += T(320, 278, "Strangspannung U_Str = U/√3 ≈ 231 V", "dgm-small", "middle");
+      } else {
+        const A = { x: 190, y: 84 }, B = { x: 470, y: 84 }, Cc = { x: 330, y: 228 };
+        body += arrow(A.x, 44, B.x, 44, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 44, A.x, 44, "dgm-ink", "dgm-head-ink", 5);
+        body += T((A.x + B.x) / 2, 36, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
+        body += res(A.x, A.y, B.x, B.y, "R");
+        body += res(B.x, B.y, Cc.x, Cc.y, "R");
+        body += res(Cc.x, Cc.y, A.x, A.y, "R");
+        body += node(A.x, A.y, "L1", -8, -10, "end") + node(B.x, B.y, "L2", 8, -10, "start") + node(Cc.x, Cc.y, "L3", 0, 20, "middle");
+        body += T(320, 278, "Strangspannung U_Str = U = 400 V", "dgm-small", "middle");
+      }
+      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt $U_{\\mathrm{Str}} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$ und $P = ${nf(Pkw, 2)}\\ \\mathrm{kW}$. Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
+      return {
+        svg: svg(640, 290, body, stern ? "Sternschaltung" : "Dreieckschaltung"),
+        werte: [
+          ["U_Str", `${nf(Ustr, 1)} V`],
+          ["I_Str", `${nf(Istr, 2)} A`],
+          ["I_L", `${nf(IL, 2)} A`],
+          ["P", `${nf(Pkw, 2)} kW`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 5. Drehen ================= */
+  DIAGRAMS.drehen = {
+    titel: "Längsrunddrehen: Schnitttiefe, Vorschub und Schnittgeschwindigkeit",
+    beschreibung: "Werkstückdurchmesser, Drehzahl, Vorschub und Zustellung verändern – Skizze und Kennwerte aktualisieren sich.",
+    controls: [
+      { id: "D", label: "Rohteil-Ø D", min: 40, max: 120, step: 5, value: 80, unit: " mm" },
+      { id: "ap", label: "Zustellung a_p", min: 0.5, max: 5, step: 0.5, value: 2, unit: " mm" },
+      { id: "n", label: "Drehzahl n", min: 200, max: 2000, step: 50, value: 800, unit: " min⁻¹" },
+      { id: "f", label: "Vorschub f", min: 0.05, max: 0.5, step: 0.05, value: 0.2, unit: " mm/U" },
+    ],
+    render(v) {
+      const D = v.D, d1 = D - 2 * v.ap;
+      const vc = (Math.PI * D * v.n) / 1000;
+      const vf = v.f * v.n;
+      const A = v.ap * v.f;
+      // Skizze schematisch: Zustellung mindestens 11 px sichtbar, Maße stehen als Zahlen daneben
+      const cy = 150, rD = Math.max(30, D * 0.6), r1 = rD - Math.max(11, (D - d1) * 0.75);
+      const xRawEnd = 330, xEnd = 552;
+      let body = "";
+      // Rohteil (links) und fertige Fläche (rechts)
+      body += R(80, cy - rD, xRawEnd - 80, 2 * rD, "dgm-piece");
+      body += R(xRawEnd, cy - r1, xEnd - xRawEnd, 2 * r1, "dgm-piece");
+      body += L(88, cy, 590, cy, "dgm-centerline");
+      // Durchmesser D und d1
+      body += arrow(70, cy - rD, 70, cy + rD, "dgm-ink", "dgm-head-ink", 5) + arrow(70, cy + rD, 70, cy - rD, "dgm-ink", "dgm-head-ink", 5);
+      body += T(62, cy + 4, `D = ${nf(D, 0)}`, "dgm-num", "end");
+      body += arrow(450, cy - r1, 450, cy + r1, "dgm-ink", "dgm-head-ink", 5) + arrow(450, cy + r1, 450, cy - r1, "dgm-ink", "dgm-head-ink", 5);
+      body += T(450, cy + r1 + 16, `d₁ = ${nf(d1, 0)} mm`, "dgm-num", "middle");
+      // Schnitttiefe ap
+      body += arrow(xRawEnd - 16, cy - rD, xRawEnd - 16, cy - r1, "dgm-warn", "dgm-head-warn", 4);
+      body += arrow(xRawEnd - 16, cy - r1, xRawEnd - 16, cy - rD, "dgm-warn", "dgm-head-warn", 4);
+      body += T(xRawEnd - 24, cy - rD - 8, `a_p = ${nf(v.ap, 1)} mm`, "dgm-num-warn", "end");
+      // Werkzeug
+      body += `<polygon points="${xRawEnd},${cy - r1} ${xRawEnd + 14},${cy - r1 - 30} ${xRawEnd + 44},${cy - r1 - 22} ${xRawEnd + 28},${cy - r1}" class="dgm-tool"/>`;
+      body += T(xRawEnd + 50, cy - r1 - 26, "Drehmeißel", "dgm-small");
+      // Vorschub f
+      body += arrow(xRawEnd + 60, cy - r1 - 8, xRawEnd + 28, cy - r1 - 8, "dgm-accent", "dgm-head-accent", 5);
+      body += T(xRawEnd + 64, cy - r1 - 4, `f = ${nf(v.f, 2)} mm/U`, "dgm-num");
+      // Drehrichtung / vc
+      const arcY = cy - rD - 12;
+      body += P(`M150 ${arcY} A34 16 0 0 1 214 ${arcY}`, "dgm-accent");
+      body += arrow(206, arcY + 5, 216, arcY + 1, "dgm-accent", "dgm-head-accent", 5);
+      body += T(120, arcY + 4, `n = ${nf(v.n, 0)} min⁻¹`, "dgm-num", "end");
+      body += T(576, 44, `v_c = ${nf(vc, 0)} m/min`, "dgm-num", "end");
+      body += T(576, 60, `v_f = ${nf(vf, 0)} mm/min`, "dgm-num", "end");
+      body += T(80, 36, "Spanungsquerschnitt A = a_p · f", "dgm-small");
+      body += T(80, 52, `A = ${nf(A, 3)} mm²`, "dgm-num");
+      const fazit = `Schnittgeschwindigkeit $v_c = \\pi D n / 1000 = ${nf(vc, 1)}\\ \\mathrm{m/min}$, Vorschubgeschwindigkeit $v_f = f n = ${nf(vf, 0)}\\ \\mathrm{mm/min}$. Die Zustellung $a_p$ halbiert den Durchmesserabtrag: $d_1 = D - 2a_p = ${nf(d1, 1)}\\ \\mathrm{mm}$.`;
+      return {
+        svg: svg(640, 292, body, "Drehen: Werkstück, Werkzeug und Schnittgrößen"),
+        werte: [
+          ["v_c", `${nf(vc, 1)} m/min`],
+          ["v_f", `${nf(vf, 0)} mm/min`],
+          ["A = a_p · f", `${nf(A, 3)} mm²`],
+          ["Fertig-Ø d₁", `${nf(d1, 1)} mm`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 6. Sieblinie ================= */
+  DIAGRAMS.sieblinie = {
+    titel: "Sieblinie und Körnungsziffer",
+    beschreibung: "Feinanteil zwischen grober Linie C und feiner Linie A verschieben – Durchgang, k und D_max ablesen.",
+    controls: [
+      { id: "fein", label: "Feinanteil (0 = grob C, 100 = fein A)", min: 0, max: 100, step: 5, value: 50, unit: " %" },
+    ],
+    render(v) {
+      const sieves = [0.25, 0.5, 1, 2, 4, 8, 16, 31.5, 63];
+      const passA = [6, 12, 24, 42, 68, 88, 100, 100, 100];
+      const passC = [1.5, 4, 9, 22, 44, 72, 100, 100, 100];
+      const t = v.fein / 100;
+      const pass = passC.map((c, i) => c + (passA[i] - c) * t);
+      const k = pass.reduce((s, p) => s + (100 - p), 0) / 100;
+      const dmax = 16;
+      const kOk = k >= 3.8 - 1e-9 && k <= 4.6 + 1e-9;
+      const ok = kOk && dmax <= 16;
+
+      const x0 = 64, x1 = 594, yTop = 54, yBot = 262;
+      const xOf = (s) => x0 + (Math.log(s / 0.25) / Math.log(63 / 0.25)) * (x1 - x0);
+      const yOf = (p) => yBot - (p / 100) * (yBot - yTop);
+      let body = "";
+      for (let p = 0; p <= 100; p += 25) {
+        body += L(x0, yOf(p), x1, yOf(p), "dgm-grid");
+        body += T(x0 - 8, yOf(p) + 3.5, `${p} %`, "dgm-small", "end");
+      }
+      sieves.forEach((s, i) => {
+        const x = xOf(s);
+        body += L(x, yTop, x, yBot, "dgm-grid");
+        const lbl = s === 0.25 ? "0,25" : s === 31.5 ? "31,5" : String(s).replace(".", ",");
+        body += T(x, yBot + 16, lbl, "dgm-small", "middle");
+      });
+      body += T(x0, yBot + 32, "Sieblochweite [mm]", "dgm-small");
+      body += T(x0, 30, "Siebdurchgang", "dgm-label");
+      body += L(x0, yTop, x0, yBot, "dgm-axis");
+      body += L(x0, yBot, x1, yBot, "dgm-axis");
+
+      const refPath = (arr) => "M" + arr.map((p, i) => `${xOf(sieves[i]).toFixed(1)} ${yOf(p).toFixed(1)}`).join(" L");
+      body += P(refPath(passA), "dgm-ref");
+      body += P(refPath(passC), "dgm-ref");
+      body += T(xOf(0.5) - 4, yOf(passA[1]) - 8, "A", "dgm-small");
+      body += T(xOf(0.5) + 4, yOf(passC[1]) + 12, "C", "dgm-small");
+      const active = "M" + pass.map((p, i) => `${xOf(sieves[i]).toFixed(1)} ${yOf(p).toFixed(1)}`).join(" L");
+      body += P(active, "dgm-accent");
+      pass.forEach((p, i) => { body += C(xOf(sieves[i]), yOf(p), 3.2, "dgm-dot-accent"); });
+      body += L(xOf(16), yTop, xOf(16), yBot, "dgm-guide-warn");
+      body += T(xOf(16) + 6, yTop + 14, "D_max = 16 mm", "dgm-num-warn");
+
+      const fazit = `Körnungsziffer $k = ${nf(k, 2)}$ (Forderung 3,8–4,6: ${kOk ? "erfüllt" : "<strong>nicht erfüllt</strong>"}), Größtkorn $D_{\\max} = 16\\ \\mathrm{mm}$. ${ok ? "Die Gesteinskörnung ist für die Bodenplatte <strong>geeignet</strong>." : "Die Gesteinskörnung erfüllt <strong>nicht beide Forderungen</strong>."}`;
+      return {
+        svg: svg(640, 302, body, "Sieblinie mit Regelsieblinien A und C"),
+        werte: [
+          ["Körnungsziffer k", `${nf(k, 2)}`],
+          ["Größtkorn D_max", `${dmax} mm`],
+          ["Bewertung", ok ? "geeignet" : "nicht geeignet"],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 7. Passfeder ================= */
+  const PASS_ROWS = [
+    { d: 35, b: 10, h: 8, t1: 5.0 },
+    { d: 41, b: 12, h: 8, t1: 5.0 },
+    { d: 47, b: 14, h: 9, t1: 5.5 },
+    { d: 54, b: 16, h: 10, t1: 6.0 },
+    { d: 62, b: 18, h: 11, t1: 7.0 },
+    { d: 70, b: 20, h: 12, t1: 7.5 },
+  ];
+  const PASS_MATS = {
+    E295: { re: 275, rm: 470 },
+    S235JR: { re: 235, rm: 360 },
+    C45: { re: 305, rm: 580 },
+    "EN-GJL-200": { re: null, rm: 160 },
+  };
+  function passPzul(werk) {
+    const m = PASS_MATS[werk];
+    const vals = [m.rm / 2.0];
+    if (m.re !== null) vals.push(m.re / 1.5);
+    return Math.min.apply(null, vals);
+  }
+  DIAGRAMS.passfeder = {
+    titel: "Passfeder nach DIN 6885 / DIN 6892 Methode C",
+    beschreibung: "Größe, Drehmoment, Länge und Werkstoffe ändern – Querschnitt, Flächenpressung und erforderliche Länge im Blick.",
+    controls: [
+      { id: "dRow", label: "Wellendurchmesser", typ: "select", value: "41", optionen: PASS_ROWS.map((r) => [String(r.d), `d = ${r.d} mm (b ${r.b} × h ${r.h}, t₁ ${nf(r.t1, 1)})`]) },
+      { id: "Mt", label: "Drehmoment M_t", min: 200, max: 2400, step: 100, value: 1600, unit: " Nm" },
+      { id: "l", label: "Passfederlänge l (Form B)", min: 40, max: 160, step: 5, value: 80, unit: " mm" },
+      { id: "welle", label: "Werkstoff Welle", typ: "select", value: "E295", optionen: Object.keys(PASS_MATS).map((n) => [n, n]) },
+      { id: "nabe", label: "Werkstoff Nabe", typ: "select", value: "S235JR", optionen: Object.keys(PASS_MATS).map((n) => [n, n]) },
+    ],
+    render(v) {
+      const row = PASS_ROWS.find((r) => r.d === Number(v.dRow)) || PASS_ROWS[1];
+      const htr = row.h - row.t1;
+      const p = (2 * v.Mt * 1000) / (row.d * htr * v.l);
+      const pw = passPzul(v.welle), pn = passPzul(v.nabe);
+      const pzul = Math.min(pw, pn);
+      const gov = pw <= pn ? `Welle (${v.welle})` : `Nabe (${v.nabe})`;
+      const lreq = (2 * v.Mt * 1000) / (row.d * htr * pzul);
+      const ok = p <= pzul + 1e-9;
+
+      const cx = 155, cy = 158, rHub = 96, rShaft = 64;
+      const shaftTop = cy - rShaft;
+      const fusW = 26, fx = cx - fusW / 2;
+      const ft1 = 13, fh = 28;
+      const fusBottom = shaftTop + ft1;
+      const fusTop = fusBottom - fh;
+      let body = "";
+      // Nabe und Welle
+      body += C(cx, cy, rHub, "dgm-hub");
+      body += C(cx, cy, rShaft, "dgm-shaft");
+      body += L(cx - rHub - 12, cy, cx + rHub + 12, cy, "dgm-centerline");
+      // Passfeder
+      body += R(fx, fusTop, fusW, fh, "dgm-key");
+      // Beschriftung
+      body += T(cx, 46, "Nabe", "dgm-label", "middle");
+      body += T(cx, cy + 4, "Welle", "dgm-label", "middle");
+      body += T(cx, fusTop - 7, `b = ${row.b} mm`, "dgm-num", "middle");
+      body += L(fx + fusW + 2, fusTop + 4, 258, 86, "dgm-guide");
+      body += T(262, 89, `h = ${nf(row.h, 0)} mm`, "dgm-num");
+      body += L(fx + fusW + 2, fusBottom - 4, 258, 110, "dgm-guide");
+      body += T(262, 113, `t₁ = ${nf(row.t1, 1)} mm`, "dgm-num");
+      body += T(cx, 272, `h_tr = h − t₁ = ${nf(htr, 1)} mm`, "dgm-small", "middle");
+
+      // Balken rechts
+      const bx = 350, bw = 220;
+      const pMaxBar = Math.max(p, pzul) * 1.2;
+      const pW = Math.max(2, (p / pMaxBar) * bw);
+      const pzW = Math.max(2, (pzul / pMaxBar) * bw);
+      body += T(bx, 94, "Flächenpressung [N/mm²]", "dgm-label");
+      body += T(bx, 120, "vorhanden p", "dgm-small");
+      body += T(bx + bw, 120, nf(p, 1), `dgm-num${ok ? "" : "-warn"}`, "end");
+      body += R(bx, 126, bw, 18, "dgm-barbg");
+      body += R(bx, 126, pW, 18, ok ? "dgm-bar-accent" : "dgm-bar-warn");
+      body += T(bx, 172, `zulässig p_zul (${gov})`, "dgm-small");
+      body += T(bx + bw, 172, nf(pzul, 1), "dgm-num", "end");
+      body += R(bx, 178, bw, 18, "dgm-barbg");
+      body += R(bx, 178, pzW, 18, "dgm-bar-muted");
+      body += L(bx, 214, bx + bw, 214, "dgm-rule");
+      body += T(bx, 236, `l_tr,erf = ${nf(lreq, 1)} mm`, "dgm-text");
+      body += T(bx, 254, `gewählt (Form B): l = ${nf(v.l, 0)} mm`, "dgm-text");
+      body += T(bx, 274, ok ? "Nachweis erfüllt" : "Nachweis nicht erfüllt", `dgm-num${ok ? "" : "-warn"}`);
+
+      const fazit = `Maßgebend ist der schwächere Werkstoff: $p_{\\mathrm{zul}} = ${nf(pzul, 1)}\\ \\mathrm{N/mm^2}$ (${gov}). Die vorhandene Pressung beträgt $p = ${nf(p, 1)}\\ \\mathrm{N/mm^2}$ und liegt ${ok ? "unter" : "<strong>über</strong>"} $p_{\\mathrm{zul}}$; erforderliche tragende Länge $l_{\\mathrm{tr,erf}} = ${nf(lreq, 1)}\\ \\mathrm{mm}$ (Form B: $l_{\\mathrm{tr}} = l$). ${ok ? "Die Passfeder hält." : "Passfeder länger wählen, zwei Passfedern ($\\varphi=0{,}75$) oder größeren Querschnitt vorsehen."}`;
+      return {
+        svg: svg(640, 292, body, "Passfeder im Querschnitt mit Pressungsvergleich"),
+        werte: [
+          ["Passfeder b × h", `${row.b} × ${nf(row.h, 0)} mm`],
+          ["p / p_zul", `${nf(p, 1)} / ${nf(pzul, 1)} N/mm²`],
+          ["l_tr,erf", `${nf(lreq, 1)} mm`],
+          ["vorhanden l_tr", `${nf(v.l, 0)} mm`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 8. Wälzlager ================= */
+  DIAGRAMS.waelzlager = {
+    titel: "Los-/Festlager und nominelle Lebensdauer",
+    beschreibung: "Tragzahl, Belastung, Drehzahl und Lagerart verändern – Lebensdauer L₁₀ und L₁₀h sofort ablesen.",
+    controls: [
+      { id: "art", label: "Lagerart", typ: "select", value: "3", optionen: [["3", "Kugellager (p = 3)"], ["3.3333333333333335", "Rollenlager (p = 10/3)"]] },
+      { id: "C", label: "Tragzahl C", min: 20, max: 80, step: 5, value: 45, unit: " kN" },
+      { id: "P", label: "Belastung P", min: 2, max: 25, step: 1, value: 8, unit: " kN" },
+      { id: "n", label: "Drehzahl n", min: 100, max: 3000, step: 50, value: 1450, unit: " min⁻¹" },
+    ],
+    render(v) {
+      const p = Number(v.art);
+      const ratio = v.C / v.P;
+      const L10 = Math.pow(ratio, p); // in Mio. Umdrehungen
+      const L10h = (L10 * 1e6) / (60 * v.n);
+      const isRoll = p > 3;
+      const y = 108;
+      let body = "";
+      // Welle
+      body += L(54, y, 590, y, "dgm-beam");
+      // Festlager
+      const fx = 190, lx = 460;
+      const bearing = (x) => {
+        let b = "";
+        b += R(x - 16, y - 30, 32, 10, "dgm-ink-fill");
+        b += R(x - 16, y + 20, 32, 10, "dgm-ink-fill");
+        b += C(x, y - 15, 5, "dgm-dot-accent") + C(x, y + 15, 5, "dgm-dot-accent");
+        b += L(x - 16, y - 30, x - 16, y + 30, "dgm-axis");
+        b += L(x + 16, y - 30, x + 16, y + 30, "dgm-axis");
+        return b;
+      };
+      body += bearing(fx);
+      body += bearing(lx);
+      // Festlager: Axialanschläge
+      body += R(fx - 26, y - 13, 7, 26, "dgm-bar-accent");
+      body += R(fx + 19, y - 13, 7, 26, "dgm-bar-accent");
+      body += T(fx, y + 58, "Festlager", "dgm-label", "middle");
+      body += T(fx, y + 73, "fixiert axial, nimmt F_a auf", "dgm-small", "middle");
+      body += T(lx, y + 58, "Loslager", "dgm-label", "middle");
+      body += T(lx, y + 73, "stützt radial, verschiebbar", "dgm-small", "middle");
+      // Loslager: Verschiebepfeile neben der Welle
+      body += arrow(lx + 28, y + 32, lx + 62, y + 32, "dgm-accent", "dgm-head-accent", 5);
+      body += arrow(lx + 62, y + 44, lx + 28, y + 44, "dgm-accent", "dgm-head-accent", 5);
+      body += T(lx + 68, y + 42, "Wärmedehnung", "dgm-small");
+      // Kräfte
+      body += arrow(325, 36, 325, y - 22, "dgm-ink", "dgm-head-ink", 8);
+      body += T(335, 46, "F_r", "dgm-label");
+      body += arrow(112, y, 52, y, "dgm-ink", "dgm-head-ink", 7);
+      body += T(74, y - 10, "F_a", "dgm-label", "middle");
+
+      // Lebensdauer-Skala (log10 von 100 h bis 1 Mio. h)
+      const gx0 = 150, gx1 = 566, gy = 246;
+      const lmin = 2, lmax = 6;
+      const lg = Math.log10(Math.max(100, Math.min(1e6, L10h)));
+      const xg = gx0 + ((lg - lmin) / (lmax - lmin)) * (gx1 - gx0);
+      body += T(64, 238, "L₁₀h (log)", "dgm-label");
+      body += L(gx0, gy, gx1, gy, "dgm-axis");
+      [2, 3, 4, 5, 6].forEach((dec) => {
+        const x = gx0 + ((dec - lmin) / (lmax - lmin)) * (gx1 - gx0);
+        body += L(x, gy - 5, x, gy + 5, "dgm-axis");
+        const lbl = dec === 6 ? "1 Mio." : dec === 5 ? "100 000" : dec === 4 ? "10 000" : dec === 3 ? "1 000" : "100";
+        body += T(x, gy + 19, lbl, "dgm-small", "middle");
+      });
+      body += C(xg, gy, 5, "dgm-dot-accent");
+      body += T(Math.min(600, Math.max(110, xg)), gy - 12, `${L10h >= 10000 ? nf(L10h, 0) : nf(L10h, 1)} h`, "dgm-num", "middle");
+
+      const fazit = `$L_{10} = (C/P)^p = (${nf(v.C, 0)}/${nf(v.P, 0)})^{${isRoll ? "10/3" : "3"}} \\approx ${nf(L10, 1)}$ Mio. Umdrehungen. Bei $n = ${nf(v.n, 0)}\\ \\mathrm{min^{-1}}$ ergibt sich $L_{10h} = ${nf(L10h, 0)}\\ \\mathrm{h}$ – 90 % der Lager erreichen mindestens diese Lebensdauer.`;
+      return {
+        svg: svg(640, 292, body, "Wellenlagerung mit Fest- und Loslager sowie Lebensdauerskala"),
+        werte: [
+          ["C / P", `${nf(ratio, 2)}`],
+          ["p", isRoll ? "10/3" : "3"],
+          ["L₁₀", `${nf(L10, 2)} Mio. U`],
+          ["L₁₀h", `${nf(L10h, 0)} h`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 9. Getriebe ================= */
+  DIAGRAMS.getriebe = {
+    titel: "Geradverzahntes Stirnradgetriebe",
+    beschreibung: "Zähnezahlen, Modul, Drehzahl und Leistung verändern – Übersetzung, Abmessungen und Zahnkräfte folgen.",
+    controls: [
+      { id: "z1", label: "Zähnezahl Ritzel z₁", min: 12, max: 30, step: 1, value: 18, unit: "" },
+      { id: "z2", label: "Zähnezahl Rad z₂", min: 30, max: 80, step: 1, value: 54, unit: "" },
+      { id: "m", label: "Modul m", typ: "select", value: "3", optionen: [["2", "2 mm"], ["3", "3 mm"], ["4", "4 mm"]] },
+      { id: "n1", label: "Drehzahl n₁", min: 300, max: 3000, step: 50, value: 1450, unit: " min⁻¹" },
+      { id: "P1", label: "Leistung P₁", min: 1, max: 30, step: 0.5, value: 7.5, unit: " kW" },
+    ],
+    render(v) {
+      const m = Number(v.m), z1 = v.z1, z2 = v.z2;
+      const d1 = m * z1, d2 = m * z2, a = (d1 + d2) / 2;
+      const i = z2 / z1;
+      const n2 = v.n1 / i;
+      const M1 = (9550 * v.P1) / v.n1;
+      const M2 = M1 * i * 0.97;
+      const Ft = (2 * M1 * 1000) / d1;
+      const Fr = Ft * Math.tan((20 * Math.PI) / 180);
+
+      const s = Math.min(340 / a, 100 / (d2 / 2), 80 / (d1 / 2));
+      const r1 = (d1 / 2) * s, r2 = (d2 / 2) * s, dPx = a * s;
+      const cy = 150;
+      const totalW = dPx + r1 + r2;
+      const start = 330 - totalW / 2;
+      const c1 = start + r1, c2 = c1 + dPx;
+      let body = "";
+      // Zahnkränze
+      body += C(c1, cy, r1, "dgm-gear");
+      body += C(c2, cy, r2, "dgm-gear2");
+      // Zähne als kurze Striche
+      const teeth = (cx, r, n) => {
+        let out = "";
+        for (let k = 0; k < n; k++) {
+          const ang = (k / n) * Math.PI * 2;
+          const x1 = cx + Math.cos(ang) * (r - 3), y1 = cy + Math.sin(ang) * (r - 3);
+          const x2 = cx + Math.cos(ang) * (r + 4), y2 = cy + Math.sin(ang) * (r + 4);
+          out += L(x1, y1, x2, y2, "dgm-ink");
+        }
+        return out;
+      };
+      body += teeth(c1, r1, 24) + teeth(c2, r2, 32);
+      body += L(c1, cy, c2, cy, "dgm-centerline");
+      body += C(c1, cy, 4, "dgm-node") + C(c2, cy, 4, "dgm-node");
+      body += T(c1 - r1 - 10, cy - 5, `z₁ = ${z1}`, "dgm-label", "end");
+      body += T(c1 - r1 - 10, cy + 12, `d₁ = ${nf(d1, 0)} mm`, "dgm-small", "end");
+      body += T(c2, cy - 10, `z₂ = ${z2}`, "dgm-label", "middle");
+      body += T(c2, cy + 20, `d₂ = ${nf(d2, 0)} mm`, "dgm-small", "middle");
+      // Drehrichtungspfeile
+      body += P(`M${c1 - 18} ${cy - r1 - 14} A22 9 0 0 1 ${c1 + 18} ${cy - r1 - 12}`, "dgm-accent");
+      body += arrow(c1 + 10, cy - r1 - 17, c1 + 21, cy - r1 - 13, "dgm-accent", "dgm-head-accent", 5);
+      body += P(`M${c2 - 18} ${cy - r2 - 14} A22 9 0 0 0 ${c2 + 18} ${cy - r2 - 12}`, "dgm-accent");
+      body += arrow(c2 - 10, cy - r2 - 17, c2 - 21, cy - r2 - 13, "dgm-accent", "dgm-head-accent", 5);
+      // Kräfte im Eingriffspunkt
+      const px = c1 + r1;
+      body += C(px, cy, 3.5, "dgm-dot-warn");
+      body += arrow(px, cy - 6, px, cy - 42, "dgm-warn", "dgm-head-warn", 6);
+      body += T(px, cy - 49, "F_t", "dgm-num-warn", "middle");
+      body += arrow(px + 6, cy, px + 42, cy, "dgm-ink", "dgm-head-ink", 6);
+      body += T(px + 24, cy - 9, "F_r", "dgm-num", "middle");
+      // Achsabstand
+      body += L(c1, cy + r1 + 26, c1, cy + r1 + 44, "dgm-guide");
+      body += L(c2, cy + r2 + 26, c2, cy + r2 + 44, "dgm-guide");
+      const yA = 286;
+      body += arrow(c1, yA, c2, yA, "dgm-ink", "dgm-head-ink", 5) + arrow(c2, yA, c1, yA, "dgm-ink", "dgm-head-ink", 5);
+      body += L(c1, yA - 12, c1, yA + 6, "dgm-guide") + L(c2, yA - 12, c2, yA + 6, "dgm-guide");
+      body += T((c1 + c2) / 2, yA - 7, `a = ${nf(a, 1)} mm`, "dgm-num", "middle");
+
+      const eta = 0.97;
+      const fazit = `Übersetzung $i = z_2/z_1 = ${nf(i, 2)}$, Abtriebsdrehzahl $n_2 = ${nf(n2, 0)}\\ \\mathrm{min^{-1}}$, Achsabstand $a = ${nf(a, 1)}\\ \\mathrm{mm}$. Bei $P_1 = ${nf(v.P1, 1)}\\ \\mathrm{kW}$ gilt $M_1 = ${nf(M1, 1)}\\ \\mathrm{Nm}$, $M_2 = M_1\\,i\\,\\eta \\approx ${nf(M2, 1)}\\ \\mathrm{Nm}$ (mit $\\eta=${nf(eta, 2)}$), $F_t = ${nf(Ft, 0)}\\ \\mathrm{N}$ und $F_r = F_t\\tan 20^\\circ \\approx ${nf(Fr, 0)}\\ \\mathrm{N}$.`;
+      return {
+        svg: svg(640, 302, body, "Stirnradgetriebe mit zwei kämmenden Zahnrädern"),
+        werte: [
+          ["Übersetzung i", nf(i, 2)],
+          ["n₂", `${nf(n2, 0)} min⁻¹`],
+          ["Achsabstand a", `${nf(a, 1)} mm`],
+          ["F_t / F_r", `${nf(Ft, 0)} / ${nf(Fr, 0)} N`],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= 10. Bewehrung ================= */
+  DIAGRAMS.bewehrung = {
+    titel: "Bewehrungsquerschnitt eines Stahlbetonbalkens",
+    beschreibung: "Querschnitt, Stabanzahl und Durchmesser verändern – Bewehrungsfläche, Hebelarm und lichte Weite prüfen.",
+    controls: [
+      { id: "b", label: "Breite b", min: 20, max: 40, step: 1, value: 30, unit: " cm" },
+      { id: "h", label: "Höhe h", min: 30, max: 70, step: 1, value: 50, unit: " cm" },
+      { id: "nBars", label: "Anzahl Längsstäbe", min: 2, max: 6, step: 1, value: 3, unit: "" },
+      { id: "dia", label: "Stabdurchmesser", typ: "select", value: "16", optionen: [["10", "⌀ 10 mm"], ["12", "⌀ 12 mm"], ["14", "⌀ 14 mm"], ["16", "⌀ 16 mm"], ["20", "⌀ 20 mm"]] },
+    ],
+    render(v) {
+      const b = v.b, h = v.h, n = v.nBars, dia = Number(v.dia);
+      const cNom = 3.5, dB = 0.8;
+      const barD = dia / 10; // cm
+      const barR = barD / 2;
+      const As = n * Math.PI * barD * barD / 4;
+      const dEff = h - cNom - dB - barR;
+      const edge = cNom + dB + barR;
+      const centerDist = n > 1 ? (b - 2 * edge) / (n - 1) : 0;
+      const clear = centerDist - barD;
+      const minClear = Math.max(barD, 2.0);
+      const fits = clear >= minClear - 1e-9;
+
+      const cx = 175, cy = 148;
+      const scale = Math.min(215 / b, 180 / h);
+      const w = b * scale, hh = h * scale;
+      const xL = cx - w / 2, yT = cy - hh / 2, xR = xL + w, yB = yT + hh;
+      let body = defs("bew-dots", "dots");
+      body += R(xL, yT, w, hh, "dgm-concrete", `fill="url(#bew-dots)"`);
+      // Bügel
+      const off = (cNom + dB / 2) * scale;
+      body += `<rect x="${xL + off}" y="${yT + off}" width="${w - 2 * off}" height="${hh - 2 * off}" rx="5" class="dgm-stirrup"/>`;
+      // Längsstäbe
+      const yBarCm = h - (cNom + dB + barR);
+      const yBar = yT + yBarCm * scale;
+      const rPx = Math.max(3, barR * scale);
+      for (let k = 0; k < n; k++) {
+        const xCm = outerX(k);
+        const xPx = xL + xCm * scale;
+        body += C(xPx, yBar, rPx, "dgm-rebar");
+      }
+      function outerX(k) {
+        if (n === 1) return b / 2;
+        const xStart = edge;
+        return xStart + (k * (b - 2 * edge)) / (n - 1);
+      }
+      // Bemaßung b
+      body += L(xL, yB + 8, xL, yB + 30, "dgm-guide");
+      body += L(xR, yB + 8, xR, yB + 30, "dgm-guide");
+      body += arrow(xL, yB + 22, xR, yB + 22, "dgm-ink", "dgm-head-ink", 5) + arrow(xR, yB + 22, xL, yB + 22, "dgm-ink", "dgm-head-ink", 5);
+      body += T(cx, yB + 40, `b = ${nf(b, 0)} cm`, "dgm-num", "middle");
+      // Bemaßung h
+      body += L(xR + 8, yT, xR + 28, yT, "dgm-guide");
+      body += L(xR + 8, yB, xR + 28, yB, "dgm-guide");
+      body += arrow(xR + 20, yT, xR + 20, yB, "dgm-ink", "dgm-head-ink", 5) + arrow(xR + 20, yB, xR + 20, yT, "dgm-ink", "dgm-head-ink", 5);
+      body += T(xR + 8, yT - 8, `h = ${nf(h, 0)} cm`, "dgm-num");
+      // Wirksame Höhe d
+      body += L(xL - 8, yT, xL - 26, yT, "dgm-guide");
+      body += L(xL - 8, yBar, xL - 26, yBar, "dgm-guide");
+      body += arrow(xL - 18, yT, xL - 18, yBar, "dgm-accent", "dgm-head-accent", 5) + arrow(xL - 18, yBar, xL - 18, yT, "dgm-accent", "dgm-head-accent", 5);
+      const dy = (yT + yBar) / 2 + 30;
+      body += T(xL - 26, (yT + yBar) / 2, `d = ${nf(dEff, 1)} cm`, "dgm-num", "middle",
+        `transform="rotate(-90 ${xL - 26} ${(yT + yBar) / 2})"`);
+      // Beschriftung rechts
+      body += T(372, 86, "As,vorh", "dgm-label");
+      body += T(372, 112, `${nf(As, 2)} cm²`, "dgm-big");
+      body += T(372, 146, `Gewählt: ${n} × ⌀ ${dia} mm`, "dgm-text");
+      body += T(372, 166, `wirksame Höhe d = ${nf(dEff, 1)} cm`, "dgm-text");
+      body += T(372, 186, `lichte Weite e = ${nf(clear, 2)} cm`, "dgm-text");
+      body += T(372, 206, `erforderlich e ≥ ${nf(minClear, 1)} cm`, "dgm-small");
+      body += T(372, 232, fits ? "Anordnung passt in eine Lage" : "zu eng – mehr Lage / größerer Querschnitt", `dgm-num${fits ? "" : "-warn"}`);
+
+      const fazit = `Vorhandene Bewehrung $A_{s,\\mathrm{vorh}} = ${nf(As, 2)}\\ \\mathrm{cm^2}$ (${n} × ⌀ ${dia} mm), wirksame Höhe $d = h - c_{\\mathrm{nom}} - \\varnothing_{\\mathrm{B\\ddot u}gel} - \\frac12\\varnothing_{\\mathrm{Stab}} = ${nf(dEff, 1)}\\ \\mathrm{cm}$. ${fits ? "Die Stäbe finden mit ausreichender lichter Weite in einer Lage Platz." : "Die Stäbe sind zu eng angeordnet ($e &lt; \\max(\\varnothing;\\ 2\\ \\mathrm{cm})$): größeren Querschnitt, kleinere Durchmesser oder zwei Lagen vorsehen."}`;
+      return {
+        svg: svg(640, 292, body, "Bewehrungsquerschnitt mit Längsstäben, Bügel und Maßen"),
+        werte: [
+          ["A_s,vorh", `${nf(As, 2)} cm²`],
+          ["wirksame Höhe d", `${nf(dEff, 1)} cm`],
+          ["lichte Weite e", `${nf(clear, 2)} cm`],
+          ["Anordnung", fits ? "passt" : "zu eng"],
+        ],
+        fazit,
+      };
+    },
+  };
+
+  /* ================= Initialisierung ================= */
+  function controlHtml(c) {
+    if (c.typ === "select") {
+      const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
+      return `<label class="dgm-ctrl"><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
+    }
+    return `<label class="dgm-ctrl"><span class="dgm-ctrl-label">${esc(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}"><output data-out="${c.id}"></output></span></label>`;
+  }
+
+  function init() {
+    document.querySelectorAll("[data-diagramm]").forEach((fig) => {
+      const key = fig.getAttribute("data-diagramm");
+      const d = DIAGRAMS[key];
+      if (!d) return;
+      fig.classList.add("diagramm");
+      fig.innerHTML =
+        `<figcaption><span class="diagramm-titel">${esc(d.titel)}</span><span class="diagramm-hinweis">${esc(d.beschreibung)}</span></figcaption>` +
+        `<div class="diagramm-steuerung">${d.controls.map(controlHtml).join("")}</div>` +
+        `<div class="diagramm-svg"></div>` +
+        `<div class="diagramm-werte"></div>` +
+        `<p class="diagramm-fazit"></p>`;
+      const svgBox = fig.querySelector(".diagramm-svg");
+      const werteBox = fig.querySelector(".diagramm-werte");
+      const fazitBox = fig.querySelector(".diagramm-fazit");
+      const update = () => {
+        const vals = {};
+        d.controls.forEach((c) => {
+          const inp = fig.querySelector(`[data-in="${c.id}"]`);
+          vals[c.id] = c.typ === "select" ? inp.value : Number(inp.value);
+          if (c.typ !== "select") {
+            const out = fig.querySelector(`[data-out="${c.id}"]`);
+            if (out) out.textContent = String(inp.value).replace(".", ",") + (c.unit || "");
+          }
+        });
+        const res = d.render(vals);
+        svgBox.innerHTML = res.svg;
+        werteBox.innerHTML = res.werte.map(([k, val]) => `<div><span>${esc(k)}</span><strong>${esc(val)}</strong></div>`).join("");
+        fazitBox.innerHTML = res.fazit || "";
+        if (window.renderMathInElement) {
+          window.renderMathInElement(fazitBox, {
+            delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+            throwOnError: false,
+          });
+        }
+      };
+      fig.addEventListener("input", update);
+      update();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

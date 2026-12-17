@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body>
+<body class="fach-iw">
 
 <header class="masthead">
   <div class="eyebrow">
@@ -16,18 +16,16 @@
     <span>Profil bildendes Leistungskursfach Ingenieurwissenschaften · Fachbereich Technik</span>
   </div>
   <h1>Ingenieurwissenschaften</h1>
-  <p class="subtitle">Beton, Elektrotechnik, Fertigung, Maschinenbau und Bauphysik – Theorie, Formeln und Aufgaben mit Lösungsweg.</p>
+  <p class="subtitle">Beton, Elektrotechnik, Fertigung, Maschinenbau und Bauphysik – Theorie, Formeln, interaktive Diagramme und Aufgaben mit Lösungsweg.</p>
   <div class="rule-double"></div>
 </header>
 
-<nav class="topnav" aria-label="Fächer">
+<nav class="topnav" aria-label="Ingenieurwissenschaften">
   <ul>
     <li><a href="../index.html">Start</a></li>
-    <li><a href="matrizen.html">Matrizen</a></li>
-    <li><a href="analysis.html">Analysis</a></li>
-    <li><a href="vektoren.html">Vektoren &amp; Geometrie</a></li>
-    <li><a href="stochastik.html">Stochastik</a></li>
     <li><a href="ingenieurwissenschaften.html" aria-current="page">Ingenieurwissenschaften</a></li>
+    <li><a href="#aufgaben">Aufgaben</a></li>
+    <li><a href="#tipps">Prüfungstipps</a></li>
   </ul>
 </nav>
 
@@ -112,6 +110,8 @@
       <li>Aus $k$ und der geforderten <strong>Konsistenzklasse</strong> (z. B. F2 = plastisch, F3 = weich) folgt der Wasserbedarf $w$ je Kubikmeter Beton aus der Tabelle (Richtwerte: F2/F3 bei $k=4{,}0$ etwa 170/185 kg/m³).</li>
       <li>Ein zu hoher Feinkornanteil ($<0{,}25\ \mathrm{mm}$) erhöht den Wasser- und Zementleimbedarf, begünstigt Schwinden und Rissbildung und kann zu Absanden oder Bluten führen.</li>
     </ul>
+
+    <figure data-diagramm="sieblinie"></figure>
 
     <h3>2.3 Wasserzementwert und Festigkeit</h3>
     <p>Der Wasserzementwert $w/z$ steuert Festigkeit, Porosität und Dauerhaftigkeit:</p>
@@ -208,6 +208,8 @@
       Q=\sqrt3\,U\,I_{\mathrm L}\sin\varphi,\qquad
       S=\sqrt3\,U\,I_{\mathrm L},\qquad S^2=P^2+Q^2.$$
 
+    <figure data-diagramm="drehstrom"></figure>
+
     <h3>3.3 Ausfall einer Phase</h3>
     <ul>
       <li><strong>Stern:</strong> Fällt ein Außenleiter aus, liegen die beiden übrigen Widerstände in Reihe an $400\ \mathrm{V}$: $P'=\frac{U^2}{2R}=\frac{P}{2}$.</li>
@@ -247,6 +249,8 @@
         <tr><td>Antriebsleistung</td><td>$P_1=\dfrac{P_c}{\eta}$</td><td>Wirkungsgrad der Maschine</td></tr>
       </tbody>
     </table>
+
+    <figure data-diagramm="drehen"></figure>
 
     <h3>4.3 Hartmetall (HM) und Eckenradius</h3>
     <ul>
@@ -317,6 +321,8 @@
       <li><strong>Biegespannung:</strong> $\sigma_b=M_b/W$ mit dem axialen Widerstandsmoment $W$ (z. B. Profiltabelle $W_y$ in cm³). Zulässige Spannung $\sigma_{\mathrm{b,zul}}=R_e/\nu$.</li>
     </ul>
 
+    <figure data-diagramm="statik"></figure>
+
     <h3>6.3 Biegezugbewehrung mit dem kd-Verfahren</h3>
     <p>Das $k_d$-Verfahren ist ein überschlägiges Bemessungsverfahren für Rechteckquerschnitte. Mit $d$ in cm, $M_{\mathrm{Ed}}$ in kNm und $b$ in m:</p>
     $$k_d=\frac{d}{\sqrt{M_{\mathrm{Ed}}/b}},\qquad
@@ -380,6 +386,8 @@
       <li>Für die Abiturprüfung genügen Skizzen ohne Kragarm, aufgebogene Stäbe, Biegerollendurchmesser und Haken-/Bügelschlösser (sofern die Aufgabe nichts anderes verlangt).</li>
     </ul>
 
+    <figure data-diagramm="bewehrung"></figure>
+
     <!-- ================= 7 WELLE ================= -->
     <h2 id="welle"><span class="num">Abschnitt 7</span>Biegung, Torsion und Welle (12.2)</h2>
 
@@ -442,6 +450,8 @@
     <p>Der Gesamtwirkungsgrad mehrstufiger Getriebe ist das Produkt der Einzelwirkungsgrade:</p>
     $$\eta_{\mathrm{ges}}=\eta_1\cdot\eta_2\cdot\eta_3\cdots$$
 
+    <figure data-diagramm="getriebe"></figure>
+
     <h3>8.2 Baugruppen und Kraftfluss</h3>
     <ul>
       <li>Ein Getriebe besteht aus Gehäuse, Wellen, Lagern, Zahnrädern und Dichtungen; die Welle eines Ritzels ist das <strong>treibende Rad</strong>, das größere Rad das <strong>getriebene Rad</strong>.</li>
@@ -483,6 +493,8 @@
     $$\Delta\vartheta_j=(\vartheta_i-\vartheta_e)\cdot\frac{R_j}{R_T}.$$
     <p>Die innere Wandoberfläche hat die Temperatur $\vartheta_{si}=\vartheta_i-(\vartheta_i-\vartheta_e)\cdot R_{si}/R_T$. Sie muss oberhalb der Taupunkttemperatur der Raumluft liegen: Bei $20\ ^\circ\mathrm{C}$ und $85\,\%$ relativer Feuchte liegt der Taupunkt bei etwa $17{,}5\ ^\circ\mathrm{C}$ – die Oberfläche muss also wärmer sein, sonst schlägt sich Tauwasser nieder (Schimmelgefahr).</p>
 
+    <figure data-diagramm="waermeschutz"></figure>
+
     <!-- ================= 10 FEUCHTESCHUTZ ================= -->
     <h2 id="feuchteschutz"><span class="num">Abschnitt 10</span>Feuchteschutz und Glaser-Diagramm (13.1)</h2>
 
@@ -512,6 +524,8 @@
       <li>Beide Perioden dauern $t_T=t_V=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$.</li>
       <li>Die Taufläche liegt dort, wo der ohne Kondensation linear abfallende Dampfteildruck $p_{\mathrm{lin}}$ die Sättigungskurve am stärksten überschreitet – häufig an der Grenzfläche Dämmung/kalte Schicht (z. B. Innendämmung vor Betonwand).</li>
     </ul>
+
+    <figure data-diagramm="glaser"></figure>
 
     <div class="merk">
       <h4>Randbedingungen beim Glaserverfahren (Anhang)</h4>
@@ -559,6 +573,8 @@
       <li>Die erforderliche Länge folgt durch Umstellen: $l_{\mathrm{tr,erf}}=\dfrac{2M_t}{d\,(h-t_1)\,i\,\varphi\,p_{\mathrm{zul}}}$; anschließend auf die nächste Normlänge aufrunden (Form A: $l_{\mathrm{erf}}=l_{\mathrm{tr,erf}}+b$).</li>
     </ul>
 
+    <figure data-diagramm="passfeder"></figure>
+
     <h3>11.2 Wälzlager</h3>
     <p>Wälzlager übertragen Kräfte über rollende Wälzkörper zwischen Innen- und Außenring. Man unterscheidet:</p>
     <table>
@@ -589,6 +605,8 @@
     $$L_{10}=\left(\frac{C}{P}\right)^{p}\cdot10^6,\qquad
       L_{10h}=\frac{L_{10}}{60\cdot n}.$$
     <p>$C$ = dynamische Tragzahl in kN, $P$ in derselben Einheit wie $C$, $p=3$ für Kugellager und $p=10/3$ für Rollenlager, $n$ in $\mathrm{min^{-1}}$. $L_{10}$ ist die von 90 % der Lager erreichbare Lebensdauer in Umdrehungen; $(C/P)^p$ allein ist die Anzahl in Millionen Umdrehungen.</p>
+
+    <figure data-diagramm="waelzlager"></figure>
 
     <!-- ================= 12 AUFGABEN ================= -->
     <h2 id="aufgaben"><span class="num">Abschnitt 12</span>Aufgaben</h2>
@@ -664,6 +682,7 @@
 <script src="../vendor/katex/contrib/auto-render.min.js"></script>
 <script src="../assets/lib.js"></script>
 <script src="../assets/tasks-iw.js"></script>
+<script src="../assets/diagrams-iw.js"></script>
 <script src="../assets/app.js"></script>
 </body>
 </html>
