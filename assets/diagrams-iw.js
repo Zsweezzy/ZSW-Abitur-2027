@@ -501,8 +501,11 @@
         bounds.push({ th, psat: psat(th), sd: sdCum });
       });
       const thSe = th - (dT * Rse) / RT;
+      const totalD = layers.reduce((s, l) => s + l.d, 0);
+      let dCum = 0;
       const checks = bounds.slice(0, -1).map((b, idx) => {
-        const pLine = pi + ((pe - pi) * b.sd) / sdT;
+        dCum += layers[idx].d;
+        const pLine = pi + ((pe - pi) * dCum) / totalD;
         return { idx, th: b.th, psat: b.psat, sd: b.sd, pLine, diff: pLine - b.psat };
       });
       const positive = checks.filter((c) => c.diff > 0).sort((a, b) => b.diff - a.diff);
@@ -537,10 +540,6 @@
       const yP = (p) => yB - (Math.min(p, pMax) / pMax) * (yB - yT);
       const bandTop = 36, bandH = 52;
 
-      // Randdrücke an den Schichtgrenzen (Dampfteildruck linear in s_d)
-      const pB = [pi];
-      bounds.forEach((b) => pB.push(pi + ((pe - pi) * b.sd) / sdT));
-      pB.push(pe);
       const layerAt = (x) => {
         let i = 0;
         while (i < layers.length - 1 && x > xsB[i + 1]) i++;
@@ -552,11 +551,8 @@
         const th0 = i === 0 ? thSi : bounds[i - 1].th;
         return th0 + (bounds[i].th - th0) * f;
       };
-      const pAtX = (x) => {
-        const i = layerAt(x);
-        const f = Math.max(0, Math.min(1, (x - xsB[i]) / widths[i]));
-        return pB[i] + (pB[i + 1] - pB[i]) * f;
-      };
+      // Dampfteildruck ohne Tau: vereinfacht linear über die Wanddicke
+      const pAtX = (x) => pi + ((pe - pi) * (x - xs)) / (xe - xs);
 
       // Tauwasserzonen: Abschnitte, in denen p ohne Tau über p_sat(ϑ) liegt
       const cond = [];
@@ -644,9 +640,10 @@
       });
       body += P("M" + satPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-ink");
 
-      // Dampfteildruck ohne Tau: stückweise linear in s_d (Knicke an Schichtgrenzen)
+      // Dampfdruckverlauf: ohne Tau gerade, mit Tau bis zur Tauebene und dann weiter
       const pPts = [[xs, yP(pi)]];
-      bounds.forEach((b, i) => pPts.push([xsB[i + 1], yP(pB[i + 1])]));
+      if (tau) pPts.push([xsB[tau.idx + 1], yP(tau.psat)]);
+      pPts.push([xe, yP(pe)]);
       body += P("M" + pPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-dashed-accent");
 
       // Überschussfläche zwischen Dampfdruck und Sättigung schraffieren
@@ -679,14 +676,13 @@
       body += L(462, 140, 490, 140, "dgm-ink");
       body += T(496, 143, "p_sat(ϑ)", "dgm-small");
       body += L(462, 158, 490, 158, "dgm-dashed-accent");
-      body += T(496, 161, "p ohne Tau", "dgm-small");
+      body += T(496, 161, tau ? "p mit Tau" : "p ohne Tau", "dgm-small");
       if (tau) {
         body += R(462, 172, 28, 10, "dgm-tauarea", `fill="url(#gl-tau)"`);
         body += T(496, 181, "Tauwasserzone", "dgm-small");
       }
 
       // Architektur-Maßkette unten: Schichtdicken und Gesamtdicke
-      const totalD = layers.reduce((s, l) => s + l.d, 0);
       const yD1 = yB + 28, yD2 = yB + 48;
       xsB.forEach((x, i) => {
         if (i > 0 && i < xsB.length - 1) body += L(x, yB, x, yD1 - 5, "dgm-dim");
