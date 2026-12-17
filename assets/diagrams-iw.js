@@ -1174,19 +1174,23 @@
       body += T(pcx, 322, "Zeigerbild: Strangströme", "dgm-label", "middle");
       body += C(pcx, pcy, pr, "dgm-ref");
       const aU1 = beta;
-      const uLabR = pr * 0.86 + 10;
-      body += arrow(pcx, pcy, pcx + Math.cos(aU1) * pr * 0.86, pcy - Math.sin(aU1) * pr * 0.86, "dgm-phasor-u", "dgm-head-ink", 7);
-      body += T((pcx + Math.cos(aU1) * uLabR).toFixed(1), (pcy - Math.sin(aU1) * uLabR + 3).toFixed(1), "U₁", "dgm-small",
-        Math.cos(aU1) > 0.2 ? "start" : Math.cos(aU1) < -0.2 ? "end" : "middle");
+      const uDx = Math.cos(aU1), uDy = -Math.sin(aU1);
+      const uTipR = pr * 0.86;
+      body += arrow(pcx, pcy, pcx + uDx * uTipR, pcy + uDy * uTipR, "dgm-phasor-u", "dgm-head-ink", 7);
+      // U₁-Beschriftung seitlich am Pfeil: rotiert ruhig mit, ohne Anker-Sprung
+      const uLabR = uTipR + 8, uLabOff = 10;
+      body += T((pcx + uDx * uLabR + uDy * uLabOff).toFixed(1), (pcy + uDy * uLabR - uDx * uLabOff + 3).toFixed(1), "U₁", "dgm-num", "middle");
       const labels = ["I₁", "I₂", "I₃"];
+      const strokeCls = ["dgm-phasor-i1", "dgm-phasor-i2", "dgm-phasor-i3"];
+      const headCls = ["dgm-head-p1", "dgm-head-p2", "dgm-head-p3"];
+      const numCls = ["dgm-num-u", "dgm-num-i", "dgm-num-p3"];
       const shifted = [0, (-2 * Math.PI) / 3, (-4 * Math.PI) / 3].map((off) => beta - phi + off);
       shifted.forEach((a, i) => {
         const tx = pcx + Math.cos(a) * pr, ty = pcy - Math.sin(a) * pr;
-        body += arrow(pcx, pcy, tx.toFixed(1), ty.toFixed(1), "dgm-accent", "dgm-head-accent", 7);
+        body += arrow(pcx, pcy, tx.toFixed(1), ty.toFixed(1), strokeCls[i], headCls[i], 7);
         const lx = pcx + Math.cos(a) * (pr + 16);
-        const ly = pcy - Math.sin(a) * (pr + 16) + 4;
-        const anchor = Math.abs(Math.cos(a)) < 0.2 ? "middle" : (Math.cos(a) > 0 ? "start" : "end");
-        body += T(lx.toFixed(1), ly.toFixed(1), labels[i], "dgm-num", anchor);
+        const ly = pcy - Math.sin(a) * (pr + 16) + 3.5;
+        body += T(lx.toFixed(1), ly.toFixed(1), labels[i], numCls[i], "middle");
       });
       if (phiDeg !== 0) {
         const lo = Math.min(aU1, shifted[0]), hi = Math.max(aU1, shifted[0]), arP = 34;
@@ -1211,8 +1215,8 @@
         body += T((pcx + Math.cos(am) * (ar + 13)).toFixed(1), (pcy - Math.sin(am) * (ar + 13) + 4).toFixed(1), "120°", "dgm-tiny", "middle");
       }
       body += C(pcx, pcy, 3.2, "dgm-node");
-      body += TR(pcx, 546, SSUB("I", "Str", ` = ${nf(Istr, 2)} A`), "dgm-num", "middle");
-      body += T(pcx, 564, `φ = ${nfU(phiDeg, 0)}° (${phiRel})`, "dgm-small", "middle");
+      body += TR(pcx, 552, SSUB("I", "Str", ` = ${nf(Istr, 2)} A`), "dgm-num", "middle");
+      body += T(pcx, 570, `φ = ${nfU(phiDeg, 0)}° (${phiRel})`, "dgm-small", "middle");
 
       // Generator, Kabel mit Elektronen, Last je Strang und Voltmeter
       const gx2 = 100, gy2 = 695, gr2 = 42, wireX0 = 307, wireX1 = 353, wireEnd = 420;
@@ -1698,8 +1702,7 @@
       const thFlank0 = -0.22 * pitch1;
       const thetaStart = thFlank0 - g2 / rb1;
       const phiC = ((((th1 * Math.PI) / 180) - thetaStart) % pitch1 + pitch1) % pitch1;
-      // Genau ein Kontaktpunkt wandert pro Zahnteilung über die gesamte Eingriffslinie
-      const contactS = -g2 + (g1 + g2) * (phiC / pitch1);
+      const fallbackS = -g2 + (g1 + g2) * (phiC / pitch1);
       const gearPath = (r, z, phase) => {
         const ra = r + mod, rf = r - 1.25 * mod;
         const pitch = (2 * Math.PI) / z;
@@ -1728,6 +1731,33 @@
 
       // Fester Wälzpunkt: Berührpunkt der beiden Teilkreise
       const px0 = c1x + r1, py0 = gearCy;
+      // Kontaktpunkt: Schnitt der aktuell treibenden Ritzelflanke mit der Eingriffslinie
+      const c1r = Math.cos(th1r), s1r = Math.sin(th1r);
+      const pinionPt = (ang, rad) => {
+        const lx = Math.cos(ang) * rad, ly = Math.sin(ang) * rad;
+        return [c1x + lx * c1r - ly * s1r, gearCy + lx * s1r + ly * c1r];
+      };
+      const flankOnAction = (a, b) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const det = ux * dy - uy * dx;
+        if (Math.abs(det) < 1e-9) return null;
+        const qx = a[0] - px0, qy = a[1] - py0;
+        const t = (qx * uy - ux * qy) / det;
+        const s = (qx * dy - dx * qy) / det;
+        return t >= -1e-6 && t <= 1 + 1e-6 ? s : null;
+      };
+      const ra1 = r1 + mod, rf1 = r1 - 1.25 * mod, flankHits = [];
+      for (let k = 0; k < z1; k++) {
+        const a0 = k * pitch1;
+        const pPitch = pinionPt(a0 + 0.22 * pitch1, r1);
+        const pTip = pinionPt(a0 + 0.15 * pitch1, ra1);
+        const pRoot = pinionPt(a0 + 0.30 * pitch1, rf1);
+        [pTip, pRoot].forEach((pEnd) => {
+          const s = flankOnAction(pPitch, pEnd);
+          if (s !== null && s >= -g2 - 8 && s <= g1 + 8) flankHits.push(s);
+        });
+      }
+      const contactS = flankHits.length ? Math.max(...flankHits) : fallbackS;
       const ax1 = px0 - ux * (g2 + 10), ay1 = py0 - uy * (g2 + 10);
       const ax2 = px0 + ux * (g1 + 10), ay2 = py0 + uy * (g1 + 10);
       body += L(ax1.toFixed(1), ay1.toFixed(1), ax2.toFixed(1), ay2.toFixed(1), "dgm-action-line");
@@ -1742,7 +1772,7 @@
       body += C(182, 366, 4.2, "dgm-contact-pt") + T(190, 370, "Kontaktpunkt (bewegt)", "dgm-small");
       body += L(352, 366, 372, 366, "dgm-action-line") + T(378, 370, "Eingriffslinie", "dgm-small");
 
-      const fazit = `Die Teilkreise berühren sich im festen Wälzpunkt, unabhängig von der Drehung. Genau ein markierter Kontaktpunkt wandert mit der Drehung entlang der Eingriffslinie (unter $\\alpha=20^\\circ$ zur Teilkreistangente) von unten nach oben und springt dann zum nächsten Zahnpaar. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
+      const fazit = `Die Teilkreise berühren sich im festen Wälzpunkt, unabhängig von der Drehung. Genau ein markierter Kontaktpunkt sitzt auf der jeweils treibenden Zahnflanke des Ritzels und wandert dort entlang der Eingriffslinie (unter $\\alpha=20^\\circ$ zur Teilkreistangente), bis er zum nächsten Zahnpaar springt. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
       return {
         svg: svg(640, 384, body, "Nahansicht zweier kämmender Zahnräder mit fest markiertem Wälzpunkt, beweglichem Kontaktpunkt und Eingriffslinie"),
         werte: [
