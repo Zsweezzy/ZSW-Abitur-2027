@@ -6,6 +6,7 @@ const assert = require("assert");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "themen/ingenieurwissenschaften.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "assets/diagrams-iw.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "assets/style.css"), "utf8");
 
 const hosted = [...html.matchAll(/data-diagramm="([^"]+)"/g)].map((m) => m[1]);
 const defined = [...js.matchAll(/DIAGRAMS\.([A-Za-z0-9_]+)\s*=\s*\{/g)].map((m) => m[1]);
@@ -27,8 +28,22 @@ for (const key of defined) {
 const wechselstrom = js.slice(js.indexOf("DIAGRAMS.wechselstrom = {"), js.indexOf("DIAGRAMS.drehstrom = {"));
 assert.ok(/id: "play", typ: "button"/.test(wechselstrom), "Wechselstrom: Abspiel-Knopf fehlt");
 assert.ok(/anim:\s*true/.test(wechselstrom), "Wechselstrom: Animation nicht aktiv");
-assert.ok(/Zeigerdiagramm/.test(wechselstrom) && /dgm-accent/.test(wechselstrom) && /dgm-warn/.test(wechselstrom) && /Math\.sin/.test(wechselstrom), "Wechselstrom: Sinuskurven/Zeiger fehlen");
+assert.ok(/Zeigerdiagramm/.test(wechselstrom) && /dgm-sin-u/.test(wechselstrom) && /dgm-sin-i/.test(wechselstrom) && /Math\.sin/.test(wechselstrom), "Wechselstrom: Sinuskurven/Zeiger fehlen");
 assert.ok(/requestAnimationFrame/.test(js) && /cancelAnimationFrame/.test(js), "Animation über requestAnimationFrame fehlt");
+assert.ok(/id: "Ueff"/.test(wechselstrom) && /id: "f"/.test(wechselstrom), "Wechselstrom: U_eff- und f-Regler fehlen");
+assert.ok(/labUhat/.test(wechselstrom) && /labUeff/.test(wechselstrom) && /labUss/.test(wechselstrom) && /typ: "check"/.test(wechselstrom), "Wechselstrom: zuschaltbare Beschriftungen fehlen");
+assert.ok(/Spitze-Tal/.test(wechselstrom) && /U_SS/.test(wechselstrom), "Wechselstrom: Spitze-Tal-Wert fehlt");
+assert.ok(/T\(x0 - 8, yc \+ 3\.5, "0"/.test(wechselstrom), "Wechselstrom: 0 an der y-Achse fehlt");
+assert.ok(/dgm-sin-u/.test(wechselstrom) && /dgm-sin-i/.test(wechselstrom), "Wechselstrom: u- und i-Kurven nicht unterscheidbar");
+assert.ok(/c\.typ === "check"/.test(js) && /\.dgm-ctrl-check\b/.test(css), "Checkbox-Steuerung fehlt");
+// Dreiphasenwechselstrom: Sinuskurven mit U_eff, f, Abspielen und Beschriftungen
+const drehstrom = js.slice(js.indexOf("DIAGRAMS.drehstrom = {"), js.indexOf("DIAGRAMS.drehen = {"));
+assert.ok(/anim:\s*true/.test(drehstrom) && /id: "play", typ: "button"/.test(drehstrom), "Drehstrom: Abspielen fehlt");
+assert.ok(/id: "Ueff"/.test(drehstrom) && /id: "f"/.test(drehstrom), "Drehstrom: U_eff- und f-Regler fehlen");
+assert.ok(/labUhat/.test(drehstrom) && /labUeff/.test(drehstrom) && /labUss/.test(drehstrom) && /typ: "check"/.test(drehstrom), "Drehstrom: zuschaltbare Beschriftungen fehlen");
+assert.ok(/Math\.sin/.test(drehstrom) && /dgm-sin-p1/.test(drehstrom) && /dgm-sin-p2/.test(drehstrom) && /dgm-sin-p3/.test(drehstrom), "Drehstrom: drei Sinuskurven fehlen");
+assert.ok(/T\(cx0 - 8, cyc \+ 3\.5, "0"/.test(drehstrom), "Drehstrom: 0 an der y-Achse fehlt");
+assert.ok(/U_SS/.test(drehstrom) && /Spitze-Tal/.test(drehstrom), "Drehstrom: Spitze-Tal-Wert fehlt");
 const iwHtml = html;
 assert.ok(/<h2 id="wechselstrom">/.test(iwHtml) && /<h2 id="drehstrom">/.test(iwHtml), "Einphasen- und Dreiphasenwechselstrom müssen eigene Abschnitte haben");
 assert.ok(iwHtml.indexOf('id="wechselstrom"') < iwHtml.indexOf('id="drehstrom"'), "Einphasenwechselstrom muss vor Drehstrom stehen");
@@ -84,7 +99,6 @@ assert.ok(/WALL_PATTERNS\.\[?pat\]?\(/.test(js) || /WALL_PATTERNS\[pat\]\(/.test
 
 // Schichtzeile: Überschrift, Materialauswahl und Dicke in einer Zeile
 assert.ok(/<div class="dgm-layer-row"/.test(js), "Schichtzeile (dgm-layer-row) fehlt");
-const css = fs.readFileSync(path.join(root, "assets/style.css"), "utf8");
 assert.ok(/\.dgm-layer-row\s*\{[^}]*display:\s*grid/.test(css), "CSS für Schichtzeile fehlt");
 assert.ok(/\.dgm-hatch-dash\s*\{[^}]*stroke-dasharray/.test(css), "CSS für gestricheltes Muster fehlt");
 

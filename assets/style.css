@@ -600,6 +600,16 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
   font-variant-numeric: tabular-nums;
 }
 .dgm-ctrl[hidden] { display: none; }
+.dgm-ctrl-check {
+  flex-direction: row;
+  align-items: center;
+  align-self: end;
+  gap: .4rem;
+  padding-bottom: .35rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dgm-ctrl-check input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin: 0; }
 .dgm-btn {
   align-self: end;
   justify-self: start;
@@ -774,6 +784,19 @@ body.zoom-offen { overflow: hidden; }
 .dgm-guide-warn { stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
 .dgm-centerline { stroke: var(--rule-strong); stroke-width: .9; stroke-dasharray: 10 4 2 4; fill: none; }
 .dgm-accent { stroke: var(--accent); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-sin-u { stroke: #1d5f8f; stroke-width: 2.4; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-sin-i { stroke: #c03a22; stroke-width: 2.2; fill: none; stroke-dasharray: 8 4; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-sin-p1 { stroke: #1d5f8f; stroke-width: 2.1; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-sin-p2 { stroke: #c03a22; stroke-width: 2.1; fill: none; stroke-dasharray: 8 4; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-sin-p3 { stroke: #2f7d4f; stroke-width: 2.1; fill: none; stroke-dasharray: 10 3 2 3; stroke-linejoin: round; stroke-linecap: round; }
+.dgm-dot-u, .dgm-head-u { fill: #1d5f8f; }
+.dgm-dot-i, .dgm-head-i { fill: #c03a22; }
+.dgm-dot-p1 { fill: #1d5f8f; }
+.dgm-dot-p2 { fill: #c03a22; }
+.dgm-dot-p3 { fill: #2f7d4f; }
+.dgm-num-u { font-size: 10.5px; font-weight: 700; fill: #1d5f8f; }
+.dgm-num-i { font-size: 10.5px; font-weight: 700; fill: #c03a22; }
+.dgm-num-p3 { font-size: 10.5px; font-weight: 700; fill: #2f7d4f; }
 .dgm-dashed-accent { stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 6 4; fill: none; stroke-linejoin: round; }
 .dgm-dashed-muted { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 4; fill: none; }
 .dgm-rule { stroke: var(--rule); stroke-width: 1; }
