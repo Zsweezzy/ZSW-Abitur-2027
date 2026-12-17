@@ -68,7 +68,10 @@ assert.ok(/onUpdate\(vals, fig\)/.test(drehstrom) && /syncPhiLabel/.test(drehstr
 assert.ok(/Math\.cos\(phi\)/.test(drehstrom) && /cosPhi/.test(drehstrom) && /Qtot/.test(drehstrom) && /shifted/.test(drehstrom), "Drehstrom: cos φ/Phasenverschiebung in Strömen, Zeigern und Leistung fehlt");
 assert.ok(/svgFrac\(130, 267, "U", "√3"\)/.test(drehstrom) && !/U\/√3/.test(drehstrom), "Drehstrom: U_Str = U/√3 muss als gestapelter Bruch gezeichnet werden");
 assert.ok(/\\\\frac\{U\}\{\\\\sqrt\{3\}\}/.test(drehstrom) && /\\frac\{U\}\{\\sqrt3\}/.test(html) && !/U\/√3/.test(html), "Drehstrom: U/√3 muss auch in Text/Formel als Bruch erscheinen");
-assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(mx, my, 30, Math\.sin\(beta\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
+assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(mx, my, 30, Math\.sin\(beta - lineShifts\[0\]\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
+assert.ok(/const lineShifts = \[-Math\.PI \/ 6, Math\.PI \/ 2, \(7 \* Math\.PI\) \/ 6\]/.test(drehstrom), "Drehstrom: Außenleiterspannungen müssen den Strangspannungen um 30° voreilen");
+// Voltmeter zwischen L1/L2 muss dieselbe voreilende Außenleiterspannung u12 messen wie die Kurve
+assert.ok(/shift: lineShifts\[0\], cls: "dgm-sin-p1"[^\n]*label: "u12\(t\)"/.test(drehstrom) && /Math\.sin\(beta - lineShifts\[0\]\)/.test(drehstrom) && !/voltmeter\(mx, my, 30, Math\.sin\(beta\)\)/.test(drehstrom), "Drehstrom: Voltmeter muss die um 30° voreilende Außenleiterspannung u12 messen");
 assert.ok(/dgm-charge-ball/.test(drehstrom) && /dgm-field-ball/.test(drehstrom), "Drehstrom: Ladungs-/Feldkugeln an Kondensator/Spule fehlen");
 // Kurven und Zeigerbild nebeneinander und synchron rotierend (wie beim Einphasen-Diagramm)
 assert.ok(/const cx0 = 100, cx1 = 396, cyc = 452/.test(drehstrom) && /const pcx = 520, pcy = 452, pr = 66/.test(drehstrom), "Drehstrom: Kurven und Zeigerbild müssen nebeneinander stehen");

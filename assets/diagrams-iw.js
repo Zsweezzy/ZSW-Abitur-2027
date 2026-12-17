@@ -1115,10 +1115,12 @@
       const cx0 = 100, cx1 = 396, cyc = 452, camp = 56, cspan = cx1 - cx0;
       const xOf = (th) => cx0 + (th / (4 * Math.PI)) * cspan;
       body += T(cx0, 322, "Sinuskurven der Außenleiterspannungen", "dgm-label");
+      // Außenleiterspannungen eilen den Strangspannungen um 30° vor (u12 = u1 − u2)
+      const lineShifts = [-Math.PI / 6, Math.PI / 2, (7 * Math.PI) / 6];
       const phases = [
-        { shift: 0, cls: "dgm-sin-p1", dot: "dgm-dot-p1", num: "dgm-num-u", label: "u12(t)" },
-        { shift: (2 * Math.PI) / 3, cls: "dgm-sin-p2", dot: "dgm-dot-p2", num: "dgm-num-i", label: "u23(t)" },
-        { shift: (4 * Math.PI) / 3, cls: "dgm-sin-p3", dot: "dgm-dot-p3", num: "dgm-num-p3", label: "u31(t)" },
+        { shift: lineShifts[0], cls: "dgm-sin-p1", dot: "dgm-dot-p1", num: "dgm-num-u", label: "u12(t)" },
+        { shift: lineShifts[1], cls: "dgm-sin-p2", dot: "dgm-dot-p2", num: "dgm-num-i", label: "u23(t)" },
+        { shift: lineShifts[2], cls: "dgm-sin-p3", dot: "dgm-dot-p3", num: "dgm-num-p3", label: "u31(t)" },
       ];
       phases.forEach((ph, i) => {
         const lx = cx0 + i * 104;
@@ -1260,21 +1262,21 @@
         body += C(wireEnd, y, 3.5, "dgm-node");
         body += T(154, y - 8, phaseLbl[i], "dgm-tiny");
       });
-      // Voltmeter zwischen L1 und L2 (misst u12 ~ sin(β))
+      // Voltmeter zwischen L1 und L2 (misst u12 = u1 - u2, eilt der Strangspannung um 30° vor)
       const mx = 548, my = 678;
       const mxLead = mx - Math.sqrt(30 * 30 - (wy[0] - my) * (wy[0] - my));
       body += L(wireEnd, wy[0], mxLead.toFixed(1), wy[0], "dgm-wire") + L(wireEnd, wy[1], mxLead.toFixed(1), wy[1], "dgm-wire");
-      body += voltmeter(mx, my, 30, Math.sin(beta));
+      body += voltmeter(mx, my, 30, Math.sin(beta - lineShifts[0]));
       body += T(gx2, 760, "Drehstrom-Generator", "dgm-small", "middle");
       body += T((wireX0 + wireX1) / 2, 760, `Last: ${info.name}`, "dgm-small", "middle");
-      body += T(mx, 760, "Voltmeter", "dgm-small", "middle");
+      body += T(mx, 760, "Voltmeter (L1–L2)", "dgm-small", "middle");
 
       const lagTxt = phiDeg > 0
         ? `eilen den Strangspannungen um $${nf(phiDeg, 0)}^\\circ$ nach (induktive Last, Spule)`
         : phiDeg < 0
           ? `eilen den Strangspannungen um $${nf(-phiDeg, 0)}^\\circ$ vor (kapazitive Last, Kondensator)`
           : "sind mit den Strangspannungen in Phase (rein ohmsche Last)";
-      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt bei $U_{\\mathrm{eff}} = ${nf(U, 0)}\\ \\mathrm{V}$, $f = ${nf(f, 0)}\\ \\mathrm{Hz}$ und $\\varphi = ${nf(phiDeg, 0)}^\\circ$ ($\\cos\\varphi = ${nf(cosPhi, 2)}$, ${info.name}): $U_{\\mathrm{Str}} = ${stern ? "\\frac{U}{\\sqrt{3}}" : "U"} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$, $P = 3\\,U_{\\mathrm{Str}}I_{\\mathrm{Str}}\\cos\\varphi = ${nf(Pkw, 2)}\\ \\mathrm{kW}$ und $Q = 3\\,U_{\\mathrm{Str}}I_{\\mathrm{Str}}\\sin\\varphi = ${nf(Qkvar, 2)}\\ \\mathrm{kvar}$. Die drei Strangströme ${lagTxt}; die Außenleiterspannungen sind um $120^\\circ$ versetzt ($\\Delta t = T/3 = ${nf(Tms / 3, 2)}\\ \\mathrm{ms}$), mit $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$ und Spitze-Tal-Wert $\\underset{\\vee}{\\hat u} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. ${Math.abs(phiDeg) > 90 ? "Bei $|\\varphi| > 90^\\circ$ ist $\\cos\\varphi < 0$; die Wirkleistung wird zurückgespeist. " : ""}Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
+      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt bei $U_{\\mathrm{eff}} = ${nf(U, 0)}\\ \\mathrm{V}$, $f = ${nf(f, 0)}\\ \\mathrm{Hz}$ und $\\varphi = ${nf(phiDeg, 0)}^\\circ$ ($\\cos\\varphi = ${nf(cosPhi, 2)}$, ${info.name}): $U_{\\mathrm{Str}} = ${stern ? "\\frac{U}{\\sqrt{3}}" : "U"} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$, $P = 3\\,U_{\\mathrm{Str}}I_{\\mathrm{Str}}\\cos\\varphi = ${nf(Pkw, 2)}\\ \\mathrm{kW}$ und $Q = 3\\,U_{\\mathrm{Str}}I_{\\mathrm{Str}}\\sin\\varphi = ${nf(Qkvar, 2)}\\ \\mathrm{kvar}$. Die drei Strangströme ${lagTxt}; die Außenleiterspannungen sind um $120^\\circ$ versetzt und eilen den Strangspannungen um $30^\\circ$ vor (das Voltmeter zwischen L1 und L2 zeigt $u_{12}$), mit $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$ und Spitze-Tal-Wert $\\underset{\\vee}{\\hat u} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. ${Math.abs(phiDeg) > 90 ? "Bei $|\\varphi| > 90^\\circ$ ist $\\cos\\varphi < 0$; die Wirkleistung wird zurückgespeist. " : ""}Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
       return {
         svg: svg(640, 780, body, stern ? "Sternschaltung mit Generator, rotierendem Zeigerbild, drei Sinuskurven, Kabel mit Elektronen, Last und Voltmeter" : "Dreieckschaltung mit Generator, rotierendem Zeigerbild, drei Sinuskurven, Kabel mit Elektronen, Last und Voltmeter"),
         werte: [
