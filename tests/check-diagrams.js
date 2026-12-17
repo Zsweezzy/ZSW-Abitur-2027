@@ -33,4 +33,45 @@ const scriptPos = html.indexOf("../assets/diagrams-iw.js");
 const appPos = html.indexOf("../assets/app.js");
 assert.ok(scriptPos > 0 && appPos > scriptPos, "diagrams-iw.js muss vor app.js geladen werden");
 
-console.log(`OK: ${hosted.length} Diagramme gehostet und definiert.`);
+// Vier Grund-Schraffurmuster, Dampfbremse gestrichelt
+const patBlock = js.slice(js.indexOf("const WALL_PATTERNS = {"), js.indexOf("const wallDefs"));
+const patKeys = [...patBlock.matchAll(/^\s{4}([a-z]+):\s*\(id\)/gm)].map((m) => m[1]);
+assert.deepStrictEqual(patKeys.sort(), ["alt", "dash", "diag", "dots"], "genau vier Wandmuster erwartet");
+assert.ok(/k === "bremse" \? "dash"/.test(js), "Dampfbremse muss das gestrichelte Muster verwenden");
+assert.ok(/fill: `url\(#\$\{opt\.prefix\}-bremse\)`/.test(js), "Dampfbremse-Fläche muss auf ihr Muster zeigen");
+assert.ok(/WALL_PATTERNS\.\[?pat\]?\(/.test(js) || /WALL_PATTERNS\[pat\]\(/.test(js), "Muster müssen über WALL_PATTERNS gewählt werden");
+
+// Schichtzeile: Überschrift, Materialauswahl und Dicke in einer Zeile
+assert.ok(/<div class="dgm-layer-row"/.test(js), "Schichtzeile (dgm-layer-row) fehlt");
+const css = fs.readFileSync(path.join(root, "assets/style.css"), "utf8");
+assert.ok(/\.dgm-layer-row\s*\{[^}]*display:\s*grid/.test(css), "CSS für Schichtzeile fehlt");
+assert.ok(/\.dgm-hatch-dash\s*\{[^}]*stroke-dasharray/.test(css), "CSS für gestricheltes Muster fehlt");
+
+// Vergrößerungsansicht für alle Diagramme
+assert.ok(/data-zoom="in"/.test(js) && /data-zoom="out"/.test(js) && /data-zoom="close"/.test(js), "Zoom-Steuerung fehlt");
+assert.ok(/clone\.querySelectorAll\("\[id\]"\)/.test(js) && /zoom-\$\{old\}/.test(js), "Zoom muss SVG-IDs umschreiben");
+assert.ok(/e\.key === "Escape"/.test(js), "Escape schließt die Vergrößerung nicht");
+assert.ok(/\.diagramm-zoom\b/.test(css) && /\.diagramm-zoom-btn\b/.test(css), "CSS für Vergrößerung fehlt");
+
+// Getriebe: echte Pfeilspitzen an den Drehrichtungspfeilen
+assert.ok(/const arcArrow = /.test(js) && /<polygon points=/.test(js.slice(js.indexOf("const arcArrow"), js.indexOf("const svg"))), "arcArrow mit Pfeilspitze fehlt");
+const getriebe = js.slice(js.indexOf("DIAGRAMS.getriebe = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
+assert.strictEqual((getriebe.match(/arcArrow\(/g) || []).length, 2, "Getriebe braucht zwei Drehrichtungspfeile");
+
+// Vollständige Anhangstabellen, keine Auszüge
+const iwjs = fs.readFileSync(path.join(root, "assets/tasks-iw.js"), "utf8");
+for (const [name, text] of [["HTML", html], ["tasks-iw.js", iwjs]]) {
+  assert.ok(!/Auszug|Auszüge/.test(text), `${name}: „Auszug“ muss entfernt sein`);
+}
+for (const needle of ["6–8", "110–130", "6200", "6220", "IPE 80", "IPE 600", 'linie: "A", dmax: 8', 'linie: "U", dmax: 63', "Baureihe ${fCase.reihe}"]) {
+  assert.ok(iwjs.includes(needle), `tasks-iw.js: vollständiger Anhang fehlt (${needle})`);
+}
+assert.ok(/"5", art: "Axial-Rillenkugellager"/.test(iwjs), "Axial-Rillenkugellager muss Baureihe 5 sein");
+for (const needle of ["Pendelkugellager", "Axial-Rillenkugellager", "Axial-Zylinderrollenlager", "Zylinderrollenlager", "18 Aufgaben", "Betonstählen (DIN 488)"]) {
+  assert.ok(html.includes(needle), `HTML: vollständiger Anhang/TOC fehlt (${needle})`);
+}
+assert.ok(/>8<\/td><td>Axial-Zylinderrollenlager/.test(html) && !/>8<\/td><td>Axial-Rillenkugellager/.test(html), "Baureihe 8 muss Axial-Zylinderrollenlager sein");
+assert.ok(!/"8", art: "Axial-Rillenkugellager"/.test(iwjs), "Baureihe 8 darf nicht als Axial-Rillenkugellager bezeichnet werden");
+assert.ok(/@media \(max-width: 64rem\)[\s\S]*font-size:\s*1rem/.test(css), "16px-Formularfelder für iPad fehlen");
+
+console.log(`OK: ${hosted.length} Diagramme gehostet und definiert, Feinschliff geprüft.`);

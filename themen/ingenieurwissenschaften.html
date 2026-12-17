@@ -45,7 +45,7 @@
       <li><a href="#waermeschutz">9 Wärmeschutz (13.1)</a></li>
       <li><a href="#feuchteschutz">10 Feuchteschutz (13.1)</a></li>
       <li><a href="#passfeder-lager">11 Passfeder &amp; Wälzlager</a></li>
-      <li><a href="#aufgaben">12 Aufgaben</a></li>
+      <li><a href="#aufgaben">18 Aufgaben</a></li>
       <li><a href="#tipps">13 Prüfungstipps</a></li>
     </ol>
   </aside>
@@ -335,7 +335,7 @@
     </ul>
 
     <div class="merk">
-      <h4>Anhang: kd-Werte und ks (Normalbeton)C</h4>
+      <h4>Anhang: kd-Werte und ks (Normalbeton)</h4>
       <div style="overflow-x:auto">
         <table class="small">
           <thead>
@@ -364,19 +364,24 @@
     </div>
 
     <div class="merk">
-      <h4>Querschnitte von Stäben (Auszug)</h4>
+      <h4>Querschnitte von Betonstählen (DIN 488)</h4>
       <table class="small">
-        <thead><tr><th class="mid">$\varnothing$ [mm]</th><th class="mid">Fläche [cm²]</th><th class="mid">2 Stäbe</th><th class="mid">3 Stäbe</th><th class="mid">4 Stäbe</th></tr></thead>
+        <thead><tr><th class="mid">$\varnothing$ [mm]</th><th class="mid">Fläche [cm²]</th><th class="mid">2 Stäbe</th><th class="mid">3 Stäbe</th><th class="mid">4 Stäbe</th><th class="mid">Nennmasse [kg/m]</th></tr></thead>
         <tbody>
-          <tr><td class="mid">8</td><td class="mid">0,50</td><td class="mid">1,01</td><td class="mid">1,51</td><td class="mid">2,01</td></tr>
-          <tr><td class="mid">10</td><td class="mid">0,79</td><td class="mid">1,57</td><td class="mid">2,36</td><td class="mid">3,14</td></tr>
-          <tr><td class="mid">12</td><td class="mid">1,13</td><td class="mid">2,26</td><td class="mid">3,39</td><td class="mid">4,52</td></tr>
-          <tr><td class="mid">14</td><td class="mid">1,54</td><td class="mid">3,08</td><td class="mid">4,62</td><td class="mid">6,16</td></tr>
-          <tr><td class="mid">16</td><td class="mid">2,01</td><td class="mid">4,02</td><td class="mid">6,03</td><td class="mid">8,04</td></tr>
-          <tr><td class="mid">20</td><td class="mid">3,14</td><td class="mid">6,28</td><td class="mid">9,42</td><td class="mid">12,56</td></tr>
-          <tr><td class="mid">25</td><td class="mid">4,91</td><td class="mid">9,82</td><td class="mid">14,73</td><td class="mid">19,64</td></tr>
+          <tr><td class="mid">6</td><td class="mid">0,28</td><td class="mid">0,57</td><td class="mid">0,85</td><td class="mid">1,13</td><td class="mid">0,222</td></tr>
+          <tr><td class="mid">8</td><td class="mid">0,50</td><td class="mid">1,01</td><td class="mid">1,51</td><td class="mid">2,01</td><td class="mid">0,395</td></tr>
+          <tr><td class="mid">10</td><td class="mid">0,79</td><td class="mid">1,57</td><td class="mid">2,36</td><td class="mid">3,14</td><td class="mid">0,617</td></tr>
+          <tr><td class="mid">12</td><td class="mid">1,13</td><td class="mid">2,26</td><td class="mid">3,39</td><td class="mid">4,52</td><td class="mid">0,888</td></tr>
+          <tr><td class="mid">14</td><td class="mid">1,54</td><td class="mid">3,08</td><td class="mid">4,62</td><td class="mid">6,16</td><td class="mid">1,208</td></tr>
+          <tr><td class="mid">16</td><td class="mid">2,01</td><td class="mid">4,02</td><td class="mid">6,03</td><td class="mid">8,04</td><td class="mid">1,58</td></tr>
+          <tr><td class="mid">20</td><td class="mid">3,14</td><td class="mid">6,28</td><td class="mid">9,42</td><td class="mid">12,56</td><td class="mid">2,47</td></tr>
+          <tr><td class="mid">25</td><td class="mid">4,91</td><td class="mid">9,82</td><td class="mid">14,73</td><td class="mid">19,64</td><td class="mid">3,85</td></tr>
+          <tr><td class="mid">28</td><td class="mid">6,16</td><td class="mid">12,32</td><td class="mid">18,48</td><td class="mid">24,64</td><td class="mid">4,83</td></tr>
+          <tr><td class="mid">32</td><td class="mid">8,04</td><td class="mid">16,08</td><td class="mid">24,12</td><td class="mid">32,16</td><td class="mid">6,31</td></tr>
+          <tr><td class="mid">40</td><td class="mid">12,57</td><td class="mid">25,14</td><td class="mid">37,71</td><td class="mid">50,28</td><td class="mid">9,86</td></tr>
         </tbody>
       </table>
+      <p class="small">Nennquerschnitt $A_s = \pi d_s^2/4$; die Tabelle umfasst alle genormten Nenndurchmesser von Betonstabstahl B500A/B.</p>
     </div>
 
     <h3>6.4 Bewehrungsplan</h3>
@@ -590,10 +595,13 @@
     <table>
       <thead><tr><th class="mid">Baureihe</th><th>Bauart</th><th>Einsatz / Eigenschaften</th></tr></thead>
       <tbody>
+        <tr><td class="mid">1</td><td>Pendelkugellager</td><td>radiale und kleine axiale Belastung, selbstausrichtend (gleicht Fluchtungsfehler aus)</td></tr>
         <tr><td class="mid">2</td><td>Pendelrollenlager</td><td>sehr hohe radiale und stoßartige Belastung, selbstausrichtend (gleicht Fluchtungsfehler und Wellendurchbiegung aus)</td></tr>
+        <tr><td class="mid">5</td><td>Axial-Rillenkugellager</td><td>ausschließlich axiale Belastung (z. B. Spindel-/Pressenlagerung); radiale Führung erforderlich</td></tr>
         <tr><td class="mid">6</td><td>Rillenkugellager</td><td>radiale und kleine axiale Belastung, hohe Drehzahlen, kostengünstig, kleine Baugröße</td></tr>
         <tr><td class="mid">7</td><td>Schrägkugellager</td><td>radiale und axiale Belastung, oft paarweise (X- oder O-Anordnung) für steife Lagerungen</td></tr>
-        <tr><td class="mid">8</td><td>Axial-Rillenkugellager</td><td>ausschließlich axiale Belastung (z. B. Spindel-/Pressenlagerung); radiale Führung erforderlich</td></tr>
+        <tr><td class="mid">8</td><td>Axial-Zylinderrollenlager</td><td>hohe axiale Belastung, steif; ausschließlich axial belastbar (z. B. Druck-/Spindellagerung)</td></tr>
+        <tr><td class="mid">N</td><td>Zylinderrollenlager</td><td>sehr hohe radiale Belastung, nicht axial belastbar; häufig als Loslager</td></tr>
       </tbody>
     </table>
     <ul>

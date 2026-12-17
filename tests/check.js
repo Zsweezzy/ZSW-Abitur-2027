@@ -51,5 +51,23 @@ for (const task of tasks) {
   if (errors > 20) break;
 }
 
-console.log(errors ? `${errors} Fehler gefunden.` : `OK: ${tasks.length} Aufgaben × ${RUNS} Läufe fehlerfrei.`);
+/* IW: amtliche Nummerierung (Aufgabe n, Teile n.1 …) in Aufgabe und Lösung */
+const iwTasks = require("../assets/tasks-iw.js");
+if (iwTasks.length !== 18) { errors++; console.log(`FEHLER IW: ${iwTasks.length} Aufgaben statt 18`); }
+iwTasks.forEach((task, i) => {
+  const n = i + 1;
+  if (task.nr !== `Aufgabe ${n}`) { errors++; console.log(`FEHLER ${task.id}: nr ist "${task.nr}"`); }
+  for (let run = 0; run < 5; run++) {
+    const data = task.gen();
+    for (const [key, text] of [["aufgabe", data.aufgabe], ["loesung", data.loesung]]) {
+      const oldLabel = /(^|[>\n])\s*[a-f]\)/.exec(text);
+      if (oldLabel) { errors++; console.log(`FEHLER ${task.id}.${key}: alte Teilaufgabe "${oldLabel[0].trim()}"`); }
+      if (!new RegExp(`(^|[>\\n])\\s*${n}\\.1\\b`).test(text)) {
+        errors++; console.log(`FEHLER ${task.id}.${key}: Teilaufgabe ${n}.1 fehlt`);
+      }
+    }
+  }
+});
+
+console.log(errors ? `${errors} Fehler gefunden.` : `OK: ${tasks.length} Aufgaben × ${RUNS} Läufe fehlerfrei, 18 IW-Aufgaben amtlich nummeriert.`);
 process.exit(errors ? 1 : 0);

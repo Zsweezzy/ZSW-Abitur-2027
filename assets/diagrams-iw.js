@@ -20,6 +20,17 @@
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>` +
       `<polygon points="${x2},${y2} ${hx + px},${hy + py} ${hx - px},${hy - py}" class="${head}"/>`;
   };
+  const arcArrow = (cx, cy, rad, a1, a2, sweep, cls = "dgm-accent", head = "dgm-head-accent", size = 9) => {
+    const r1 = (a1 * Math.PI) / 180, r2 = (a2 * Math.PI) / 180;
+    const x1 = cx + Math.cos(r1) * rad, y1 = cy + Math.sin(r1) * rad;
+    const x2 = cx + Math.cos(r2) * rad, y2 = cy + Math.sin(r2) * rad;
+    const ta = r2 + (sweep ? Math.PI / 2 : -Math.PI / 2);
+    const ux = Math.cos(ta), uy = Math.sin(ta);
+    const bx = x2 - ux * size, by = y2 - uy * size;
+    const px = -uy * size * 0.5, py = ux * size * 0.5;
+    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${rad.toFixed(1)} ${rad.toFixed(1)} 0 0 ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}" class="${cls}"/>` +
+      `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" class="${head}"/>`;
+  };
   const svg = (w, h, body, label) =>
     `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
   const defs = (id, kind) => {
@@ -38,31 +49,37 @@
 
   /* Wandmaterialien, Muster und Wandaufbauten (Wärmeschutz + Glaser) */
   const WALL_MATS = {
-    putz: { name: "Kalkputz", short: "Putz", lam: 0.87, mu: 10, pat: "plaster" },
-    gips: { name: "Gipsputz", short: "Gips", lam: 0.70, mu: 10, pat: "plaster" },
-    aussenputz: { name: "Außenputz", short: "AP", lam: 1.0, mu: 35, pat: "plaster" },
-    gipsplatte: { name: "Gipsplatte", short: "Gips", lam: 0.25, mu: 10, pat: "plaster" },
-    ks: { name: "Kalksandstein", short: "KS", lam: 1.10, mu: 15, pat: "brick" },
-    ziegel: { name: "Ziegel", short: "Zi", lam: 0.50, mu: 10, pat: "brick" },
-    beton: { name: "Beton", short: "Beton", lam: 2.0, mu: 130, pat: "concrete" },
-    eps: { name: "EPS (WDVS)", short: "EPS", lam: 0.035, mu: 30, pat: "insulation" },
-    ps: { name: "PS-Dämmung", short: "PS", lam: 0.035, mu: 30, pat: "insulation" },
-    mw: { name: "Mineralwolle", short: "MW", lam: 0.040, mu: 1, pat: "insulation" },
-    holzfaser: { name: "Holzfaser", short: "HF", lam: 0.040, mu: 5, pat: "insulation" },
-    holz: { name: "Vollholz", short: "Holz", lam: 0.13, mu: 5, pat: "timber" },
+    putz: { name: "Kalkputz", short: "Putz", lam: 0.87, mu: 10, pat: "dots" },
+    gips: { name: "Gipsputz", short: "Gips", lam: 0.70, mu: 10, pat: "dots" },
+    aussenputz: { name: "Außenputz", short: "AP", lam: 1.0, mu: 35, pat: "dots" },
+    gipsplatte: { name: "Gipsplatte", short: "Gips", lam: 0.25, mu: 10, pat: "dots" },
+    ks: { name: "Kalksandstein", short: "KS", lam: 1.10, mu: 15, pat: "diag" },
+    ziegel: { name: "Ziegel", short: "Zi", lam: 0.50, mu: 10, pat: "diag" },
+    beton: { name: "Beton", short: "Beton", lam: 2.0, mu: 130, pat: "diag" },
+    eps: { name: "EPS (WDVS)", short: "EPS", lam: 0.035, mu: 30, pat: "alt" },
+    ps: { name: "PS-Dämmung", short: "PS", lam: 0.035, mu: 30, pat: "alt" },
+    mw: { name: "Mineralwolle", short: "MW", lam: 0.040, mu: 1, pat: "alt" },
+    holzfaser: { name: "Holzfaser", short: "HF", lam: 0.040, mu: 5, pat: "alt" },
+    holz: { name: "Vollholz", short: "Holz", lam: 0.13, mu: 5, pat: "diag" },
   };
   const MAT_OPTIONS = Object.entries(WALL_MATS).map(([k, m]) => [k, m.name]);
+  /* Vier Grundmuster: durchgehend diagonal, alternierend diagonal, wilde Punkte, komplett gestrichelt. */
   const WALL_PATTERNS = {
-    insulation: (id) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8da"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-line"/></pattern>`,
-    brick: (id) => `<pattern id="${id}" width="20" height="16" patternUnits="userSpaceOnUse"><rect width="20" height="16" fill="#eadcc6"/><path d="M0 0 H20 M0 8 H20 M0 0 V8 M10 8 V16" class="dgm-hatch-line" fill="none"/></pattern>`,
-    concrete: (id) => `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#dedcd6"/><circle cx="4" cy="5" r="1" class="dgm-dot"/><circle cx="13" cy="12" r="1" class="dgm-dot"/><polygon points="9,8 11,11 7,11" class="dgm-dot"/><circle cx="16" cy="3" r=".7" class="dgm-dot"/></pattern>`,
-    timber: (id) => `<pattern id="${id}" width="10" height="18" patternUnits="userSpaceOnUse"><rect width="10" height="18" fill="#e4d0ae"/><path d="M2 0 Q4 5 2 10 T2 18 M7 0 Q5 6 7 12 T7 18" fill="none" class="dgm-hatch-line"/></pattern>`,
-    plaster: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe9de"/><circle cx="3" cy="4" r=".6" class="dgm-dot"/><circle cx="9" cy="9" r=".6" class="dgm-dot"/></pattern>`,
+    diag: (id) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8da"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-line"/></pattern>`,
+    alt: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f0eadc"/><line x1="0" y1="0" x2="0" y2="10" class="dgm-hatch-line"/><line x1="5" y1="0" x2="5" y2="10" class="dgm-hatch-dash"/></pattern>`,
+    dots: (id) => `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#efe9de"/><circle cx="2.2" cy="3.1" r=".9" class="dgm-dot"/><circle cx="6.4" cy="1.7" r=".5" class="dgm-dot"/><circle cx="11.2" cy="4.3" r="1" class="dgm-dot"/><circle cx="15.4" cy="2.2" r=".6" class="dgm-dot"/><circle cx="8.3" cy="8.1" r=".75" class="dgm-dot"/><circle cx="3.8" cy="10.4" r="1.05" class="dgm-dot"/><circle cx="13.4" cy="11.2" r=".85" class="dgm-dot"/><circle cx="6.7" cy="14.3" r=".55" class="dgm-dot"/><circle cx="1.4" cy="15.1" r=".5" class="dgm-dot"/><circle cx="11.8" cy="15.6" r=".95" class="dgm-dot"/><circle cx="16.7" cy="9.1" r=".45" class="dgm-dot"/><circle cx="16.2" cy="16.9" r=".55" class="dgm-dot"/></pattern>`,
+    dash: (id) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ddd5c9"/><line x1="0" y1="0" x2="0" y2="8" class="dgm-hatch-dash"/></pattern>`,
   };
   const wallDefs = (prefix, layers) => {
     const keys = [];
-    layers.forEach((l) => { if (!l.bremse && l.key && !keys.includes(l.key)) keys.push(l.key); });
-    return "<defs>" + keys.map((k) => WALL_PATTERNS[WALL_MATS[k].pat](`${prefix}-${k}`)).join("") + "</defs>";
+    layers.forEach((l) => {
+      const k = l.bremse ? "bremse" : l.key;
+      if (k && !keys.includes(k)) keys.push(k);
+    });
+    return "<defs>" + keys.map((k) => {
+      const pat = k === "bremse" ? "dash" : (WALL_MATS[k] ? WALL_MATS[k].pat : "diag");
+      return WALL_PATTERNS[pat](`${prefix}-${k}`);
+    }).join("") + "</defs>";
   };
   const WS_PRESETS = {
     ks_wdvs: { label: "Kalksandstein + WDVS", layers: [["putz", 1.5], ["ks", 20], ["eps", 12], ["putz", 1.5]] },
@@ -96,8 +113,15 @@
     }];
     for (let i = 0; i < max; i++) {
       const l = preset.layers[i];
-      out.push({ id: `mat${i + 1}`, label: `Schicht ${i + 1} – Material`, typ: "select", value: l ? l[0] : "putz", optionen: MAT_OPTIONS, slot: i + 1 });
-      out.push({ id: `d${i + 1}`, label: `Schicht ${i + 1} – Dicke (cm)`, min: 0.5, max: 40, step: 0.5, value: l ? l[1] : 1, text: true, slot: i + 1 });
+      out.push({
+        typ: "layer",
+        label: `Schicht ${i + 1}`,
+        slot: i + 1,
+        children: [
+          { id: `mat${i + 1}`, label: `Schicht ${i + 1} – Material`, typ: "select", value: l ? l[0] : "putz", optionen: MAT_OPTIONS },
+          { id: `d${i + 1}`, label: `Schicht ${i + 1} – Dicke (cm)`, min: 0.5, max: 40, step: 0.5, value: l ? l[1] : 1, text: true },
+        ],
+      });
     }
     return out;
   };
@@ -115,7 +139,7 @@
       l.sd = l.mu * l.d;
       layers.push(l);
     }
-    if (opt.bremse) layers.splice(1, 0, { key: "bremse", bremse: true, name: "Dampfbremse", short: "DB", d: 0.002, lam: 0.23, mu: 0, sdFixed: 2, R: 0.002 / 0.23, sd: 2, fill: "#5b5147" });
+    if (opt.bremse) layers.splice(1, 0, { key: "bremse", bremse: true, name: "Dampfbremse", short: "DB", d: 0.002, lam: 0.23, mu: 0, sdFixed: 2, R: 0.002 / 0.23, sd: 2, fill: `url(#${opt.prefix}-bremse)` });
     return layers;
   };
   const wallPresetHooks = (presets) => ({
@@ -334,7 +358,7 @@
         } else {
           const cx = (xsB[i] + xsB[i + 1]) / 2;
           const cy = bandTop + bandH / 2;
-          body += T(cx + 3, cy, l.short, l.bremse ? "dgm-tiny dgm-on-dark" : "dgm-tiny", "middle", `transform="rotate(-90 ${cx + 3} ${cy})"`);
+          body += T(cx + 3, cy, l.short, "dgm-tiny", "middle", `transform="rotate(-90 ${cx + 3} ${cy})"`);
         }
       });
       body += L(xsB[xsB.length - 1], bandTop, xsB[xsB.length - 1], yB, "dgm-guide");
@@ -948,11 +972,9 @@
       body += T(c1 - r1 - 10, cy + 12, `d₁ = ${nf(d1, 0)} mm`, "dgm-small", "end");
       body += T(c2, cy - 10, `z₂ = ${z2}`, "dgm-label", "middle");
       body += T(c2, cy + 20, `d₂ = ${nf(d2, 0)} mm`, "dgm-small", "middle");
-      // Drehrichtungspfeile
-      body += P(`M${c1 - 18} ${cy - r1 - modPx - 12} A22 9 0 0 1 ${c1 + 18} ${cy - r1 - modPx - 10}`, "dgm-accent");
-      body += arrow(c1 + 10, cy - r1 - modPx - 15, c1 + 21, cy - r1 - modPx - 11, "dgm-accent", "dgm-head-accent", 5);
-      body += P(`M${c2 - 18} ${cy - r2 - modPx - 12} A22 9 0 0 0 ${c2 + 18} ${cy - r2 - modPx - 10}`, "dgm-accent");
-      body += arrow(c2 - 10, cy - r2 - modPx - 15, c2 - 21, cy - r2 - modPx - 11, "dgm-accent", "dgm-head-accent", 5);
+      // Drehrichtungspfeile: Ritzel im Uhrzeigersinn, Rad gegenläufig
+      body += arcArrow(c1, cy, r1 + modPx + 14, -112, -68, 1, "dgm-accent", "dgm-head-accent", 10);
+      body += arcArrow(c2, cy, r2 + modPx + 14, -68, -112, 0, "dgm-accent", "dgm-head-accent", 10);
       // Kräfte im Eingriffspunkt
       const px = c1 + r1;
       body += C(px, cy, 3.5, "dgm-dot-warn");
@@ -1073,6 +1095,10 @@
     if (c.typ === "details") {
       return `<details class="dgm-details"><summary>${esc(c.label)}</summary><div class="dgm-details-body">${c.children.map(controlHtml).join("")}</div></details>`;
     }
+    if (c.typ === "layer") {
+      const slot = c.slot ? ` data-slot="${c.slot}"` : "";
+      return `<div class="dgm-layer-row"${slot}><span class="dgm-layer-name">${esc(c.label)}</span>${c.children.map(controlHtml).join("")}</div>`;
+    }
     const slot = c.slot ? ` data-slot="${c.slot}"` : "";
     if (c.typ === "select") {
       const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
@@ -1085,7 +1111,130 @@
   }
 
   function flatControls(list) {
-    return list.flatMap((c) => (c.typ === "details" ? flatControls(c.children) : [c]));
+    return list.flatMap((c) => (c.typ === "details" || c.typ === "layer" ? flatControls(c.children) : [c]));
+  }
+
+  /* Vergrößerungs-Overlay: ein Dialog für alle Diagramme, SVG-Klon mit eigenen Pattern-IDs. */
+  let zoomUi = null;
+  function ensureZoom() {
+    if (zoomUi) return zoomUi;
+    const wrap = document.createElement("div");
+    wrap.className = "diagramm-zoom";
+    wrap.hidden = true;
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Diagramm vergrößert");
+    wrap.innerHTML =
+      `<div class="diagramm-zoom-panel">` +
+        `<div class="diagramm-zoom-bar">` +
+          `<span class="diagramm-zoom-title"></span>` +
+          `<span class="diagramm-zoom-pct" aria-live="polite">160 %</span>` +
+          `<div class="diagramm-zoom-tools">` +
+            `<button type="button" data-zoom="out" aria-label="Verkleinern">−</button>` +
+            `<button type="button" data-zoom="reset" aria-label="Originalgröße">1:1</button>` +
+            `<button type="button" data-zoom="in" aria-label="Vergrößern">+</button>` +
+            `<button type="button" data-zoom="close" aria-label="Schließen">×</button>` +
+          `</div>` +
+        `</div>` +
+        `<div class="diagramm-zoom-viewport" tabindex="0"><div class="diagramm-zoom-stage"></div></div>` +
+      `</div>`;
+    document.body.appendChild(wrap);
+    zoomUi = {
+      wrap,
+      title: wrap.querySelector(".diagramm-zoom-title"),
+      pct: wrap.querySelector(".diagramm-zoom-pct"),
+      viewport: wrap.querySelector(".diagramm-zoom-viewport"),
+      stage: wrap.querySelector(".diagramm-zoom-stage"),
+      zoom: 1.6,
+      baseW: 640,
+      svg: null,
+      trigger: null,
+    };
+    const applyZoom = (keepCenter) => {
+      const vp = zoomUi.viewport;
+      const cx = vp.scrollWidth ? (vp.scrollLeft + vp.clientWidth / 2) / vp.scrollWidth : 0.5;
+      const cy = vp.scrollHeight ? (vp.scrollTop + vp.clientHeight / 2) / vp.scrollHeight : 0.5;
+      zoomUi.pct.textContent = `${Math.round(zoomUi.zoom * 100)} %`;
+      if (zoomUi.svg) zoomUi.svg.style.width = `${Math.round(zoomUi.baseW * zoomUi.zoom)}px`;
+      if (keepCenter) {
+        vp.scrollLeft = cx * vp.scrollWidth - vp.clientWidth / 2;
+        vp.scrollTop = cy * vp.scrollHeight - vp.clientHeight / 2;
+      }
+      wrap.querySelector('[data-zoom="out"]').disabled = zoomUi.zoom <= 1;
+      wrap.querySelector('[data-zoom="in"]').disabled = zoomUi.zoom >= 3.5;
+    };
+    zoomUi.applyZoom = applyZoom;
+    const close = () => {
+      if (wrap.hidden) return;
+      wrap.hidden = true;
+      document.body.classList.remove("zoom-offen");
+      zoomUi.stage.replaceChildren();
+      zoomUi.svg = null;
+      const t = zoomUi.trigger;
+      zoomUi.trigger = null;
+      if (t && t.focus) t.focus();
+    };
+    zoomUi.close = close;
+    wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
+    wrap.querySelector('[data-zoom="close"]').addEventListener("click", close);
+    wrap.querySelector('[data-zoom="out"]').addEventListener("click", () => {
+      zoomUi.zoom = Math.max(1, zoomUi.zoom - 0.5);
+      applyZoom(true);
+    });
+    wrap.querySelector('[data-zoom="in"]').addEventListener("click", () => {
+      zoomUi.zoom = Math.min(3.5, zoomUi.zoom + 0.5);
+      applyZoom(true);
+    });
+    wrap.querySelector('[data-zoom="reset"]').addEventListener("click", () => {
+      zoomUi.zoom = 1;
+      applyZoom(true);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!zoomUi || wrap.hidden) return;
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      const items = [...wrap.querySelectorAll("button:not([disabled])")];
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    return zoomUi;
+  }
+
+  function openZoom(srcSvg, title, trigger) {
+    if (!srcSvg) return;
+    const ui = ensureZoom();
+    const clone = srcSvg.cloneNode(true);
+    const ids = new Map();
+    clone.querySelectorAll("[id]").forEach((el) => {
+      const old = el.id;
+      const neu = `zoom-${old}`;
+      ids.set(old, neu);
+      el.id = neu;
+    });
+    clone.querySelectorAll("*").forEach((el) => {
+      for (const attr of el.attributes) {
+        if (!attr.value.includes("url(#") && !attr.value.startsWith("#")) continue;
+        let val = attr.value.replace(/url\(#([^)]+)\)/g, (m, id) => (ids.has(id) ? `url(#${ids.get(id)})` : m));
+        if (val.startsWith("#") && ids.has(val.slice(1))) val = `#${ids.get(val.slice(1))}`;
+        if (val !== attr.value) el.setAttribute(attr.name, val);
+      }
+    });
+    clone.removeAttribute("style");
+    ui.title.textContent = title || "";
+    ui.stage.replaceChildren(clone);
+    ui.svg = clone;
+    ui.trigger = trigger || null;
+    ui.wrap.hidden = false;
+    document.body.classList.add("zoom-offen");
+    ui.baseW = Math.max(280, ui.viewport.clientWidth - 32);
+    ui.zoom = 1.6;
+    ui.applyZoom(false);
+    const vp = ui.viewport;
+    vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2);
+    vp.scrollTop = Math.max(0, (vp.scrollHeight - vp.clientHeight) / 2);
+    ui.wrap.querySelector('[data-zoom="close"]').focus();
   }
 
   function init() {
@@ -1099,7 +1248,8 @@
         `<div class="diagramm-steuerung">${d.controls.map(controlHtml).join("")}</div>` +
         `<div class="diagramm-svg"></div>` +
         `<div class="diagramm-werte"></div>` +
-        `<p class="diagramm-fazit"></p>`;
+        `<p class="diagramm-fazit"></p>` +
+        `<button type="button" class="diagramm-zoom-btn no-print" aria-label="${esc(d.titel)} vergrößern">Vergrößern</button>`;
       const svgBox = fig.querySelector(".diagramm-svg");
       const werteBox = fig.querySelector(".diagramm-werte");
       const fazitBox = fig.querySelector(".diagramm-fazit");
@@ -1151,6 +1301,9 @@
         }
         if (d.onUpdate) d.onUpdate(vals, fig);
       };
+      fig.querySelector(".diagramm-zoom-btn").addEventListener("click", (e) => {
+        openZoom(svgBox.querySelector("svg"), d.titel, e.currentTarget);
+      });
       fig.addEventListener("input", update);
       update();
     });

@@ -575,6 +575,24 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
   font-variant-numeric: tabular-nums;
 }
 .dgm-ctrl[hidden] { display: none; }
+.dgm-layer-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 4rem minmax(5.5rem, 1fr) minmax(8.5rem, 1.5fr);
+  align-items: center;
+  gap: .35rem .6rem;
+  font-family: var(--sans);
+  font-size: .72rem;
+  color: var(--muted);
+}
+.dgm-layer-row[hidden] { display: none; }
+.dgm-layer-name { white-space: nowrap; font-weight: 600; }
+.dgm-layer-row .dgm-ctrl { min-width: 0; }
+.dgm-layer-row .dgm-ctrl-label { display: none; }
+.dgm-layer-row .dgm-ctrl-row { min-width: 0; width: 100%; }
+.dgm-layer-row .dgm-ctrl select,
+.dgm-layer-row .dgm-num-in { height: 2rem; }
+.dgm-layer-row .dgm-num-in { width: 4.2rem; }
 .dgm-details {
   grid-column: 1 / -1;
   border-top: 1px solid var(--rule);
@@ -614,6 +632,73 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
 .diagramm-werte span { color: var(--muted); letter-spacing: .04em; }
 .diagramm-werte strong { font-size: .86rem; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .diagramm-fazit { font-size: .92rem; margin: .65rem 0 0; }
+.diagramm-zoom-btn { margin-top: .25rem; }
+
+/* Vergrößerungs-Overlay */
+.diagramm-zoom[hidden] { display: none; }
+.diagramm-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(.4rem, 2vw, 1.4rem);
+  background: rgba(25, 23, 19, .64);
+}
+.diagramm-zoom-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 80rem);
+  height: 100%;
+  max-height: 60rem;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+}
+.diagramm-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .8rem;
+  padding: .55rem .75rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-family: var(--sans);
+}
+.diagramm-zoom-title { flex: 1 1 12rem; min-width: 0; font-size: .8rem; font-weight: 600; color: var(--ink); }
+.diagramm-zoom-pct { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.4rem; text-align: right; }
+.diagramm-zoom-tools { display: flex; gap: .35rem; }
+.diagramm-zoom-tools button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: .3rem .55rem;
+  font-size: 1rem;
+  touch-action: manipulation;
+}
+.diagramm-zoom-tools button:disabled { opacity: .38; cursor: default; }
+.diagramm-zoom-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  background: #fffdf8;
+}
+.diagramm-zoom-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.diagramm-zoom-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max-content;
+  min-height: 100%;
+  padding: 1rem;
+}
+.diagramm-zoom-stage svg { display: block; flex: none; height: auto; max-width: none; }
+body.zoom-offen { overflow: hidden; }
 
 /* SVG-Stile */
 .dgm-axis { stroke: var(--rule-strong); stroke-width: 1; fill: none; }
@@ -633,6 +718,7 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
 .dgm-layer { stroke: var(--rule-strong); stroke-width: .6; }
 .dgm-zone { fill: var(--mark); opacity: .14; }
 .dgm-hatch-line { stroke: var(--rule-strong); stroke-width: 1; }
+.dgm-hatch-dash { stroke: var(--rule-strong); stroke-width: 1; stroke-dasharray: 3 3; }
 .dgm-dot { fill: var(--rule-strong); }
 .dgm-head-ink { fill: var(--ink); }
 .dgm-head-accent { fill: var(--accent); }
@@ -668,11 +754,39 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
 
 @media print {
   .diagramm-steuerung { display: none !important; }
+  .diagramm-zoom, .diagramm-zoom-btn { display: none !important; }
   .diagramm { break-inside: avoid; border-color: #999; background: #fff; }
   .diagramm-fazit { display: block; }
 }
 
 @media (max-width: 56rem) {
-  table { display: block; max-width: 100%; overflow-x: auto; contain: paint; }
+  table { display: block; max-width: 100%; overflow-x: auto; contain: paint; -webkit-overflow-scrolling: touch; }
   .merk, .hinweis { overflow-wrap: anywhere; }
+}
+
+/* iPad / Touch: 16px in Formularfeldern verhindert den Auto-Zoom von Safari. */
+@media (max-width: 64rem) {
+  .dgm-ctrl select,
+  .dgm-ctrl input.dgm-num-in { font-size: 1rem; }
+}
+@media (pointer: coarse) {
+  .dgm-details summary,
+  details.loesung > summary { min-height: 2.5rem; padding-top: .65rem; padding-bottom: .65rem; }
+  button { min-height: 2.75rem; padding: .5rem .9rem; font-size: .9rem; }
+  .topnav a { padding: .65rem .8rem; }
+  .dgm-ctrl { font-size: .8rem; }
+  .dgm-ctrl select,
+  .dgm-ctrl input.dgm-num-in { font-size: 1rem; min-height: 2.75rem; }
+  .dgm-ctrl select { padding: .35rem .4rem; }
+  .dgm-ctrl input[type="range"] { height: 2.25rem; }
+  .dgm-layer-row { font-size: .8rem; }
+  .dgm-layer-row .dgm-ctrl select,
+  .dgm-layer-row .dgm-num-in { height: 2.75rem; }
+  .dgm-layer-row .dgm-num-in { width: 4.8rem; }
+  .dgm-details summary { padding: .55rem 0; }
+  details.loesung > summary { padding: .55rem 0; }
+}
+@media (pointer: coarse) and (max-width: 26rem) {
+  .dgm-layer-row { grid-template-columns: 3.4rem minmax(0, 1fr) minmax(7.5rem, 1.3fr); gap: .3rem .4rem; }
+  .dgm-layer-row .dgm-num-in { width: 4.2rem; }
 }
