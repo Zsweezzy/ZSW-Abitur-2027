@@ -840,6 +840,12 @@ body.zoom-offen { overflow: hidden; }
 .dgm-meter-needle { stroke: var(--mark); stroke-width: 1.8; stroke-linecap: round; }
 .dgm-meter-v { font-family: var(--sans); font-size: 9px; font-weight: 700; fill: var(--ink); }
 .dgm-phasor-u { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; fill: none; }
+.dgm-phasor-i1 { stroke: #1d5f8f; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.dgm-phasor-i2 { stroke: #c03a22; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.dgm-phasor-i3 { stroke: #2f7d4f; stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.dgm-head-p1 { fill: #1d5f8f; }
+.dgm-head-p2 { fill: #c03a22; }
+.dgm-head-p3 { fill: #2f7d4f; }
 .dgm-action-line { stroke: var(--mark); stroke-width: 1.2; stroke-dasharray: 5 3; fill: none; }
 .dgm-contact-pt { fill: var(--mark); stroke: var(--paper); stroke-width: 1.4; }
 .dgm-hub { fill: var(--accent-soft); stroke: var(--rule-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }

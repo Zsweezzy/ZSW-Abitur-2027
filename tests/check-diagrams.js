@@ -73,8 +73,13 @@ assert.ok(/dgm-charge-ball/.test(drehstrom) && /dgm-field-ball/.test(drehstrom),
 // Kurven und Zeigerbild nebeneinander und synchron rotierend (wie beim Einphasen-Diagramm)
 assert.ok(/const cx0 = 100, cx1 = 396, cyc = 452/.test(drehstrom) && /const pcx = 520, pcy = 452, pr = 66/.test(drehstrom), "Drehstrom: Kurven und Zeigerbild müssen nebeneinander stehen");
 assert.ok(/const aU1 = beta;/.test(drehstrom) && /beta - phi \+ off/.test(drehstrom) && /C\(xCur\.toFixed\(1\)/.test(drehstrom), "Drehstrom: Zeigerbild muss synchron mit den Kurven animiert rotieren");
+// Zeigerbild: farbige Strangstrom-Pfeile (blau/rot/gruen) und ruhig mitrotierende U1-Beschriftung
+assert.ok(/strokeCls = \["dgm-phasor-i1", "dgm-phasor-i2", "dgm-phasor-i3"\]/.test(drehstrom) && /headCls = \["dgm-head-p1", "dgm-head-p2", "dgm-head-p3"\]/.test(drehstrom) && /arrow\(pcx, pcy, tx\.toFixed\(1\), ty\.toFixed\(1\), strokeCls\[i\], headCls\[i\]/.test(drehstrom), "Drehstrom: farbige Pfeile im Zeigerbild fehlen");
+assert.ok(!/arrow\(pcx, pcy, tx\.toFixed\(1\), ty\.toFixed\(1\), "dgm-accent"/.test(drehstrom), "Drehstrom: Zeigerpfeile dürfen nicht mehr einfarbig accent sein");
+assert.ok(/uLabOff = 10/.test(drehstrom) && /"U₁", "dgm-num", "middle"/.test(drehstrom) && !/"U₁", "dgm-small"/.test(drehstrom), "Drehstrom: U1-Beschriftung muss ruhig und mittig mitrotieren");
 assert.ok(/\.dgm-gen-ring\b/.test(css) && /\.dgm-gen-coil\b/.test(css) && /\.dgm-gen-n\b/.test(css), "CSS für Generator fehlt");
 assert.ok(/\.dgm-load-sym\b/.test(css) && /\.dgm-wire\b/.test(css) && /\.dgm-electron\b/.test(css) && /\.dgm-meter\b/.test(css) && /\.dgm-meter-needle\b/.test(css) && /\.dgm-phasor-u\b/.test(css), "CSS für Last, Kabel/Elektronen, Voltmeter oder Spannungszeiger fehlt");
+assert.ok(/\.dgm-phasor-i1\b/.test(css) && /\.dgm-phasor-i2\b/.test(css) && /\.dgm-phasor-i3\b/.test(css) && /\.dgm-head-p1\b/.test(css) && /\.dgm-head-p2\b/.test(css) && /\.dgm-head-p3\b/.test(css), "CSS für farbige Zeigerpfeile fehlt");
 const iwHtml = html;
 assert.ok(/<h2 id="wechselstrom">/.test(iwHtml) && /<h2 id="drehstrom">/.test(iwHtml), "Einphasen- und Dreiphasenwechselstrom müssen eigene Abschnitte haben");
 assert.ok(iwHtml.indexOf('id="wechselstrom"') < iwHtml.indexOf('id="drehstrom"'), "Einphasenwechselstrom muss vor Drehstrom stehen");
@@ -86,6 +91,8 @@ assert.ok(/pointerdown/.test(getriebeNah) && /pointermove/.test(getriebeNah) && 
 assert.ok(/Wälzpunkt \(fest\)/.test(getriebeNah) && /Teilkreise berühren sich im festen Wälzpunkt/.test(getriebeNah), "Getriebe-Nahansicht: fester Wälzpunkt fehlt");
 assert.ok(/Eingriffslinie/.test(getriebeNah) && /dgm-action-line/.test(getriebeNah) && /contactS/.test(getriebeNah) && /dgm-contact-pt/.test(getriebeNah), "Getriebe-Nahansicht: bewegter Kontaktpunkt auf der Eingriffslinie fehlt");
 assert.ok(/Genau ein markierter Kontaktpunkt/.test(getriebeNah) && /const contactS =/.test(getriebeNah) && !/contactPts/.test(getriebeNah), "Getriebe-Nahansicht: es darf nur ein Kontaktpunkt gleichzeitig gezeigt werden");
+// Kontaktpunkt muss auf der aktuellen Zahnflanke liegen (Schnitt Flanke × Eingriffslinie), nicht nur linear mitlaufen
+assert.ok(/const pinionPt =/.test(getriebeNah) && /const flankOnAction =/.test(getriebeNah) && /const contactS = flankHits\.length \? Math\.max\(\.\.\.flankHits\) : fallbackS;/.test(getriebeNah), "Getriebe-Nahansicht: Kontaktpunkt muss auf der treibenden Zahnflanke berechnet werden");
 assert.ok(/Kontaktpunkt \(bewegt\)/.test(getriebeNah), "Getriebe-Nahansicht: Beschriftung des bewegten Kontaktpunkts fehlt");
 assert.ok(!/Auflagefläche|dgm-guide-warn/.test(getriebeNah) && !/\.dgm-contact\b(?!-pt)/.test(css), "Getriebe-Nahansicht: irreführende Kontaktfläche noch vorhanden");
 assert.ok(/z1 = 12, z2 = 16/.test(getriebeNah) && /z1 \/ z2/.test(getriebeNah), "Getriebe-Nahansicht: Zähnezahlen/Übersetzung fehlen");
