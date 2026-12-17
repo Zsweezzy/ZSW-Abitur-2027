@@ -54,6 +54,9 @@ assert.ok(/data-zoom="in"/.test(js) && /data-zoom="out"/.test(js) && /data-zoom=
 assert.ok(/clone\.querySelectorAll\("\[id\]"\)/.test(js) && /zoom-\$\{old\}/.test(js), "Zoom muss SVG-IDs umschreiben");
 assert.ok(/e\.key === "Escape"/.test(js), "Escape schließt die Vergrößerung nicht");
 assert.ok(/\.diagramm-zoom\b/.test(css) && /\.diagramm-zoom-btn\b/.test(css), "CSS für Vergrößerung fehlt");
+assert.ok(/addEventListener\("wheel"/.test(js) && /passive:\s*false/.test(js), "Mausrad-Zoom fehlt");
+assert.ok(/pointerdown/.test(js) && /pointers\.size === 2/.test(js) && /setPointerCapture/.test(js), "Zwei-Finger-Pinch-Zoom fehlt");
+assert.ok(/touch-action:\s*none/.test(css), "Zoom-Viewport muss eigene Touch-Gesten erlauben");
 
 // Getriebe: echte Pfeilspitzen, kämmende Zähne, kräftige Kraftpfeile
 assert.ok(/const arcArrow = /.test(js) && /<polygon points=/.test(js.slice(js.indexOf("const arcArrow"), js.indexOf("const svg"))), "arcArrow mit Pfeilspitze fehlt");
@@ -62,13 +65,28 @@ assert.strictEqual((getriebe.match(/arcArrow\(/g) || []).length, 2, "Getriebe br
 assert.ok(/0\.15 \* pitch/.test(getriebe) && /0\.30 \* pitch/.test(getriebe) && /1\.25 \* modPx/.test(getriebe), "Zahnprofil mit schmalerem Kopf und Lücke fehlt");
 assert.ok(/dgm-halo/.test(getriebe) && /dgm-num-warn dgm-tag/.test(getriebe) && /dgm-num dgm-tag/.test(getriebe), "Getriebekräfte brauchen Halo/bessere Lesbarkeit");
 
-// Architektur-Maße unten für die technischen Zeichnungen
-for (const name of ["waermeschutz", "glaser", "statik", "drehen", "passfeder", "getriebe", "bewehrung"]) {
+// Architektur-Maße nur bei Wärmeschutz, Glaser und Statik; dort ohne Einheit/„gesamt“ und mit hochgestellten Nachkommastellen
+assert.ok(/const archNum = /.test(js) && /supDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹"/.test(js), "Hochgestellte Nachkommastellen fehlen");
+for (const name of ["waermeschutz", "glaser", "statik"]) {
   const block = js.slice(js.indexOf(`DIAGRAMS.${name} = {`));
   const next = block.indexOf("DIAGRAMS.", 10);
   const body = next > 0 ? block.slice(0, next) : block;
   assert.ok(/dimH\(|dimChain\(|dimV\(/.test(body), `${name}: keine Architektur-Maßlinie`);
+  assert.ok(!/gesamt/.test(body), `${name}: „gesamt“ muss aus der Maßkette raus`);
 }
+for (const name of ["waermeschutz", "glaser"]) {
+  const block = js.slice(js.indexOf(`DIAGRAMS.${name} = {`));
+  const body = block.slice(0, block.indexOf("DIAGRAMS.", 10));
+  assert.ok(/dimChain\(xsB, layers\.map\(\(l\) => archNum/.test(body), `${name}: Schichtdicken ohne hochgestellte Nachkommastellen`);
+  assert.ok(/dimH\(xs, xe, yD2, archNum\(totalD \* 100\)/.test(body), `${name}: Gesamtdicke muss reine Zahl sein`);
+}
+for (const name of ["drehen", "passfeder", "getriebe", "bewehrung"]) {
+  const block = js.slice(js.indexOf(`DIAGRAMS.${name} = {`));
+  const next = block.indexOf("DIAGRAMS.", 10);
+  const body = next > 0 ? block.slice(0, next) : block;
+  assert.ok(!/dimH\(|dimChain\(|dimV\(/.test(body), `${name}: Architektur-Maße müssen entfernt sein`);
+}
+assert.ok(/const yA = 272;/.test(getriebe) && /a = \$\{nf\(a, 1\)\} mm/.test(getriebe), "Getriebe: Achsabstand-Pfeil muss wieder da sein");
 
 // Zoom: Standard 100 %, Einstellung je Grafik getrennt und gespeichert
 assert.ok(/zoomByDiagram\[ui\.key\]/.test(js) && /saveZoom\(zoomUi\.key/.test(js), "Zoomstand muss je Grafik getrennt gespeichert werden");

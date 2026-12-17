@@ -3,7 +3,14 @@
   "use strict";
 
   const nf = (x, d = 1) => (isFinite(x) ? x.toFixed(d).replace(".", ",") : "–");
-  const cmFmt = (v) => nf(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1);
+  /* Architekturmaß: Einheit weglassen, Nachkommastelle hochgestellt (1,5 cm -> 1⁵). */
+  const supDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  const archNum = (v) => {
+    const r = Math.round(v * 10) / 10;
+    const s = nf(r, Math.abs(r - Math.round(r)) < 0.05 ? 0 : 1);
+    const [a, b] = s.split(",");
+    return b ? a + b.replace(/\d/g, (d) => supDigits[d]) : a;
+  };
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const T = (x, y, s, cls = "dgm-text", anchor = "start", extra = "") =>
     `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;
@@ -320,8 +327,8 @@
       });
       body += L(xsB[0], yB, xsB[0], yD2 - 5, "dgm-dim");
       body += L(xsB[xsB.length - 1], yB, xsB[xsB.length - 1], yD2 - 5, "dgm-dim");
-      body += dimChain(xsB, layers.map((l) => cmFmt(l.d * 100)), yD1, { ext: 4 });
-      body += dimH(xs, xe, yD2, `gesamt ${cmFmt(totalD * 100)} cm`, { ext: 4 });
+      body += dimChain(xsB, layers.map((l) => archNum(l.d * 100)), yD1, { ext: 4 });
+      body += dimH(xs, xe, yD2, archNum(totalD * 100), { ext: 4 });
 
       const uOk = U <= 0.24;
       const surfaceOk = thSi >= 12.6;
@@ -561,8 +568,8 @@
       });
       body += L(xsB[0], yB, xsB[0], yD2 - 5, "dgm-dim");
       body += L(xsB[xsB.length - 1], yB, xsB[xsB.length - 1], yD2 - 5, "dgm-dim");
-      body += dimChain(xsB, layers.map((l) => cmFmt(l.d * 100)), yD1, { ext: 4 });
-      body += dimH(xs, xe, yD2, `gesamt ${cmFmt(totalD * 100)} cm`, { ext: 4 });
+      body += dimChain(xsB, layers.map((l) => archNum(l.d * 100)), yD1, { ext: 4 });
+      body += dimH(xs, xe, yD2, archNum(totalD * 100), { ext: 4 });
 
       let fazit;
       if (!tau) {
@@ -684,7 +691,7 @@
       const yDim = yM0 + 28;
       body += L(x0, yM0 + 2, x0, yDim + 4, "dgm-dim");
       body += L(x1, yM0 + 2, x1, yDim + 4, "dgm-dim");
-      body += dimH(x0, x1, yDim, `l = ${nf(l, 1)} m`);
+      body += dimH(x0, x1, yDim, archNum(l));
 
       const fazit = `Auflagerkräfte je ${nf(A, 1)} kN, Größtwerte $Q_{\\max} = ${nf(Qmax, 1)}\\ \\mathrm{kN}$ und $M_{\\max} = ${nf(Mmax, 1)}\\ \\mathrm{kNm}$. Durchbiegung (Näherung mit $q_k=q_d/1{,}5$, $F_k=F_d/1{,}5$, Profil ${profName}): $f = ${nf(fGes, 2)}\\ \\mathrm{mm}$ gegenüber $f_{\\mathrm{zul}} = l/250 = ${nf(fZul, 1)}\\ \\mathrm{mm}$ – ${fOk ? "eingehalten." : "<strong>überschritten</strong>: größeres Profil wählen oder Stützweite verringern."}`;
       return {
@@ -814,10 +821,9 @@
       body += R(80, cy - rD, xRawEnd - 80, 2 * rD, "dgm-piece");
       body += R(xRawEnd, cy - r1, xEnd - xRawEnd, 2 * r1, "dgm-piece");
       body += L(88, cy, 590, cy, "dgm-centerline");
-      // Schnitttiefe ap (architektonische Maßlinie mit Schrägstrichen)
-      body += L(xRawEnd - 20, cy - rD, xRawEnd - 6, cy - rD, "dgm-dim");
-      body += L(xRawEnd - 20, cy - r1, xRawEnd - 6, cy - r1, "dgm-dim");
-      body += dimV(xRawEnd - 14, cy - rD, cy - r1, "", { tick: 3 });
+      // Schnitttiefe ap
+      body += arrow(xRawEnd - 16, cy - rD, xRawEnd - 16, cy - r1, "dgm-warn", "dgm-head-warn", 6);
+      body += arrow(xRawEnd - 16, cy - r1, xRawEnd - 16, cy - rD, "dgm-warn", "dgm-head-warn", 6);
       body += T(xRawEnd - 24, cy - rD - 8, `a_p = ${nf(v.ap, 1)} mm`, "dgm-num-warn", "end");
       // Werkzeug
       body += `<polygon points="${xRawEnd},${cy - r1} ${xRawEnd + 14},${cy - r1 - 30} ${xRawEnd + 44},${cy - r1 - 22} ${xRawEnd + 28},${cy - r1}" class="dgm-tool"/>`;
@@ -834,12 +840,6 @@
       body += T(576, 60, `v_f = ${nf(vf, 0)} mm/min`, "dgm-num", "end");
       body += T(80, 36, "Spanungsquerschnitt A = a_p · f", "dgm-small");
       body += T(80, 52, `A = ${nf(A, 3)} mm²`, "dgm-num");
-      // Architektur-Maßkette unten: Durchmesser Rohteil und Fertigmaß
-      const yDim = cy + rD + 26;
-      body += L(80, cy + rD + 2, 80, yDim + 4, "dgm-dim");
-      body += L(xRawEnd, cy + rD + 2, xRawEnd, yDim + 4, "dgm-dim");
-      body += L(xEnd, cy + r1 + 2, xEnd, yDim + 4, "dgm-dim");
-      body += dimChain([80, xRawEnd, xEnd], [`⌀ D = ${nf(D, 0)} mm`, `⌀ d₁ = ${nf(d1, 0)} mm`], yDim, { ext: 4 });
       const fazit = `Schnittgeschwindigkeit $v_c = \\pi D n / 1000 = ${nf(vc, 1)}\\ \\mathrm{m/min}$, Vorschubgeschwindigkeit $v_f = f n = ${nf(vf, 0)}\\ \\mathrm{mm/min}$. Die Zustellung $a_p$ halbiert den Durchmesserabtrag: $d_1 = D - 2a_p = ${nf(d1, 1)}\\ \\mathrm{mm}$.`;
       return {
         svg: svg(640, 292, body, "Drehen: Werkstück, Werkzeug und Schnittgrößen"),
@@ -972,19 +972,12 @@
       // Beschriftung
       body += T(cx, 46, "Nabe", "dgm-label", "middle");
       body += T(cx, cy + 4, "Welle", "dgm-label", "middle");
-      body += L(fx, fusTop, fx, fusTop - 10, "dgm-dim");
-      body += L(fx + fusW, fusTop, fx + fusW, fusTop - 10, "dgm-dim");
-      body += dimH(fx, fx + fusW, fusTop - 8, `b = ${row.b} mm`);
+      body += T(cx, fusTop - 7, `b = ${row.b} mm`, "dgm-num", "middle");
       body += L(fx + fusW + 2, fusTop + 4, 258, 86, "dgm-guide");
       body += T(262, 89, `h = ${nf(row.h, 0)} mm`, "dgm-num");
       body += L(fx + fusW + 2, fusBottom - 4, 258, 110, "dgm-guide");
       body += T(262, 113, `t₁ = ${nf(row.t1, 1)} mm`, "dgm-num");
-      // Architektur-Maß unten: Wellendurchmesser
-      const yDdim = cy + rHub + 30;
-      body += L(cx - rShaft, cy, cx - rShaft, yDdim + 4, "dgm-dim");
-      body += L(cx + rShaft, cy, cx + rShaft, yDdim + 4, "dgm-dim");
-      body += dimH(cx - rShaft, cx + rShaft, yDdim, `d = ${row.d} mm`);
-      body += T(cx, yDdim + 26, `h_tr = h − t₁ = ${nf(htr, 1)} mm`, "dgm-small", "middle");
+      body += T(cx, 272, `h_tr = h − t₁ = ${nf(htr, 1)} mm`, "dgm-small", "middle");
 
       // Balken rechts
       const bx = 350, bw = 220;
@@ -1007,7 +1000,7 @@
 
       const fazit = `Maßgebend ist der schwächere Werkstoff: $p_{\\mathrm{zul}} = ${nf(pzul, 1)}\\ \\mathrm{N/mm^2}$ (${gov}). Die vorhandene Pressung beträgt $p = ${nf(p, 1)}\\ \\mathrm{N/mm^2}$ und liegt ${ok ? "unter" : "<strong>über</strong>"} $p_{\\mathrm{zul}}$; erforderliche tragende Länge $l_{\\mathrm{tr,erf}} = ${nf(lreq, 1)}\\ \\mathrm{mm}$ (Form B: $l_{\\mathrm{tr}} = l$). ${ok ? "Die Passfeder hält." : "Passfeder länger wählen, zwei Passfedern ($\\varphi=0{,}75$) oder größeren Querschnitt vorsehen."}`;
       return {
-        svg: svg(640, 326, body, "Passfeder im Querschnitt mit Pressungsvergleich"),
+        svg: svg(640, 292, body, "Passfeder im Querschnitt mit Pressungsvergleich"),
         werte: [
           ["Passfeder b × h", `${row.b} × ${nf(row.h, 0)} mm`],
           ["p / p_zul", `${nf(p, 1)} / ${nf(pzul, 1)} N/mm²`],
@@ -1150,7 +1143,9 @@
       body += L(c1, cy, c2, cy, "dgm-centerline");
       body += C(c1, cy, 4, "dgm-node") + C(c2, cy, 4, "dgm-node");
       body += T(c1 - r1 - 10, cy - 5, `z₁ = ${z1}`, "dgm-label", "end");
+      body += T(c1 - r1 - 10, cy + 12, `d₁ = ${nf(d1, 0)} mm`, "dgm-small", "end");
       body += T(c2, cy - 10, `z₂ = ${z2}`, "dgm-label", "middle");
+      body += T(c2, cy + 20, `d₂ = ${nf(d2, 0)} mm`, "dgm-small", "middle");
       // Drehrichtungspfeile: Ritzel im Uhrzeigersinn, Rad gegenläufig
       body += arcArrow(c1, cy, r1 + modPx + 12, -120, -60, 1, "dgm-accent", "dgm-head-accent", 11);
       body += arcArrow(c2, cy, r2 + modPx + 12, -60, -120, 0, "dgm-accent", "dgm-head-accent", 11);
@@ -1164,17 +1159,17 @@
       body += L(px + 4, cy, frRight, cy, "dgm-halo");
       body += arrow(px + 4, cy, frRight, cy, "dgm-ink", "dgm-head-ink", 10);
       body += T(px + 30, cy - 9, "F_r", "dgm-num dgm-tag", "middle");
-      // Architektur-Maßkette unten: d₁, d₂ und Achsabstand a
-      const yD1 = 284, yD2 = 306;
-      body += dimChain([c1 - r1, c1 + r1, c2 + r2], [`d₁ = ${nf(d1, 0)} mm`, `d₂ = ${nf(d2, 0)} mm`], yD1, { ext: 5 });
-      body += L(c1, yD1, c1, yD2 + 4, "dgm-dim");
-      body += L(c2, yD1, c2, yD2 + 4, "dgm-dim");
-      body += dimH(c1, c2, yD2, `a = ${nf(a, 1)} mm`);
+      // Achsabstand
+      const yA = 272;
+      body += L(c1, cy + r1 + modPx + 8, c1, yA + 5, "dgm-guide");
+      body += L(c2, cy + r2 + modPx + 8, c2, yA + 5, "dgm-guide");
+      body += arrow(c1, yA, c2, yA, "dgm-ink", "dgm-head-ink", 5) + arrow(c2, yA, c1, yA, "dgm-ink", "dgm-head-ink", 5);
+      body += T((c1 + c2) / 2, yA - 7, `a = ${nf(a, 1)} mm`, "dgm-num", "middle");
 
       const eta = 0.97;
       const fazit = `Übersetzung $i = z_2/z_1 = ${nf(i, 2)}$, Abtriebsdrehzahl $n_2 = ${nf(n2, 0)}\\ \\mathrm{min^{-1}}$, Achsabstand $a = ${nf(a, 1)}\\ \\mathrm{mm}$. Bei $P_1 = ${nf(v.P1, 1)}\\ \\mathrm{kW}$ gilt $M_1 = ${nf(M1, 1)}\\ \\mathrm{Nm}$, $M_2 = M_1\\,i\\,\\eta \\approx ${nf(M2, 1)}\\ \\mathrm{Nm}$ (mit $\\eta=${nf(eta, 2)}$), $F_t = ${nf(Ft, 0)}\\ \\mathrm{N}$ und $F_r = F_t\\tan 20^\\circ \\approx ${nf(Fr, 0)}\\ \\mathrm{N}$.`;
       return {
-        svg: svg(640, 334, body, "Stirnradgetriebe mit zwei kämmenden Zahnrädern"),
+        svg: svg(640, 302, body, "Stirnradgetriebe mit zwei kämmenden Zahnrädern"),
         werte: [
           ["Übersetzung i", nf(i, 2)],
           ["n₂", `${nf(n2, 0)} min⁻¹`],
@@ -1232,19 +1227,22 @@
         const xStart = edge;
         return xStart + (k * (b - 2 * edge)) / (n - 1);
       }
-      // Architektur-Maße: b unten, h rechts, wirksame Höhe d links
-      const yDb = yB + 26;
-      body += L(xL, yB + 4, xL, yDb + 5, "dgm-dim");
-      body += L(xR, yB + 4, xR, yDb + 5, "dgm-dim");
-      body += dimH(xL, xR, yDb, `b = ${nf(b, 0)} cm`, { ext: 4 });
-      const xDh = xR + 22;
-      body += L(xR + 4, yT, xDh + 5, yT, "dgm-dim");
-      body += L(xR + 4, yB, xDh + 5, yB, "dgm-dim");
-      body += dimV(xDh, yT, yB, `h = ${nf(h, 0)} cm`, { ext: 4, side: "right", offset: 11 });
-      const xDd = xL - 20;
-      body += L(xL - 4, yT, xDd - 5, yT, "dgm-dim");
-      body += L(xL - 4, yBar, xDd - 5, yBar, "dgm-dim");
-      body += dimV(xDd, yT, yBar, `d = ${nf(dEff, 1)} cm`, { ext: 4, side: "left", offset: 11 });
+      // Bemaßung b
+      body += L(xL, yB + 8, xL, yB + 30, "dgm-guide");
+      body += L(xR, yB + 8, xR, yB + 30, "dgm-guide");
+      body += arrow(xL, yB + 22, xR, yB + 22, "dgm-ink", "dgm-head-ink", 5) + arrow(xR, yB + 22, xL, yB + 22, "dgm-ink", "dgm-head-ink", 5);
+      body += T(cx, yB + 40, `b = ${nf(b, 0)} cm`, "dgm-num", "middle");
+      // Bemaßung h
+      body += L(xR + 8, yT, xR + 28, yT, "dgm-guide");
+      body += L(xR + 8, yB, xR + 28, yB, "dgm-guide");
+      body += arrow(xR + 20, yT, xR + 20, yB, "dgm-ink", "dgm-head-ink", 5) + arrow(xR + 20, yB, xR + 20, yT, "dgm-ink", "dgm-head-ink", 5);
+      body += T(xR + 8, yT - 8, `h = ${nf(h, 0)} cm`, "dgm-num");
+      // Wirksame Höhe d
+      body += L(xL - 8, yT, xL - 26, yT, "dgm-guide");
+      body += L(xL - 8, yBar, xL - 26, yBar, "dgm-guide");
+      body += arrow(xL - 18, yT, xL - 18, yBar, "dgm-accent", "dgm-head-accent", 5) + arrow(xL - 18, yBar, xL - 18, yT, "dgm-accent", "dgm-head-accent", 5);
+      body += T(xL - 26, (yT + yBar) / 2, `d = ${nf(dEff, 1)} cm`, "dgm-num", "middle",
+        `transform="rotate(-90 ${xL - 26} ${(yT + yBar) / 2})"`);
       // Beschriftung rechts
       body += T(372, 86, "As,vorh", "dgm-label");
       body += T(372, 112, `${nf(As, 2)} cm²`, "dgm-big");
@@ -1343,20 +1341,83 @@
       svg: null,
       trigger: null,
     };
-    const applyZoom = (keepCenter) => {
+    const applyZoom = (keepCenter, anchor) => {
       const vp = zoomUi.viewport;
-      const cx = vp.scrollWidth ? (vp.scrollLeft + vp.clientWidth / 2) / vp.scrollWidth : 0.5;
-      const cy = vp.scrollHeight ? (vp.scrollTop + vp.clientHeight / 2) / vp.scrollHeight : 0.5;
+      const rect = vp.getBoundingClientRect();
+      const relX = anchor ? anchor.x - rect.left : vp.clientWidth / 2;
+      const relY = anchor ? anchor.y - rect.top : vp.clientHeight / 2;
+      const fx = vp.scrollWidth ? (vp.scrollLeft + relX) / vp.scrollWidth : 0.5;
+      const fy = vp.scrollHeight ? (vp.scrollTop + relY) / vp.scrollHeight : 0.5;
       zoomUi.pct.textContent = `${Math.round(zoomUi.zoom * 100)} %`;
       if (zoomUi.svg) zoomUi.svg.style.width = `${Math.round(zoomUi.baseW * zoomUi.zoom)}px`;
       if (keepCenter) {
-        vp.scrollLeft = cx * vp.scrollWidth - vp.clientWidth / 2;
-        vp.scrollTop = cy * vp.scrollHeight - vp.clientHeight / 2;
+        vp.scrollLeft = fx * vp.scrollWidth - relX;
+        vp.scrollTop = fy * vp.scrollHeight - relY;
       }
       wrap.querySelector('[data-zoom="out"]').disabled = zoomUi.zoom <= 1;
       wrap.querySelector('[data-zoom="in"]').disabled = zoomUi.zoom >= 3.5;
     };
     zoomUi.applyZoom = applyZoom;
+    const setZoom = (next, anchor) => {
+      const z = clampZoom(next);
+      if (Math.abs(z - zoomUi.zoom) < 0.001) return;
+      zoomUi.zoom = z;
+      saveZoom(zoomUi.key, z);
+      applyZoom(true, anchor);
+    };
+    zoomUi.setZoom = setZoom;
+    const vp = zoomUi.viewport;
+    // Mausrad zoomt stufenlos um den Mauszeiger
+    vp.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      const factor = Math.exp(-e.deltaY * unit * 0.002);
+      setZoom(zoomUi.zoom * factor, { x: e.clientX, y: e.clientY });
+    }, { passive: false });
+    // Touch: zwei Finger zoomen (Pinch), ein Finger verschiebt die Ansicht
+    const pointers = new Map();
+    let pinch = null, pan = null;
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    vp.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch") return;
+      e.preventDefault();
+      try { vp.setPointerCapture(e.pointerId); } catch (err) { /* Safari-Fallback */ }
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        pinch = null;
+        pan = { x: e.clientX, y: e.clientY, left: vp.scrollLeft, top: vp.scrollTop };
+      } else if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pan = null;
+        pinch = { dist: Math.max(1, distance(a, b)), zoom: zoomUi.zoom };
+      }
+    });
+    vp.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "touch" || !pointers.has(e.pointerId)) return;
+      e.preventDefault();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2 && pinch) {
+        const [a, b] = [...pointers.values()];
+        setZoom(pinch.zoom * (Math.max(1, distance(a, b)) / pinch.dist), midpoint(a, b));
+      } else if (pointers.size === 1 && pan) {
+        vp.scrollLeft = pan.left - (e.clientX - pan.x);
+        vp.scrollTop = pan.top - (e.clientY - pan.y);
+      }
+    });
+    const endTouch = (e) => {
+      if (e.pointerType !== "touch" || !pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      pinch = null;
+      if (pointers.size === 1) {
+        const [p] = [...pointers.values()];
+        pan = { x: p.x, y: p.y, left: vp.scrollLeft, top: vp.scrollTop };
+      } else {
+        pan = null;
+      }
+    };
+    vp.addEventListener("pointerup", endTouch);
+    vp.addEventListener("pointercancel", endTouch);
     const close = () => {
       if (wrap.hidden) return;
       wrap.hidden = true;
@@ -1371,19 +1432,13 @@
     wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
     wrap.querySelector('[data-zoom="close"]').addEventListener("click", close);
     wrap.querySelector('[data-zoom="out"]').addEventListener("click", () => {
-      zoomUi.zoom = Math.max(1, zoomUi.zoom - 0.5);
-      saveZoom(zoomUi.key, zoomUi.zoom);
-      applyZoom(true);
+      setZoom(zoomUi.zoom - 0.5);
     });
     wrap.querySelector('[data-zoom="in"]').addEventListener("click", () => {
-      zoomUi.zoom = Math.min(3.5, zoomUi.zoom + 0.5);
-      saveZoom(zoomUi.key, zoomUi.zoom);
-      applyZoom(true);
+      setZoom(zoomUi.zoom + 0.5);
     });
     wrap.querySelector('[data-zoom="reset"]').addEventListener("click", () => {
-      zoomUi.zoom = 1;
-      saveZoom(zoomUi.key, zoomUi.zoom);
-      applyZoom(true);
+      setZoom(1);
     });
     document.addEventListener("keydown", (e) => {
       if (!zoomUi || wrap.hidden) return;
