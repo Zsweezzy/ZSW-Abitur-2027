@@ -133,6 +133,9 @@ assert.ok(/pPts\.map\(.*\)\.join\(" L"\), "dgm-dashed-accent"/.test(glaser), "Gl
 assert.ok(/L\(462, 158, 490, 158, "dgm-dashed-accent"\)/.test(glaser), "Glaser: Legendenstrich muss gestrichelt sein");
 assert.ok(/id="gl-tau"/.test(glaser) && /dgm-tauarea/.test(glaser) && /Tauwasserzone/.test(glaser), "Glaser: Tauwasserzone muss markiert sein");
 assert.ok(/const zones = \[\];/.test(glaser) && /pAtX\(x\) - psat\(thAtX\(x\)\)/.test(glaser), "Glaser: Tauwasserbereich aus p über p_sat bestimmen");
+assert.ok(glaser.includes("const pAtX = (x) => pi + ((pe - pi) * (x - xs)) / (xe - xs);"), "Glaser: p ohne Tau muss vereinfacht linear über die Wanddicke laufen");
+assert.ok(glaser.includes("if (tau) pPts.push([xsB[tau.idx + 1], yP(tau.psat)]);"), "Glaser: p mit Tau muss über die Tauebene geführt werden");
+assert.ok(glaser.includes('tau ? "p mit Tau" : "p ohne Tau"'), "Glaser: Legende muss p mit/ohne Tau unterscheiden");
 assert.ok(/MAX_WALL_LAYERS = (\d+)/.test(js) && Number(js.match(/MAX_WALL_LAYERS = (\d+)/)[1]) > 4, "Mehr als 4 Wandschichten müssen möglich sein");
 assert.ok(/id: "schichten"/.test(js), "Schichtanzahl-Auswahl fehlt");
 assert.ok(/data-in-num=/.test(js) && /inputmode="decimal"/.test(js), "Textfeld für Schichtdicken fehlt");
