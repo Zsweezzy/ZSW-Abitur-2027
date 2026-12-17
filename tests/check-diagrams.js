@@ -37,10 +37,17 @@ assert.ok(/T\(x0 - 8, yc \+ 3\.5, "0"/.test(wechselstrom), "Wechselstrom: 0 an d
 assert.ok(/dgm-sin-u/.test(wechselstrom) && /dgm-sin-i/.test(wechselstrom), "Wechselstrom: u- und i-Kurven nicht unterscheidbar");
 assert.ok(/c\.typ === "check"/.test(js) && /\.dgm-ctrl-check\b/.test(css), "Checkbox-Steuerung fehlt");
 assert.ok(/const USYM = "û\\u032D"/.test(js) && /const SSUB =/.test(js) && /const TR =/.test(js) && /const fmtHtml =/.test(js), "Formelzeichen U_eff/Spitze-Tal nicht als Index/Symbol umgesetzt");
-assert.ok(/const generator = \(cx, cy, r, angle, three\) =>/.test(js), "Generator-Helfer fehlt");
-assert.ok(/generator\(200, gy, 42, aU, false\)/.test(wechselstrom) && /Einphasen-Generator/.test(wechselstrom), "Wechselstrom: rotierender Generator fehlt");
+assert.ok(/const fmtSvg =/.test(js) && js.includes("const re = /([A-Za-zΩθ])_([A-Za-z0-9]") && /const plainFormel =/.test(js), "Allgemeine Index-Formatierung (SVG/HTML) fehlt");
+assert.ok(/const generator = \(cx, cy, r, angle, three/.test(js), "Generator-Helfer fehlt");
+assert.ok(/generator\(gx, gy, gr, aU, false\)/.test(wechselstrom) && /Einphasen-Generator|Generator/.test(wechselstrom), "Wechselstrom: rotierender Generator fehlt");
 assert.ok(/SSUB\("U", "eff"/.test(wechselstrom) && !/`U_eff = /.test(wechselstrom) && !/`U_SS = /.test(wechselstrom) && /USYM/.test(wechselstrom), "Wechselstrom: Formelzeichen mit Unterstrich statt Index/Symbol");
 assert.ok(/\\\\underset\{\\\\vee\}\{\\\\hat u\}/.test(wechselstrom), "Wechselstrom: Spitze-Tal-Formelzeichen fehlt");
+// Vor- und Nacheilen: vorzeichenbehafteter φ-Regler, Lastsymbol, Kabel mit Elektronen, Voltmeter
+assert.ok(/id: "phi"[^}]*min: -180, max: 180/.test(wechselstrom), "Wechselstrom: φ-Regler muss -180…180 erlauben");
+assert.ok(/onUpdate\(vals, fig\)/.test(wechselstrom) && /syncPhiLabel/.test(js), "Wechselstrom: dynamische φ-Beschriftung fehlt");
+assert.ok(/loadInfo/.test(js) && /coilV/.test(js) && /coilH/.test(js) && /capH/.test(js) && /info\.kind === "coil"/.test(wechselstrom) && /info\.kind === "cap"/.test(wechselstrom), "Wechselstrom: Spule/Kondensator/Widerstand je nach Winkel fehlt");
+assert.ok(/dgm-electron/.test(wechselstrom) && /dgm-wire/.test(wechselstrom) && /voltmeter\(562, gy, 34, Math\.sin\(wT\)\)/.test(wechselstrom), "Wechselstrom: Kabel mit Elektronen oder Voltmeter fehlt");
+assert.ok(/Kabel mit Elektronen/.test(wechselstrom) && /Voltmeter/.test(wechselstrom), "Wechselstrom: Beschriftung Kabel/Voltmeter fehlt");
 // Dreiphasenwechselstrom: Sinuskurven mit U_eff, f, Abspielen und Beschriftungen
 const drehstrom = js.slice(js.indexOf("DIAGRAMS.drehstrom = {"), js.indexOf("DIAGRAMS.drehen = {"));
 assert.ok(/anim:\s*true/.test(drehstrom) && /id: "play", typ: "button"/.test(drehstrom), "Drehstrom: Abspielen fehlt");
@@ -49,23 +56,34 @@ assert.ok(/labUhat/.test(drehstrom) && /labUeff/.test(drehstrom) && /labUss/.tes
 assert.ok(/Math\.sin/.test(drehstrom) && /dgm-sin-p1/.test(drehstrom) && /dgm-sin-p2/.test(drehstrom) && /dgm-sin-p3/.test(drehstrom), "Drehstrom: drei Sinuskurven fehlen");
 assert.ok(/T\(cx0 - 8, cyc \+ 3\.5, "0"/.test(drehstrom), "Drehstrom: 0 an der y-Achse fehlt");
 assert.ok(/U_SS/.test(drehstrom) && /Spitze-Tal/.test(drehstrom), "Drehstrom: Spitze-Tal-Wert fehlt");
-assert.ok(/generator\(200, gy, 42, beta, true\)/.test(drehstrom) && /Drehstrom-Generator/.test(drehstrom), "Drehstrom: rotierender Generator fehlt");
+assert.ok(/generator\(gx2, gy2, gr2, beta, true, false\)/.test(drehstrom) && /Drehstrom-Generator/.test(drehstrom), "Drehstrom: rotierender Generator fehlt");
 assert.ok(/SSUB\("U", "eff"/.test(drehstrom) && !/`U_eff = /.test(drehstrom) && !/`U_SS = /.test(drehstrom) && /USYM/.test(drehstrom), "Drehstrom: Formelzeichen mit Unterstrich statt Index/Symbol");
 assert.ok(/SSUB\("U", "Str"/.test(drehstrom) && /SSUB\("I", "Str"/.test(drehstrom) && /\\\\underset\{\\\\vee\}\{\\\\hat u\}/.test(drehstrom), "Drehstrom: Str-Index oder Spitze-Tal-Formelzeichen fehlt");
+// Drehstrom: vorzeichenbehaftetes φ, cos φ, Lastsymbole, Kabel mit Elektronen, Voltmeter, U/√3 als gestapelter Bruch
+assert.ok(/id: "phi"[^}]*min: -180, max: 180/.test(drehstrom), "Drehstrom: φ-Regler muss -180…180 erlauben");
+assert.ok(/onUpdate\(vals, fig\)/.test(drehstrom) && /syncPhiLabel/.test(drehstrom), "Drehstrom: dynamische φ-Beschriftung fehlt");
+assert.ok(/Math\.cos\(phi\)/.test(drehstrom) && /cosPhi/.test(drehstrom) && /Qtot/.test(drehstrom) && /shifted/.test(drehstrom), "Drehstrom: cos φ/Phasenverschiebung in Strömen, Zeigern und Leistung fehlt");
+assert.ok(/svgFrac\(130, 267, "U", "√3"\)/.test(drehstrom) && !/U\/√3/.test(drehstrom), "Drehstrom: U_Str = U/√3 muss als gestapelter Bruch gezeichnet werden");
+assert.ok(/\\\\frac\{U\}\{\\\\sqrt\{3\}\}/.test(drehstrom) && /\\frac\{U\}\{\\sqrt3\}/.test(html) && !/U\/√3/.test(html), "Drehstrom: U/√3 muss auch in Text/Formel als Bruch erscheinen");
+assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(540, gy2, 34, Math\.sin\(beta\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
 assert.ok(/\.dgm-gen-ring\b/.test(css) && /\.dgm-gen-coil\b/.test(css) && /\.dgm-gen-n\b/.test(css), "CSS für Generator fehlt");
+assert.ok(/\.dgm-load-sym\b/.test(css) && /\.dgm-wire\b/.test(css) && /\.dgm-electron\b/.test(css) && /\.dgm-meter\b/.test(css) && /\.dgm-meter-needle\b/.test(css) && /\.dgm-phasor-u\b/.test(css), "CSS für Last, Kabel/Elektronen, Voltmeter oder Spannungszeiger fehlt");
 const iwHtml = html;
 assert.ok(/<h2 id="wechselstrom">/.test(iwHtml) && /<h2 id="drehstrom">/.test(iwHtml), "Einphasen- und Dreiphasenwechselstrom müssen eigene Abschnitte haben");
 assert.ok(iwHtml.indexOf('id="wechselstrom"') < iwHtml.indexOf('id="drehstrom"'), "Einphasenwechselstrom muss vor Drehstrom stehen");
 
-// Getriebe-Nahansicht: direkt drehbar (Maus + Finger), fester Wälzpunkt
+// Getriebe-Nahansicht: direkt drehbar (Maus + Finger), fester Wälzpunkt, bewegter Kontaktpunkt auf der Eingriffslinie
 const getriebeNah = js.slice(js.indexOf("DIAGRAMS.getriebe_nah = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
 assert.ok(/interactive:\s*true/.test(getriebeNah), "Getriebe-Nahansicht: interaktiv-Schalter fehlt");
 assert.ok(/pointerdown/.test(getriebeNah) && /pointermove/.test(getriebeNah) && /setPointerCapture/.test(getriebeNah), "Getriebe-Nahansicht: Ziehen mit Maus/Finger fehlt");
 assert.ok(/Wälzpunkt \(fest\)/.test(getriebeNah) && /Teilkreise berühren sich im festen Wälzpunkt/.test(getriebeNah), "Getriebe-Nahansicht: fester Wälzpunkt fehlt");
-assert.ok(!/dgm-contact|dgm-guide-warn|Auflagefläche|Eingriffslinie/.test(getriebeNah), "Getriebe-Nahansicht: irreführende Kontaktfläche/Linien noch vorhanden");
-assert.ok(!/\.dgm-contact\b/.test(css), "CSS für alte Kontaktfläche noch vorhanden");
+assert.ok(/Eingriffslinie/.test(getriebeNah) && /dgm-action-line/.test(getriebeNah) && /contactPts/.test(getriebeNah) && /dgm-contact-pt/.test(getriebeNah), "Getriebe-Nahansicht: bewegter Kontaktpunkt auf der Eingriffslinie fehlt");
+assert.ok(/Kontaktpunkt \(bewegt\)/.test(getriebeNah), "Getriebe-Nahansicht: Beschriftung des bewegten Kontaktpunkts fehlt");
+assert.ok(!/Auflagefläche|dgm-guide-warn/.test(getriebeNah) && !/\.dgm-contact\b(?!-pt)/.test(css), "Getriebe-Nahansicht: irreführende Kontaktfläche noch vorhanden");
 assert.ok(/z1 = 12, z2 = 16/.test(getriebeNah) && /z1 \/ z2/.test(getriebeNah), "Getriebe-Nahansicht: Zähnezahlen/Übersetzung fehlen");
 assert.ok(/if \(d\.setup\)/.test(js) && /api\.redrawSvg/.test(js), "Setup-Hook für interaktive Diagramme fehlt");
+assert.ok(/\.dgm-action-line\b/.test(css) && /\.dgm-contact-pt\b/.test(css), "CSS für Eingriffslinie/Kontaktpunkt fehlt");
+assert.ok(/Kontaktpunkt/.test(iwHtml) && /Eingriffslinie/.test(iwHtml), "HTML: bewegter Kontaktpunkt/Eingriffslinie in Abschnitt 9.2 fehlt");
 
 // Themengruppen und Anker: TOC-Ziele existieren, Gruppenreihenfolge stimmt
 const groups = [...html.matchAll(/<p class="gruppe-titel">([^<]+)<\/p>/g)].map((m) => m[1]);
