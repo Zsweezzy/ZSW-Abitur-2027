@@ -28,7 +28,7 @@ python3 -m http.server 8000
 | `themen/analysis.html` | Theorie, 8 oHiMi-Aufgaben (A 1–A 8), 3 MMS-Aufgaben (B 1–B 3), CAS-Hilfe, Prüfungstipps | fertig |
 | `themen/vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
 | `themen/stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
-| `themen/ingenieurwissenschaften.html` | Theorie 12.1/12.2/13.1 in vier Themengruppen, Einphasen-/Dreiphasenwechselstrom getrennt, 12 interaktive Diagramme mit Reglern (inkl. Zahneingriff-Nahansicht mit festem Wälzpunkt sowie Wechselstrom-/Drehstrom-Sinuskurven mit rotierendem Generator, Effektivwert-, f- und Beschriftungsreglern), 18 Projekt-/Dimensionierungsaufgaben, Prüfungstipps | fertig |
+| `themen/ingenieurwissenschaften.html` | Theorie 12.1/12.2/13.1 in vier Themengruppen, Einphasen-/Dreiphasenwechselstrom getrennt, 12 interaktive Diagramme mit Reglern (inkl. Zahneingriff-Nahansicht mit festem Wälzpunkt und bewegtem Kontaktpunkt auf der Eingriffslinie sowie Wechselstrom-/Drehstrom-Diagrammen mit vorzeichenbehaftetem φ-Regler, Lastsymbol Spule/Kondensator/Widerstand, Kabel mit Elektronen, Voltmeter und U_Str = U/√3 als gestapeltem Bruch; Formelzeichen durchgängig als echte Indizes), 18 Projekt-/Dimensionierungsaufgaben, Prüfungstipps | fertig |
 
 ## Aufbau
 
