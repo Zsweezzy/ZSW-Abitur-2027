@@ -244,20 +244,36 @@
   /* Vier Grundmuster: durchgehend diagonal, alternierend diagonal, wilde Punkte, komplett gestrichelt. */
   const WALL_PATTERNS = {
     diag: (id) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8da"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-line"/></pattern>`,
-    alt: (id) => `<pattern id="${id}" width="13" height="52" patternUnits="userSpaceOnUse"><rect width="13" height="52" fill="#f0eadc"/><path d="M0 7.8 A6.5 7.8 0 0 1 13 7.8 M-6.5 44 A6.5 8 0 0 0 6.5 44 M6.5 44 A6.5 8 0 0 0 19.5 44 M0 7.8 L6.5 44 M0 7.8 L-6.5 44 M13 7.8 L6.5 44 M13 7.8 L19.5 44" class="dgm-hatch-line" fill="none"/></pattern>`,
+    alt: (id, w = 13, h = 52, x = 0, y = 0) => {
+      const rT = h * 0.15, rB = h * 0.154, m = w / 2, yB = h - rB;
+      const f = (n) => Number(n.toFixed(2));
+      return `<pattern id="${id}" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" patternUnits="userSpaceOnUse"><rect width="${f(w)}" height="${f(h)}" fill="#f0eadc"/><path d="M0 ${f(rT)} A${f(m)} ${f(rT)} 0 0 1 ${f(w)} ${f(rT)} M${f(-m)} ${f(yB)} A${f(m)} ${f(rB)} 0 0 0 ${f(m)} ${f(yB)} M${f(m)} ${f(yB)} A${f(m)} ${f(rB)} 0 0 0 ${f(w + m)} ${f(yB)} M0 ${f(rT)} L${f(m)} ${f(yB)} M0 ${f(rT)} L${f(-m)} ${f(yB)} M${f(w)} ${f(rT)} L${f(m)} ${f(yB)} M${f(w)} ${f(rT)} L${f(w + m)} ${f(yB)}" class="dgm-hatch-line" fill="none"/></pattern>`;
+    },
     dots: (id) => `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#efe9de"/><circle cx="2.2" cy="3.1" r=".9" class="dgm-dot"/><circle cx="6.4" cy="1.7" r=".5" class="dgm-dot"/><circle cx="11.2" cy="4.3" r="1" class="dgm-dot"/><circle cx="15.4" cy="2.2" r=".6" class="dgm-dot"/><circle cx="8.3" cy="8.1" r=".75" class="dgm-dot"/><circle cx="3.8" cy="10.4" r="1.05" class="dgm-dot"/><circle cx="13.4" cy="11.2" r=".85" class="dgm-dot"/><circle cx="6.7" cy="14.3" r=".55" class="dgm-dot"/><circle cx="1.4" cy="15.1" r=".5" class="dgm-dot"/><circle cx="11.8" cy="15.6" r=".95" class="dgm-dot"/><circle cx="16.7" cy="9.1" r=".45" class="dgm-dot"/><circle cx="16.2" cy="16.9" r=".55" class="dgm-dot"/></pattern>`,
     dash: (id) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ddd5c9"/><line x1="0" y1="0" x2="0" y2="8" class="dgm-hatch-dash"/></pattern>`,
   };
-  const wallDefs = (prefix, layers) => {
+  const wallDefs = (prefix, layers, layout) => {
     const keys = [];
     layers.forEach((l) => {
+      if (layout && l.pat === "alt") return;
       const k = l.bremse ? "bremse" : l.key;
       if (k && !keys.includes(k)) keys.push(k);
     });
-    return "<defs>" + keys.map((k) => {
+    let defs = keys.map((k) => {
       const pat = k === "bremse" ? "dash" : (WALL_MATS[k] ? WALL_MATS[k].pat : "diag");
       return WALL_PATTERNS[pat](`${prefix}-${k}`);
-    }).join("") + "</defs>";
+    }).join("");
+    if (layout) {
+      layers.forEach((l, i) => {
+        if (l.pat !== "alt") return;
+        // ganze Schlaufen über die Schichtbreite, Bögen an Ober- und Unterkante
+        const n = Math.max(1, Math.round(layout.widths[i] / (layout.bandH / 4)));
+        const tw = layout.widths[i] / n;
+        l.fill = `url(#${prefix}-alt-${i})`;
+        defs += WALL_PATTERNS.alt(`${prefix}-alt-${i}`, tw, layout.bandH, layout.xsB[i], layout.bandTop);
+      });
+    }
+    return "<defs>" + defs + "</defs>";
   };
   const WS_PRESETS = {
     ks_wdvs: { label: "Kalksandstein + WDVS", layers: [["putz", 1.5], ["ks", 20], ["eps", 12], ["putz", 1.5]] },
@@ -388,9 +404,9 @@
       const yT = 118, yB = 276;
       const yOf = (t) => yB - ((t - thMin) / (thMax - thMin)) * (yB - yT);
 
-      let body = wallDefs("ws", layers);
       // Wandband mit materialeigenem Muster
       const bandTop = 42, bandH = 56;
+      let body = wallDefs("ws", layers, { xsB, widths, bandTop, bandH });
       layers.forEach((l, i) => {
         const w = widths[i];
         body += R(xsB[i], bandTop, w, bandH, "dgm-layer", `fill="${l.fill}"`);
@@ -594,7 +610,7 @@
         else zones.push([iv[0], iv[1]]);
       });
 
-      let body = wallDefs("gl", layers);
+      let body = wallDefs("gl", layers, { xsB, widths, bandTop, bandH });
       body += `<defs><pattern id="gl-tau" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="dgm-zone-fill"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-warn"/></pattern></defs>`;
       layers.forEach((l, i) => {
         body += R(xsB[i], bandTop, widths[i], bandH, "dgm-layer", `fill="${l.fill}"`);
