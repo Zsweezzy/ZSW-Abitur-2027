@@ -147,6 +147,14 @@ body {
 
 .toc ol { list-style: none; margin: 0; padding: 0; }
 .toc li { margin: .3rem 0; }
+.toc li.toc-gruppe {
+  margin: .8rem 0 .2rem;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
 .toc a { color: var(--muted); text-decoration: none; }
 .toc a:hover { color: var(--accent); }
 .toc a.aktiv { color: var(--ink); font-weight: 600; }
@@ -505,6 +513,54 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
 .fach .karte.fertig .status { color: var(--accent); }
 .fach.fach-iw .karten { grid-template-columns: minmax(0, 30rem); }
 
+/* Ein Mathe-Block mit Themen-Reitern auf der Startseite */
+.fach-einheit {
+  margin-top: 1.1rem;
+  padding: 1rem 1.1rem 1.05rem;
+  border: 1px solid var(--rule);
+  background: #fffdf8;
+}
+.fach-einheit .fach-intro { margin-top: 0; }
+.themen-reiter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: .55rem;
+  margin-top: .85rem;
+}
+.reiter {
+  display: flex;
+  flex-direction: column;
+  gap: .18rem;
+  padding: .65rem .8rem .6rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+.reiter:hover { border-color: var(--accent); background: var(--accent-soft); }
+.reiter .kicker { font-family: var(--sans); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.reiter strong { font-size: .95rem; line-height: 1.3; }
+.reiter p { margin: 0; font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.reiter .status { margin-top: .15rem; font-family: var(--sans); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.reiter.fertig .status { color: var(--accent); }
+
+/* Themengruppen auf der IW-Seite */
+.gruppe-titel {
+  display: inline-block;
+  margin: 2.9rem 0 0;
+  padding: .3rem .7rem;
+  font-family: var(--sans);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+}
+.gruppe-titel + h2 { margin-top: .55rem; border-top: 0; padding-top: 0; }
+
 /* ---------- Interaktive Diagramme (Ingenieurwissenschaften) ---------- */
 
 .diagramm {
@@ -575,6 +631,21 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
   font-variant-numeric: tabular-nums;
 }
 .dgm-ctrl[hidden] { display: none; }
+.dgm-btn {
+  align-self: end;
+  justify-self: start;
+  font-family: var(--sans);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+  padding: .4rem .8rem;
+  border: 1px solid var(--accent);
+  background: var(--paper);
+  color: var(--accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.dgm-btn:hover { background: var(--accent-soft); }
 .dgm-layer-row {
   grid-column: 1 / -1;
   display: grid;
@@ -714,6 +785,15 @@ body.zoom-offen { overflow: hidden; }
 .dgm-dim { stroke: var(--ink); stroke-width: .8; fill: none; }
 .dgm-dim-text { font-size: 9.5px; fill: var(--ink); font-variant-numeric: tabular-nums; }
 .dgm-force { stroke-width: 2.4; }
+.dgm-contact { stroke: var(--mark); stroke-width: 8; stroke-linecap: round; opacity: .72; }
+.dgm-contact-dot { fill: var(--mark); }
+.diagramm-interaktiv .diagramm-svg {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.diagramm-interaktiv .diagramm-svg svg { touch-action: none; cursor: grab; }
+.diagramm-interaktiv .diagramm-svg.is-dragging svg { cursor: grabbing; }
 .dgm-zone-fill { fill: var(--mark); fill-opacity: .18; }
 .dgm-hatch-warn { stroke: var(--mark); stroke-width: 1; opacity: .7; }
 .dgm-tauarea { stroke: var(--mark); stroke-width: 1; stroke-dasharray: 4 3; }

@@ -707,6 +707,105 @@
     },
   };
 
+  /* ================= 3b. Einphasenwechselstrom ================= */
+  DIAGRAMS.wechselstrom = {
+    titel: "Einphasenwechselstrom: Sinuskurven und Zeigerdiagramm",
+    beschreibung: "Abspielen oder Phasenverschiebung verändern – Zeigerpaar und Sinuskurven laufen synchron.",
+    controls: [
+      { id: "phi", label: "Phasenverschiebung φ (I eilt nach)", min: 0, max: 180, step: 15, value: 45, unit: "°" },
+      { id: "play", typ: "button", label: "▶ Abspielen" },
+    ],
+    anim: true,
+    render(v, t = 0) {
+      const phiDeg = v.phi;
+      const phi = (phiDeg * Math.PI) / 180;
+      const Tms = 20; // ms bei 50 Hz
+      const dt = (phiDeg / 360) * Tms;
+      const cosPhi = Math.cos(phi);
+      const wT = (t / 4) * 2 * Math.PI; // Darstellung: eine Periode in 4 s
+      const th0 = ((wT % (4 * Math.PI)) + 4 * Math.PI) % (4 * Math.PI);
+      const x0 = 48, x1 = 384, yc = 150, amp = 58, span = x1 - x0;
+      const xOf = (th) => x0 + (th / (4 * Math.PI)) * span;
+      let body = "";
+
+      // Sinusdiagramm über zwei Perioden
+      body += R(x0 - 6, yc - amp - 8, span + 12, 2 * amp + 16, "dgm-frame");
+      body += L(x0, yc, x1, yc, "dgm-axis") + L(x0, yc - amp, x0, yc + amp, "dgm-axis");
+      [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
+        const th = f * 4 * Math.PI;
+        body += L(xOf(th), yc - amp, xOf(th), yc + amp, "dgm-grid");
+      });
+      [["0", 0], ["T/2", Math.PI], ["T", 2 * Math.PI], ["3T/2", 3 * Math.PI], ["2T", 4 * Math.PI]].forEach(([lab, th]) => {
+        body += T(xOf(th), yc + amp + 18, lab, "dgm-small", "middle");
+      });
+      const curve = (shift) => {
+        const pts = [];
+        for (let i = 0; i <= 160; i++) {
+          const th = (4 * Math.PI * i) / 160;
+          pts.push(`${xOf(th).toFixed(1)} ${(yc - amp * Math.sin(th - shift)).toFixed(1)}`);
+        }
+        return "M" + pts.join(" L");
+      };
+      body += P(curve(0), "dgm-accent");
+      body += P(curve(phi), "dgm-warn");
+      body += L(x0, 26, x0 + 22, 26, "dgm-accent") + T(x0 + 27, 30, "u(t)", "dgm-text");
+      body += L(x0 + 82, 26, x0 + 104, 26, "dgm-warn") + T(x0 + 109, 30, "i(t)", "dgm-text");
+      body += T(x0, yc - amp - 14, "Scheitelwert û", "dgm-small");
+
+      // Zeitmarker auf beiden Kurven
+      const xCur = xOf(th0);
+      body += L(xCur, yc - amp - 6, xCur, yc + amp + 6, "dgm-guide");
+      body += C(xCur, yc - amp * Math.sin(th0), 4, "dgm-dot-accent");
+      body += C(xCur, yc - amp * Math.sin(th0 - phi), 4, "dgm-dot-warn");
+
+      // Zeigerdiagramm
+      const pcx = 512, pcy = 152, pr = 62;
+      body += T(pcx, 26, "Zeigerdiagramm", "dgm-label", "middle");
+      body += C(pcx, pcy, pr, "dgm-ref");
+      body += L(pcx - pr - 10, pcy, pcx + pr + 10, pcy, "dgm-axis") + L(pcx, pcy - pr - 10, pcx, pcy + pr + 10, "dgm-axis");
+      const aU = wT;
+      const aI = wT - phi;
+      const ux = pcx + Math.cos(aU) * pr, uy = pcy - Math.sin(aU) * pr;
+      const ri = pr * 0.74;
+      const ix = pcx + Math.cos(aI) * ri, iy = pcy - Math.sin(aI) * ri;
+      if (phiDeg > 0) {
+        const ar = 26;
+        let arc = "";
+        for (let i = 0; i <= 14; i++) {
+          const ang = aI + (phi * i) / 14;
+          arc += (i ? " L" : "M") + (pcx + Math.cos(ang) * ar).toFixed(1) + " " + (pcy - Math.sin(ang) * ar).toFixed(1);
+        }
+        body += P(arc, "dgm-guide-warn");
+      }
+      body += arrow(pcx, pcy, ux, uy, "dgm-accent", "dgm-head-accent", 8);
+      body += arrow(pcx, pcy, ix, iy, "dgm-warn", "dgm-head-warn", 8);
+      body += T(pcx + Math.cos(aU) * (pr + 14), pcy - Math.sin(aU) * (pr + 14) + 4, "u", "dgm-num", Math.cos(aU) >= 0 ? "start" : "end");
+      body += T(pcx + Math.cos(aI) * (ri + 13), pcy - Math.sin(aI) * (ri + 13) + 4, "i", "dgm-num-warn", Math.cos(aI) >= 0 ? "start" : "end");
+      body += C(pcx, pcy, 3.2, "dgm-node");
+      body += T(pcx, pcy + pr + 34, `φ = ${nf(phiDeg, 0)}°`, "dgm-num", "middle");
+      body += T(pcx, 274, `ωt = ${nf(((aU * 180) / Math.PI) % 360, 0)}°`, "dgm-small", "middle");
+      body += T(x0, 274, `Δt = ${nf(dt, 2)} ms bei T = 20 ms`, "dgm-small");
+
+      const fazit = `Bei $\\varphi = ${nf(phiDeg, 0)}^\\circ$ eilt der Strom der Spannung um $\\Delta t = ${nf(dt, 2)}\\ \\mathrm{ms}$ nach. Der Leistungsfaktor ist $\\cos\\varphi = ${nf(cosPhi, 2)}$. ${
+        phiDeg === 0
+          ? "Spannung und Strom sind in Phase (rein ohmsche Last)."
+          : phiDeg < 90
+            ? "Die induktive Last nimmt Blindleistung auf; der Zeiger des Stroms läuft hinter dem der Spannung her."
+            : "Bei großen Phasenverschiebungen sinkt der Wirkanteil $\\cos\\varphi$ stark; die Blindleistung dominiert."
+      }`;
+      return {
+        svg: svg(640, 300, body, "Sinuskurven von Spannung und Strom mit rotierendem Zeigerdiagramm"),
+        werte: [
+          ["φ", `${nf(phiDeg, 0)}°`],
+          ["Δt", `${nf(dt, 2)} ms`],
+          ["cos φ", nf(cosPhi, 2)],
+          ["f / T", "50 Hz / 20 ms"],
+        ],
+        fazit,
+      };
+    },
+  };
+
   /* ================= 4. Drehstrom ================= */
   DIAGRAMS.drehstrom = {
     titel: "Stern- und Dreieckschaltung mit Zeigerbild",
@@ -1180,6 +1279,125 @@
     },
   };
 
+  /* ================= 9b. Getriebe-Nahansicht ================= */
+  let gearNahAngle = 0;
+  DIAGRAMS.getriebe_nah = {
+    titel: "Zahneingriff im Detail",
+    beschreibung: "Nahansicht zweier kämmender Zähne – mit Maus oder Finger ein Rad drehen, das andere läuft gegenläufig mit; die Auflagefläche der Flanken ist markiert.",
+    controls: [],
+    interactive: true,
+    render() {
+      const z1 = 12, z2 = 16, r1 = 96, r2 = 128, mod = 16, gearCy = 180, c1x = 150, c2x = 374;
+      const alpha = (20 * Math.PI) / 180;
+      const th1 = gearNahAngle;
+      const th1r = (th1 * Math.PI) / 180;
+      const th2r = -th1r * (z1 / z2);
+      const gearPath = (r, z, phase) => {
+        const ra = r + mod, rf = r - 1.25 * mod;
+        const pitch = (2 * Math.PI) / z;
+        const pt = (ang, rad) => `${(Math.cos(ang) * rad).toFixed(1)} ${(Math.sin(ang) * rad).toFixed(1)}`;
+        const pts = [];
+        for (let k = 0; k < z; k++) {
+          const a0 = phase + k * pitch;
+          pts.push(pt(a0 - 0.30 * pitch, rf));
+          pts.push(pt(a0 - 0.22 * pitch, r));
+          pts.push(pt(a0 - 0.15 * pitch, ra));
+          pts.push(pt(a0 + 0.15 * pitch, ra));
+          pts.push(pt(a0 + 0.22 * pitch, r));
+          pts.push(pt(a0 + 0.30 * pitch, rf));
+          pts.push(pt(a0 + 0.5 * pitch, rf));
+        }
+        return "M" + pts.join(" L") + " Z";
+      };
+      let body = "";
+      body += `<g transform="translate(${c1x} ${gearCy}) rotate(${th1.toFixed(2)})">${P(gearPath(r1, z1, 0), "dgm-gear")}</g>`;
+      body += `<g transform="translate(${c2x} ${gearCy}) rotate(${((th2r * 180) / Math.PI).toFixed(2)})">${P(gearPath(r2, z2, Math.PI + Math.PI / z2), "dgm-gear2")}</g>`;
+      body += C(c1x, gearCy, r1, "dgm-ref") + C(c2x, gearCy, r2, "dgm-ref");
+      body += C(c1x, gearCy, 16, "dgm-shaft") + C(c2x, gearCy, 16, "dgm-shaft");
+      body += C(c1x, gearCy, 4, "dgm-node") + C(c2x, gearCy, 4, "dgm-node");
+      body += T(c1x, gearCy + 4, "1", "dgm-label", "middle");
+      body += T(c2x, gearCy + 4, "2", "dgm-label", "middle");
+
+      // Eingriffslinie, Wälzpunkt und wandernde Auflagefläche
+      const px0 = c1x + r1, py0 = gearCy;
+      const rb1 = r1 * Math.cos(alpha), rb2 = r2 * Math.cos(alpha), ra1 = r1 + mod, ra2 = r2 + mod;
+      const pathHalf = (Math.sqrt(ra1 * ra1 - rb1 * rb1) + Math.sqrt(ra2 * ra2 - rb2 * rb2) - (r1 + r2) * Math.sin(alpha)) / 2;
+      const ux = Math.sin(alpha), uy = Math.cos(alpha);
+      const P1 = (2 * Math.PI) / z1;
+      const w = (((th1r + P1 / 2) % P1) + P1) % P1;
+      const s = -pathHalf + (w / P1) * 2 * pathHalf;
+      const kx = px0 + ux * s, ky = py0 + uy * s;
+      body += L(px0 - ux * pathHalf * 1.25, py0 - uy * pathHalf * 1.25, px0 + ux * pathHalf * 1.25, py0 + uy * pathHalf * 1.25, "dgm-guide-warn");
+      body += C(px0, py0, 3.2, "dgm-node");
+      body += T(px0 - 14, py0 - 12, "Wälzpunkt", "dgm-small", "end");
+      const tx = Math.cos(alpha), ty = -Math.sin(alpha);
+      const barHalf = 15;
+      body += `<line x1="${(kx - tx * barHalf).toFixed(1)}" y1="${(ky - ty * barHalf).toFixed(1)}" x2="${(kx + tx * barHalf).toFixed(1)}" y2="${(ky + ty * barHalf).toFixed(1)}" class="dgm-contact"/>`;
+      body += C(kx, ky, 4.5, "dgm-contact-dot");
+      body += L(246, 28, kx, ky - 2, "dgm-guide-warn");
+      body += T(246, 22, "Auflagefläche (Kontakt)", "dgm-num-warn", "middle");
+      body += T(12, 20, "Ritzel z₁ = 12", "dgm-label");
+      body += T(628, 20, "Rad z₂ = 16", "dgm-label", "end");
+      body += T(320, 350, "Ziehen zum Drehen (Maus oder Finger)", "dgm-small", "middle");
+
+      const fazit = `Die Auflagefläche der Zahnflanken liegt auf der Eingriffslinie (Eingriffswinkel $\\alpha=20^\\circ$) und wandert beim Drehen entlang der Strecke um den Wälzpunkt. Das Ritzel ($z_1=12$) und das Rad ($z_2=16$) drehen gegenläufig; die Übersetzung ist $i=z_2/z_1=${nf(z2 / z1, 2)}$.`;
+      return {
+        svg: svg(640, 360, body, "Nahansicht zweier kämmender Zahnräder mit markierter Auflagefläche"),
+        werte: [
+          ["Zähnezahl z₁ / z₂", `${z1} / ${z2}`],
+          ["Übersetzung i", nf(z2 / z1, 2)],
+          ["Eingriffswinkel α", "20°"],
+        ],
+        fazit,
+      };
+    },
+    setup(fig, svgBox, api) {
+      const W = 640, H = 360;
+      const toSvg = (clientX, clientY) => {
+        const s = svgBox.querySelector("svg");
+        if (!s) return null;
+        const r = s.getBoundingClientRect();
+        return { x: ((clientX - r.left) / r.width) * W, y: ((clientY - r.top) / r.height) * H };
+      };
+      let drag = null;
+      svgBox.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        const p = toSvg(e.clientX, e.clientY);
+        if (!p) return;
+        e.preventDefault();
+        try { svgBox.setPointerCapture(e.pointerId); } catch (err) { /* Safari-Fallback */ }
+        const pinion = p.x < 262;
+        const cx = pinion ? 150 : 374;
+        drag = { id: e.pointerId, pinion, cx, ang: Math.atan2(p.y - 180, p.x - cx) };
+        svgBox.classList.add("is-dragging");
+      });
+      svgBox.addEventListener("pointermove", (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        const p = toSvg(e.clientX, e.clientY);
+        if (!p) return;
+        e.preventDefault();
+        const ang = Math.atan2(p.y - 180, p.x - drag.cx);
+        let d = ((ang - drag.ang) * 180) / Math.PI;
+        if (d > 180) d -= 360;
+        if (d < -180) d += 360;
+        drag.ang = ang;
+        gearNahAngle += drag.pinion ? d : -d * (16 / 12);
+        gearNahAngle = ((gearNahAngle % 4320) + 4320) % 4320;
+        api.redrawSvg();
+      });
+      const end = (e) => {
+        if (!drag || drag.id !== e.pointerId) return;
+        drag = null;
+        svgBox.classList.remove("is-dragging");
+      };
+      svgBox.addEventListener("pointerup", end);
+      svgBox.addEventListener("pointercancel", end);
+      svgBox.addEventListener("mousedown", (e) => { if (e.button === 0) e.preventDefault(); });
+      svgBox.addEventListener("selectstart", (e) => e.preventDefault());
+      svgBox.addEventListener("dragstart", (e) => e.preventDefault());
+    },
+  };
+
   /* ================= 10. Bewehrung ================= */
   DIAGRAMS.bewehrung = {
     titel: "Bewehrungsquerschnitt eines Stahlbetonbalkens",
@@ -1275,6 +1493,9 @@
       return `<div class="dgm-layer-row"${slot}><span class="dgm-layer-name">${esc(c.label)}</span>${c.children.map(controlHtml).join("")}</div>`;
     }
     const slot = c.slot ? ` data-slot="${c.slot}"` : "";
+    if (c.typ === "button") {
+      return `<button type="button" class="dgm-btn" data-act="${esc(c.id)}">${esc(c.label)}</button>`;
+    }
     if (c.typ === "select") {
       const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
       return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
@@ -1502,6 +1723,7 @@
       const d = DIAGRAMS[key];
       if (!d) return;
       fig.classList.add("diagramm");
+      if (d.interactive) fig.classList.add("diagramm-interaktiv");
       fig.innerHTML =
         `<figcaption><span class="diagramm-titel">${esc(d.titel)}</span><span class="diagramm-hinweis">${esc(d.beschreibung)}</span></figcaption>` +
         `<div class="diagramm-steuerung">${d.controls.map(controlHtml).join("")}</div>` +
@@ -1544,11 +1766,12 @@
           if (rng && Number.isFinite(parsed)) rng.value = parsed;
         }
       };
+      let animT = 0;
       const update = (ev) => {
         if (ev) syncInputs(ev.target);
         if (ev && d.onInput) d.onInput(ev.target, fig);
         const vals = readVals();
-        const res = d.render(vals);
+        const res = d.render(vals, animT);
         svgBox.innerHTML = res.svg;
         werteBox.innerHTML = res.werte.map(([k, val]) => `<div><span>${esc(k)}</span><strong>${esc(val)}</strong></div>`).join("");
         fazitBox.innerHTML = res.fazit || "";
@@ -1565,6 +1788,38 @@
       });
       fig.addEventListener("input", update);
       update();
+      if (d.anim) {
+        const playBtn = fig.querySelector('[data-act="play"]');
+        let running = false, raf = null, last = 0;
+        const setLabel = () => {
+          if (!playBtn) return;
+          playBtn.textContent = running ? "⏸ Pause" : "▶ Abspielen";
+          playBtn.setAttribute("aria-pressed", running ? "true" : "false");
+        };
+        const step = (now) => {
+          if (!running) return;
+          if (!last) last = now;
+          animT += Math.min(0.05, (now - last) / 1000);
+          last = now;
+          svgBox.innerHTML = d.render(readVals(), animT).svg;
+          raf = requestAnimationFrame(step);
+        };
+        if (playBtn) {
+          playBtn.addEventListener("click", () => {
+            running = !running;
+            last = 0;
+            if (running) raf = requestAnimationFrame(step);
+            else cancelAnimationFrame(raf);
+            setLabel();
+          });
+        }
+        setLabel();
+      }
+      if (d.setup) {
+        d.setup(fig, svgBox, {
+          redrawSvg: () => { svgBox.innerHTML = d.render(readVals(), animT).svg; },
+        });
+      }
     });
   }
 
