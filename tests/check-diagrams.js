@@ -23,8 +23,10 @@ for (const key of defined) {
 }
 
 const glaser = js.slice(js.indexOf("DIAGRAMS.glaser = {"), js.indexOf("DIAGRAMS.statik = {"));
-assert.ok(/yP\(pi\).*dgm-dashed-accent/.test(glaser), "Glaser: Dampfdruckgerade muss gestrichelt sein");
+assert.ok(/pPts\.map\(.*\)\.join\(" L"\), "dgm-dashed-accent"/.test(glaser), "Glaser: Dampfdrucklinie muss gestrichelt sein");
 assert.ok(/L\(462, 158, 490, 158, "dgm-dashed-accent"\)/.test(glaser), "Glaser: Legendenstrich muss gestrichelt sein");
+assert.ok(/id="gl-tau"/.test(glaser) && /dgm-tauarea/.test(glaser) && /Tauwasserzone/.test(glaser), "Glaser: Tauwasserzone muss markiert sein");
+assert.ok(/const zones = \[\];/.test(glaser) && /pAtX\(x\) - psat\(thAtX\(x\)\)/.test(glaser), "Glaser: Tauwasserbereich aus p über p_sat bestimmen");
 assert.ok(/MAX_WALL_LAYERS = (\d+)/.test(js) && Number(js.match(/MAX_WALL_LAYERS = (\d+)/)[1]) > 4, "Mehr als 4 Wandschichten müssen möglich sein");
 assert.ok(/id: "schichten"/.test(js), "Schichtanzahl-Auswahl fehlt");
 assert.ok(/data-in-num=/.test(js) && /inputmode="decimal"/.test(js), "Textfeld für Schichtdicken fehlt");
@@ -53,10 +55,26 @@ assert.ok(/clone\.querySelectorAll\("\[id\]"\)/.test(js) && /zoom-\$\{old\}/.tes
 assert.ok(/e\.key === "Escape"/.test(js), "Escape schließt die Vergrößerung nicht");
 assert.ok(/\.diagramm-zoom\b/.test(css) && /\.diagramm-zoom-btn\b/.test(css), "CSS für Vergrößerung fehlt");
 
-// Getriebe: echte Pfeilspitzen an den Drehrichtungspfeilen
+// Getriebe: echte Pfeilspitzen, kämmende Zähne, kräftige Kraftpfeile
 assert.ok(/const arcArrow = /.test(js) && /<polygon points=/.test(js.slice(js.indexOf("const arcArrow"), js.indexOf("const svg"))), "arcArrow mit Pfeilspitze fehlt");
 const getriebe = js.slice(js.indexOf("DIAGRAMS.getriebe = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
 assert.strictEqual((getriebe.match(/arcArrow\(/g) || []).length, 2, "Getriebe braucht zwei Drehrichtungspfeile");
+assert.ok(/0\.15 \* pitch/.test(getriebe) && /0\.30 \* pitch/.test(getriebe) && /1\.25 \* modPx/.test(getriebe), "Zahnprofil mit schmalerem Kopf und Lücke fehlt");
+assert.ok(/dgm-halo/.test(getriebe) && /dgm-num-warn dgm-tag/.test(getriebe) && /dgm-num dgm-tag/.test(getriebe), "Getriebekräfte brauchen Halo/bessere Lesbarkeit");
+
+// Architektur-Maße unten für die technischen Zeichnungen
+for (const name of ["waermeschutz", "glaser", "statik", "drehen", "passfeder", "getriebe", "bewehrung"]) {
+  const block = js.slice(js.indexOf(`DIAGRAMS.${name} = {`));
+  const next = block.indexOf("DIAGRAMS.", 10);
+  const body = next > 0 ? block.slice(0, next) : block;
+  assert.ok(/dimH\(|dimChain\(|dimV\(/.test(body), `${name}: keine Architektur-Maßlinie`);
+}
+
+// Zoom: Standard 100 %, Einstellung je Grafik getrennt und gespeichert
+assert.ok(/zoomByDiagram\[ui\.key\]/.test(js) && /saveZoom\(zoomUi\.key/.test(js), "Zoomstand muss je Grafik getrennt gespeichert werden");
+assert.ok(/ZOOM_STORE = "zsw-iw-zoom"/.test(js) && /Number\.isFinite\(Number\(z\)\) \? Number\(z\) : 1/.test(js), "Zoom-Standard muss 100 % sein");
+assert.ok(/aria-live="polite">100 %</.test(js), "Zoom-Anzeige muss bei 100 % starten");
+assert.ok(/openZoom\(svgBox\.querySelector\("svg"\), d\.titel, e\.currentTarget, key/.test(js), "Diagrammschlüssel muss an den Zoom übergeben werden");
 
 // Vollständige Anhangstabellen, keine Auszüge
 const iwjs = fs.readFileSync(path.join(root, "assets/tasks-iw.js"), "utf8");
