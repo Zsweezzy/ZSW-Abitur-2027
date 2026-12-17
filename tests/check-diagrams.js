@@ -132,7 +132,9 @@ const glaser = js.slice(js.indexOf("DIAGRAMS.glaser = {"), js.indexOf("DIAGRAMS.
 assert.ok(/pPts\.map\(.*\)\.join\(" L"\), "dgm-dashed-accent"/.test(glaser), "Glaser: Dampfdrucklinie muss gestrichelt sein");
 assert.ok(/L\(462, 158, 490, 158, "dgm-dashed-accent"\)/.test(glaser), "Glaser: Legendenstrich muss gestrichelt sein");
 assert.ok(/id="gl-tau"/.test(glaser) && /dgm-tauarea/.test(glaser) && /Tauwasserzone/.test(glaser), "Glaser: Tauwasserzone muss markiert sein");
-assert.ok(/const zones = \[\];/.test(glaser) && /pAtX\(x\) - psat\(thAtX\(x\)\)/.test(glaser), "Glaser: Tauwasserbereich aus p über p_sat bestimmen");
+assert.ok(/const zones = \[\];/.test(glaser) && /pAtX\(x\) - psatAtX\(x\)/.test(glaser), "Glaser: Tauwasserbereich aus p über p_sat bestimmen");
+assert.ok(glaser.includes("const satPts = [[xs, yP(psat(thSi))]];") && glaser.includes("bounds.forEach((b, i) => satPts.push([xsB[i + 1], yP(b.psat)]));"), "Glaser: p_sat muss linear zwischen den Schichtgrenzen verlaufen");
+assert.ok(!/R\(xa, bandTop/.test(glaser) && !/bandTop \+ bandH \+ 14/.test(glaser), "Glaser: Tauwasserzone darf nicht über der Schicht-Schraffur liegen");
 assert.ok(glaser.includes("const pAtX = (x) => pi + ((pe - pi) * (x - xs)) / (xe - xs);"), "Glaser: p ohne Tau muss vereinfacht linear über die Wanddicke laufen");
 assert.ok(glaser.includes("if (tau) pPts.push([xsB[tau.idx + 1], yP(tau.psat)]);"), "Glaser: p mit Tau muss über die Tauebene geführt werden");
 assert.ok(glaser.includes('tau ? "p mit Tau" : "p ohne Tau"'), "Glaser: Legende muss p mit/ohne Tau unterscheiden");
@@ -149,6 +151,7 @@ const patBlock = js.slice(js.indexOf("const WALL_PATTERNS = {"), js.indexOf("con
 const patKeys = [...patBlock.matchAll(/^\s{4}([a-z]+):\s*\(id\)/gm)].map((m) => m[1]);
 assert.deepStrictEqual(patKeys.sort(), ["alt", "dash", "diag", "dots"], "genau vier Wandmuster erwartet");
 assert.ok(/k === "bremse" \? "dash"/.test(js), "Dampfbremse muss das gestrichelte Muster verwenden");
+assert.ok(/alt: \(id\) => .*<path d="M8 2 C[^"]*Z" class="dgm-hatch-line" fill="none"/.test(patBlock), "Dämmstoffe brauchen die geschwungene 8-Schraffur");
 assert.ok(/fill: `url\(#\$\{opt\.prefix\}-bremse\)`/.test(js), "Dampfbremse-Fläche muss auf ihr Muster zeigen");
 assert.ok(/WALL_PATTERNS\.\[?pat\]?\(/.test(js) || /WALL_PATTERNS\[pat\]\(/.test(js), "Muster müssen über WALL_PATTERNS gewählt werden");
 
