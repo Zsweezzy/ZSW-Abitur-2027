@@ -399,13 +399,13 @@
       const xsB = [xs];
       widths.forEach((w) => xsB.push(xsB[xsB.length - 1] + w));
 
-      const thMin = Math.floor(Math.min(v.te, 0) - 2);
-      const thMax = Math.ceil(v.ti + 2);
-      const yT = 118, yB = 276;
+      // Temperaturbereich exakt von außen bis innen: Wandband füllt die ganze Höhe
+      const thMin = v.te, thMax = v.ti;
+      const yT = 42, yB = 276;
+      const bandTop = yT, bandH = yB - bandTop;
       const yOf = (t) => yB - ((t - thMin) / (thMax - thMin)) * (yB - yT);
 
       // Wandband mit materialeigenem Muster
-      const bandTop = 42, bandH = 56;
       let body = wallDefs("ws", layers, { xsB, widths, bandTop, bandH });
       layers.forEach((l, i) => {
         const w = widths[i];
@@ -426,13 +426,16 @@
       body += T((xe + x1) / 2 + 4, bandTop + bandH / 2 + 4, "außen", "dgm-label", "middle");
 
       // Temperatur-Achse
-      const step = (thMax - thMin) > 24 ? 10 : 5;
-      const firstTick = Math.ceil(thMin / step) * step;
-      for (let t = firstTick; t <= thMax; t += step) {
+      const step = 5;
+      const ticks = [];
+      for (let t = Math.ceil(thMin / step) * step; t <= thMax; t += step) ticks.push(t);
+      if (!ticks.includes(thMin) && ticks[0] - thMin >= 2.5) ticks.unshift(thMin);
+      if (!ticks.includes(thMax) && thMax - ticks[ticks.length - 1] >= 2.5) ticks.push(thMax);
+      ticks.forEach((t) => {
         const y = yOf(t);
         body += L(x0, y, x1, y, "dgm-grid");
         body += T(x0 - 8, y + 3.5, `${t} °C`, "dgm-small", "end");
-      }
+      });
       body += L(x0, yT, x0, yB, "dgm-axis");
       body += L(x0, yB, x1, yB, "dgm-axis");
 
