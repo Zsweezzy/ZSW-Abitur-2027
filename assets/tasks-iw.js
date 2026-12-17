@@ -12,6 +12,16 @@
   };
   const par = (x) => (x < 0 ? `(${x})` : `${x}`);
 
+  /* Amtliche Aufgabennummerierung: a), b), … in Aufgabe und Lösung → 3.1, 3.2, … */
+  function withNumbering(gen, n) {
+    const fix = (s) => s.replace(/(^|[>\n])(\s*)([a-f])\)/g, (m, pre, ws, letter) =>
+      `${pre}${ws}${n}.${letter.charCodeAt(0) - 96}`);
+    return function () {
+      const data = gen();
+      return { aufgabe: fix(data.aufgabe), loesung: fix(data.loesung) };
+    };
+  }
+
   /* =========================================================
      12.1 Baustoff Beton: Stoffraumrechnung
      ========================================================= */
@@ -468,18 +478,26 @@
   /* =========================================================
      13.1 Passfeder: DIN 6885 (Maße), DIN 6892 Methode C
      ========================================================= */
+  /* Vollständige Maßtabelle DIN 6885-1 (hohe Form), Maße in mm. */
   const PASSFEDERN = [
-    { d: 35, b: 10, h: 8, t1: 5.0, range: "30–38" },
-    { d: 41, b: 12, h: 8, t1: 5.0, range: "38–44" },
-    { d: 47, b: 14, h: 9, t1: 5.5, range: "44–50" },
-    { d: 54, b: 16, h: 10, t1: 6.0, range: "50–58" },
-    { d: 62, b: 18, h: 11, t1: 7.0, range: "58–65" },
-    { d: 70, b: 20, h: 12, t1: 7.5, range: "65–75" },
-    { d: 80, b: 22, h: 14, t1: 9.0, range: "75–85" },
-    { d: 90, b: 25, h: 14, t1: 9.0, range: "85–95" },
-    { d: 110, b: 28, h: 16, t1: 10.0, range: "95–110" },
+    { d: 7, b: 2, h: 2, t1: 1.2, t2: 1.0, range: "6–8", lMin: 6, lMax: 20 },
+    { d: 9, b: 3, h: 3, t1: 1.8, t2: 1.4, range: "8–10", lMin: 6, lMax: 36 },
+    { d: 11, b: 4, h: 4, t1: 2.5, t2: 1.8, range: "10–12", lMin: 8, lMax: 45 },
+    { d: 14, b: 5, h: 5, t1: 3.0, t2: 2.3, range: "12–17", lMin: 10, lMax: 56 },
+    { d: 19, b: 6, h: 6, t1: 3.5, t2: 2.8, range: "17–22", lMin: 14, lMax: 70 },
+    { d: 26, b: 8, h: 7, t1: 4.0, t2: 3.3, range: "22–30", lMin: 18, lMax: 90 },
+    { d: 35, b: 10, h: 8, t1: 5.0, t2: 3.3, range: "30–38", lMin: 20, lMax: 110 },
+    { d: 41, b: 12, h: 8, t1: 5.0, t2: 3.3, range: "38–44", lMin: 28, lMax: 140 },
+    { d: 47, b: 14, h: 9, t1: 5.5, t2: 3.8, range: "44–50", lMin: 36, lMax: 160 },
+    { d: 54, b: 16, h: 10, t1: 6.0, t2: 4.3, range: "50–58", lMin: 45, lMax: 180 },
+    { d: 62, b: 18, h: 11, t1: 7.0, t2: 4.4, range: "58–65", lMin: 50, lMax: 200 },
+    { d: 70, b: 20, h: 12, t1: 7.5, t2: 4.9, range: "65–75", lMin: 56, lMax: 220 },
+    { d: 80, b: 22, h: 14, t1: 9.0, t2: 5.4, range: "75–85", lMin: 63, lMax: 250 },
+    { d: 90, b: 25, h: 14, t1: 9.0, t2: 5.4, range: "85–95", lMin: 70, lMax: 280 },
+    { d: 105, b: 28, h: 16, t1: 10.0, t2: 6.4, range: "95–110", lMin: 80, lMax: 320 },
+    { d: 120, b: 32, h: 18, t1: 11.0, t2: 7.4, range: "110–130", lMin: 90, lMax: 360 },
   ];
-  const NENNLAENGEN = [40, 45, 50, 56, 63, 70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220, 250, 280, 320, 360, 400];
+  const NENNLAENGEN = [6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36, 40, 45, 50, 56, 63, 70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220, 250, 280, 320];
   const PASS_MATERIALS = [
     { werk: "E295", re: 275, rm: 470 },
     { werk: "S235JR", re: 235, rm: 360 },
@@ -506,7 +524,7 @@
       phi = i === 1 ? 1 : 0.75;
       pzul = Math.min(passPzul(shaft), passPzul(hub));
       ltrErf = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * i * phi * pzul);
-      lStd = NENNLAENGEN.find((l) => (form === "A" ? l - pf.b : l) >= ltrErf) || 0;
+      lStd = NENNLAENGEN.find((l) => l <= pf.lMax && (form === "A" ? l - pf.b : l) >= ltrErf) || 0;
       okLen = lStd > 0;
     } while (!okLen);
     ltrVor = form === "A" ? lStd - pf.b : lStd;
@@ -515,25 +533,26 @@
     const pHub = passPzul(hub);
     const weak = pShaft <= pHub ? "Welle" : "Nabe";
 
-    const matRows = PASS_MATERIALS.map((m) => `<tr><td class="mid">${m.werk}</td><td class="mid">${m.re === null ? "–" : f(m.re, 0)}</td><td class="mid">${f(m.rm, 0)}</td></tr>`).join("");
-    const tableRows = PASSFEDERN.map((p) => `<tr><td class="mid">${p.range}</td><td class="mid">${p.b}</td><td class="mid">${f(p.h, 0)}</td><td class="mid">${f(p.t1, 1)}</td></tr>`).join("");
+    const matRows = PASS_MATERIALS.map((m) => `<tr><td class="mid">${m.werk}</td><td class="mid">${m.re === null ? "–" : f(m.re, 0)}</td><td class="mid">${f(m.rm, 0)}</td><td class="mid">${m.re === null ? "–" : "1,1…1,5"}</td><td class="mid">${m.re === null ? "1,5…2,0" : "–"}</td></tr>`).join("");
+    const tableRows = PASSFEDERN.map((p) => `<tr><td class="mid">${p.range}</td><td class="mid">${p.b}</td><td class="mid">${f(p.h, 0)}</td><td class="mid">${f(p.t1, 1)}</td><td class="mid">${f(p.t2, 1)}</td><td class="mid">${p.lMin}–${p.lMax}</td></tr>`).join("");
     const formText = form === "A" ? "Form A (mit Rundstirn, $l_{\\mathrm{tr}} = l - b$)" : "Form B (mit geraden Stirnflächen, $l_{\\mathrm{tr}} = l$)";
     const trFormel = form === "A" ? "l-b" : "l";
     const trZahlen = form === "A" ? `${lStd}-${f(pf.b, 0)}` : `${lStd}`;
 
     const aufgabe = `
       <p>Das Drehmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$ soll an einer Welle aus ${shaft.werk} mit Durchmesser $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ über eine hohe Passfeder nach DIN 6885 auf eine Nabe aus ${hub.werk} übertragen werden. Die Verbindung wird nach <strong>DIN 6892 Methode C</strong> dimensioniert. Vorgesehen sind ${i === 1 ? "eine Passfeder ($i=1$, $\\varphi=1$)" : "zwei Passfedern ($i=2$, $\\varphi=0{,}75$)"}; die Passfeder hat die ${formText}.</p>
-      <p><strong>Anhang 1 (Auszug DIN 6885, hohe Form):</strong></p>
+      <p><strong>Anhang 1: Passfedern DIN 6885-1 – hohe Form (Maße in mm):</strong></p>
       <table>
-        <thead><tr><th class="mid">Wellendurchmesser $d$ [mm]</th><th class="mid">$b$ [mm]</th><th class="mid">$h$ [mm]</th><th class="mid">$t_1$ [mm]</th></tr></thead>
+        <thead><tr><th class="mid">Wellen-⌀ $d$ [mm]</th><th class="mid">$b$</th><th class="mid">$h$</th><th class="mid">$t_1$</th><th class="mid">$t_2$</th><th class="mid">Normlänge $l$</th></tr></thead>
         <tbody>${tableRows}</tbody>
       </table>
-      <p><strong>Anhang 2 (Werkstoffkennwerte und Sicherheiten nach DIN 6892 Methode C):</strong></p>
+      <p class="small">Normlängen $l$: 6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36, 40, 45, 50, 56, 63, 70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220, 250, 280, 320 mm. Form A mit Rundstirn ($l_{\\mathrm{tr}}=l-b$), Form B mit geraden Stirnflächen ($l_{\\mathrm{tr}}=l$); Formen C–F mit Schraubenbefestigung.</p>
+      <p><strong>Anhang 2: Werkstoffkennwerte und Sicherheiten nach DIN 6892 Methode C:</strong></p>
       <table>
-        <thead><tr><th class="mid">Werkstoff</th><th class="mid">$R_e$ [N/mm²]</th><th class="mid">$R_m$ [N/mm²]</th></tr></thead>
+        <thead><tr><th class="mid">Werkstoff</th><th class="mid">$R_e$ [N/mm²]</th><th class="mid">$R_m$ [N/mm²]</th><th class="mid">$S_F$ (Stahl/GS)</th><th class="mid">$S_B$ (Grauguss)</th></tr></thead>
         <tbody>${matRows}</tbody>
       </table>
-      <p>Für Stahl gilt $S_F = 1{,}5$, für Gusseisen $S_B = 2{,}0$ (jeweils größte Sicherheit). Bei Stahl ist $p_{\\mathrm{zul}}=\\min(R_e/S_F;\\ R_m/S_B)$, bei Gusseisen $p_{\\mathrm{zul}}=R_m/S_B$.</p>
+      <p>Richtwerte nach DIN 6892: für Stahl/GS $S_F \\approx 1{,}1\\ldots1{,}5$, für Grauguss $S_B \\approx 1{,}5\\ldots2{,}0$ (jeweils größte Sicherheit); bei Stahl ist $p_{\\mathrm{zul}}=\\min(R_e/S_F;\\ R_m/S_B)$, bei Gusseisen $p_{\\mathrm{zul}}=R_m/S_B$. Ausführungsrichtwert $L/d \\approx 1{,}1\\ldots1{,}4$ (Stahl/GS) bzw. $1{,}6\\ldots2{,}1$ (Grauguss).</p>
       <p>a) Ermitteln Sie die zulässige Flächenpressung für Welle und Nabe und bestimmen Sie den maßgebenden Werkstoff.<br>
       b) Ermitteln Sie die Passfedermaße $b$, $h$ und $t_1$ sowie die tragende Höhe $h_{\\mathrm{tr}}$ in der Nabe.<br>
       c) Berechnen Sie die erforderliche tragende Länge $l_{\\mathrm{tr,erf}}$ und wählen Sie eine genormte Passfederlänge $l$.<br>
@@ -568,12 +587,31 @@
   /* =========================================================
      13.1 Wälzlager: äquivalente Belastung und Lebensdauer
      ========================================================= */
-  const LAGER = [
-    { typ: "6205", d: 25, C: 14.0 },
-    { typ: "6206", d: 30, C: 19.3 },
-    { typ: "6207", d: 35, C: 25.5 },
-    { typ: "6208", d: 40, C: 30.7 },
+  /* Rillenkugellager DIN 625-1, Baureihe 62: d, D, B in mm, C und C0 in kN. */
+  const LAGER_ALL = [
+    { typ: "6200", d: 10, D: 30, B: 9, C: 5.1, C0: 2.4 },
+    { typ: "6201", d: 12, D: 32, B: 10, C: 6.8, C0: 3.0 },
+    { typ: "6202", d: 15, D: 35, B: 11, C: 7.6, C0: 3.7 },
+    { typ: "6203", d: 17, D: 40, B: 12, C: 9.6, C0: 4.8 },
+    { typ: "6204", d: 20, D: 47, B: 14, C: 12.8, C0: 6.6 },
+    { typ: "6205", d: 25, D: 52, B: 15, C: 14.0, C0: 7.9 },
+    { typ: "6206", d: 30, D: 62, B: 16, C: 19.5, C0: 11.3 },
+    { typ: "6207", d: 35, D: 72, B: 17, C: 25.7, C0: 15.3 },
+    { typ: "6208", d: 40, D: 80, B: 18, C: 29.5, C0: 18.1 },
+    { typ: "6209", d: 45, D: 85, B: 19, C: 31.2, C0: 20.3 },
+    { typ: "6210", d: 50, D: 90, B: 20, C: 35.0, C0: 23.2 },
+    { typ: "6211", d: 55, D: 100, B: 21, C: 43.4, C0: 29.2 },
+    { typ: "6212", d: 60, D: 110, B: 22, C: 47.8, C0: 32.9 },
+    { typ: "6213", d: 65, D: 120, B: 23, C: 57.2, C0: 40.0 },
+    { typ: "6214", d: 70, D: 125, B: 24, C: 60.8, C0: 44.0 },
+    { typ: "6215", d: 75, D: 130, B: 25, C: 66.1, C0: 49.3 },
+    { typ: "6216", d: 80, D: 140, B: 26, C: 72.7, C0: 53.0 },
+    { typ: "6217", d: 85, D: 150, B: 28, C: 83.2, C0: 63.8 },
+    { typ: "6218", d: 90, D: 160, B: 30, C: 96.0, C0: 71.5 },
+    { typ: "6219", d: 95, D: 170, B: 32, C: 109.0, C0: 82.0 },
+    { typ: "6220", d: 100, D: 180, B: 34, C: 122.0, C0: 92.7 },
   ];
+  const LAGER = LAGER_ALL.filter((l) => ["6205", "6206", "6207", "6208"].includes(l.typ));
 
   function genWaelzlager() {
     const lag = pick(LAGER);
@@ -583,15 +621,16 @@
     const L10 = Math.pow(lag.C / P, 3) * 1e6;
     const L10h = L10 / (60 * n);
     const ok = L10h >= 20000;
-    const tableRows = LAGER.map((l) => `<tr><td class="mid">${l.typ}</td><td class="mid">${l.d}</td><td class="mid">${f(l.C, 1)}</td></tr>`).join("");
+    const tableRows = LAGER_ALL.map((l) => `<tr><td class="mid">${l.typ}</td><td class="mid">${l.d}</td><td class="mid">${l.D}</td><td class="mid">${l.B}</td><td class="mid">${f(l.C, 1)}</td><td class="mid">${f(l.C0, 1)}</td></tr>`).join("");
 
     const aufgabe = `
       <p>Die Welle einer Seilwinde ($n = ${n}\\ \\mathrm{min^{-1}}$) ist in zwei Rillenkugellagern gelagert. Am höher belasteten Lager wirkt eine rein radiale Kraft $F_r = ${f(Fr, 1)}\\ \\mathrm{kN}$; eine Axialkraft tritt nicht auf ($F_a = 0$). Eingebaut werden Rillenkugellager der Baureihe <strong>${lag.typ}</strong> ($d = ${lag.d}\\ \\mathrm{mm}$). Der Hersteller garantiert eine nominelle Lebensdauer von $L_{10h} = 20\\,000\\ \\mathrm{h}$.</p>
-      <p><strong>Anhang (Auszug Rillenkugellager):</strong></p>
+      <p><strong>Anhang: Rillenkugellager DIN 625-1, Baureihe 62 (Maße in mm, Tragzahlen in kN):</strong></p>
       <table>
-        <thead><tr><th class="mid">Baureihe</th><th class="mid">$d$ [mm]</th><th class="mid">$C$ [kN]</th></tr></thead>
+        <thead><tr><th class="mid">Bezeichnung</th><th class="mid">$d$</th><th class="mid">$D$</th><th class="mid">$B$</th><th class="mid">$C$</th><th class="mid">$C_0$</th></tr></thead>
         <tbody>${tableRows}</tbody>
       </table>
+      <p class="small">$C$ = dynamische Tragzahl, $C_0$ = statische Tragzahl.</p>
       <p>a) Ermitteln Sie die dynamisch äquivalente Belastung $P$.<br>
       b) Berechnen Sie die Lebensdauer $L_{10}$ in Millionen Umdrehungen.<br>
       c) Berechnen Sie die Lebensdauer $L_{10h}$ in Stunden.<br>
@@ -751,11 +790,26 @@
     const wzFest = pick(cls.wzOpt);
     const wz = Math.min(wzFest, cls.wzMax);
     const wzGoverns = wzFest <= cls.wzMax + 1e-9 ? "Festigkeit" : "Expositionsklasse";
-    const kRows = [
-      { k: 3.5, F2: 180, F3: 195 },
-      { k: 4.0, F2: 170, F3: 185 },
-      { k: 4.5, F2: 160, F3: 175 },
+    /* Wasseranspruch in kg/m³ nach Regellinie/Größtkorn und Konsistenzklasse. */
+    const WASSER = [
+      { linie: "A", dmax: 8, k: 3.64, F1: 155, F2: 190, F3: 210 },
+      { linie: "B", dmax: 8, k: 2.89, F1: 175, F2: 205, F3: 225 },
+      { linie: "C", dmax: 8, k: 2.27, F1: 200, F2: 230, F3: 250 },
+      { linie: "U", dmax: 8, k: 3.87, F1: null, F2: null, F3: null },
+      { linie: "A", dmax: 16, k: 4.61, F1: 140, F2: 170, F3: 190 },
+      { linie: "B", dmax: 16, k: 3.66, F1: 150, F2: 185, F3: 205 },
+      { linie: "C", dmax: 16, k: 2.75, F1: 185, F2: 215, F3: 235 },
+      { linie: "U", dmax: 16, k: 4.88, F1: null, F2: null, F3: null },
+      { linie: "A", dmax: 32, k: 5.48, F1: 130, F2: 155, F3: 175 },
+      { linie: "B", dmax: 32, k: 4.20, F1: 140, F2: 175, F3: 195 },
+      { linie: "C", dmax: 32, k: 3.30, F1: 165, F2: 200, F3: 220 },
+      { linie: "U", dmax: 32, k: 5.65, F1: null, F2: null, F3: null },
+      { linie: "A", dmax: 63, k: 6.15, F1: 120, F2: 145, F3: 160 },
+      { linie: "B", dmax: 63, k: 4.91, F1: 135, F2: 160, F3: 180 },
+      { linie: "C", dmax: 63, k: 3.72, F1: 145, F2: 180, F3: 200 },
+      { linie: "U", dmax: 63, k: 6.57, F1: null, F2: null, F3: null },
     ];
+    const kRows = WASSER.filter((r) => r.F2 !== null);
     const kr = pick(kRows);
     const kons = pick(["F2", "F3"]);
     const w = kr[kons];
@@ -773,7 +827,8 @@
     const gWet = gDry + waterAgg;
     const V = pick([2.5, 3, 4, 5, 7.5]);
     const fmtK = (x) => f(x, 1);
-    const kTableRows = kRows.map((r) => `<tr><td class="mid">${fmtK(r.k)}</td><td class="mid">${r.F2}</td><td class="mid">${r.F3}</td></tr>`).join("");
+    const wasserZelle = (x) => (x === null ? "–" : `${x}`);
+    const kTableRows = WASSER.map((r) => `<tr><td class="mid">${r.linie}${r.dmax}</td><td class="mid">${fmtK(r.k)}</td><td class="mid">${wasserZelle(r.F1)}</td><td class="mid">${wasserZelle(r.F2)}</td><td class="mid">${wasserZelle(r.F3)}</td></tr>`).join("");
 
     const aufgabe = `
       <p>Für eine Stahlbeton-Bodenplatte der Festigkeitsklasse <strong>${cls.name}</strong> (maßgebende Expositionsklasse ${cls.exp}) werden $${f(V, 1)}\\ \\mathrm{m^3}$ Beton benötigt. Aus den Vorgaben ergeben sich:</p>
@@ -784,11 +839,12 @@
         <li>Konsistenzklasse ${kons}, Körnungsziffer $k = ${f(kr.k, 1)}$, Zement CEM II/A-LL 42,5 N mit $\\rho_z = ${f(rhoZ, 2)}\\ \\mathrm{kg/dm^3}$,</li>
         <li>Gesteinskörnung mit $\\rho_g = ${f(rhoG, 2)}\\ \\mathrm{kg/dm^3}$ und Eigenfeuchte $${f(e, 1)}\\,\\%$, Luftporengehalt $1{,}5\\ \\mathrm{Vol.\\text{-}\\%}$, keine Zusatzstoffe.</li>
       </ul>
-      <p><strong>Anhang: Wasserbedarf $w$ in $\\mathrm{kg/m^3}$ (Richtwerte):</strong></p>
+      <p><strong>Anhang: Wasseranspruch $w$ in $\\mathrm{kg/m^3}$ nach Regellinie, Größtkorn und Konsistenz:</strong></p>
       <table>
-        <thead><tr><th class="mid">Körnungsziffer $k$</th><th class="mid">Konsistenz F2</th><th class="mid">Konsistenz F3</th></tr></thead>
+        <thead><tr><th class="mid">Regellinie / Größtkorn [mm]</th><th class="mid">$k$</th><th class="mid">F1</th><th class="mid">F2</th><th class="mid">F3</th></tr></thead>
         <tbody>${kTableRows}</tbody>
       </table>
+      <p class="small">F1 = weich, F2 = plastisch, F3 = steif; für die Regellinie U sind keine Wasseranspruchswerte tabelliert.</p>
       <p>a) Ermitteln Sie die erforderliche Würfeldruckfestigkeit bei ${lagerung === "trocken" ? "trockener" : "feuchter"} Lagerung und den maßgebenden $w/z$-Wert.<br>
       b) Bestimmen Sie Wasserbedarf und Zementgehalt je $\\mathrm{m^3}$ und prüfen Sie den Mindestzementgehalt.<br>
       c) Berechnen Sie den Gehalt an trockener Gesteinskörnung mit der Stoffraumrechnung.<br>
@@ -889,8 +945,8 @@
     const unbedenklich = mOk && evOk;
 
     const layerRows = layers.map((l) => `<tr><td>${l.name}</td><td class="mid">${f(l.d, 3)}</td><td class="mid">${f(l.lam, 3)}</td><td class="mid">${l.mu}</td></tr>`).join("");
-    const tempSet = [...new Set([thetaI, thetaSi].concat(bounds.map((b) => b.theta), [thetaE]).map((x) => Math.round(x * 10) / 10))].sort((a, b) => a - b);
-    const satRows = tempSet.map((x) => `<tr><td class="mid">${f(x, 1)}</td><td class="mid">${psatPa(x)}</td></tr>`).join("");
+    const satRows = [-20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30]
+      .map((x) => `<tr><td class="mid">${x}</td><td class="mid">${psatPa(x)}</td></tr>`).join("");
     const solRows = bounds.map((b, idx) => `<tr><td>${b.name}</td><td class="mid">${f(layers[idx].R, 3)}</td><td class="mid">${f(dTheta * layers[idx].R / RT, 2)}</td><td class="mid">${f(b.theta, 1)}</td><td class="mid">${b.psat}</td></tr>`).join("");
     const checkRows = checks.map((c) => `<tr><td>${c.name}</td><td class="mid">${f(c.sd, 2)}</td><td class="mid">${f(c.pLine, 0)}</td><td class="mid">${c.psat}</td><td class="mid">${f(c.diff, 0)}</td></tr>`).join("");
 
@@ -902,7 +958,7 @@
       </table>
       <p>Für den Feuchteschutz gelten $R_{si} = 0{,}25\\ \\mathrm{\\frac{m^2K}{W}}$ und $R_{se} = 0{,}04\\ \\mathrm{\\frac{m^2K}{W}}$. Klima in der Tauperiode: innen $\\vartheta_i = 20\\ ^\\circ\\mathrm{C}$, $\\varphi_i = 50\\,\\%$, $p_i = 1168\\ \\mathrm{Pa}$; außen $\\vartheta_e = -5\\ ^\\circ\\mathrm{C}$, $\\varphi_e = 80\\,\\%$, $p_e = 321\\ \\mathrm{Pa}$. Dauer $t = 7{,}776\\cdot10^6\\ \\mathrm{s}$, $\\delta_0 = 2\\cdot10^{-10}\\ \\mathrm{\\frac{kg}{Pa\\cdot s\\cdot m}}$.</p>
       <p>Für die Verdunstungsperiode gilt $p_i = p_e = 1200\\ \\mathrm{Pa}$; der Sättigungsdruck an der Taufläche wird mit $p_c = 1700\\ \\mathrm{Pa}$ angesetzt.</p>
-      <p><strong>Anhang: Wasserdampfsättigungsdruck (Auszug):</strong></p>
+      <p><strong>Anhang: Wasserdampfsättigungsdruck $p_{\\mathrm{sat}}$ in Pa:</strong></p>
       <table>
         <thead><tr><th class="mid">$\\vartheta$ [$^\\circ\\mathrm{C}$]</th><th class="mid">$p_{\\mathrm{sat}}$ [Pa]</th></tr></thead>
         <tbody>${satRows}</tbody>
@@ -963,13 +1019,27 @@
      12.2 Statik: Einzellast + Streckenlast, Durchbiegung
      ========================================================= */
   function genStatikLastmix() {
-    const profiles = [
-      { name: "IPE 240", A: 39.1, I: 3892, W: 324 },
-      { name: "IPE 270", A: 45.9, I: 5790, W: 429 },
-      { name: "IPE 300", A: 53.8, I: 8356, W: 557 },
-      { name: "IPE 330", A: 62.6, I: 11770, W: 713 },
-      { name: "IPE 360", A: 72.7, I: 16270, W: 904 },
+    const IPE_ALL = [
+      { name: "IPE 80", A: 7.64, I: 80.14, W: 20.03 },
+      { name: "IPE 100", A: 10.32, I: 171.0, W: 34.2 },
+      { name: "IPE 120", A: 13.21, I: 317.8, W: 52.96 },
+      { name: "IPE 140", A: 16.43, I: 541.2, W: 77.32 },
+      { name: "IPE 160", A: 20.09, I: 869.3, W: 108.7 },
+      { name: "IPE 180", A: 23.95, I: 1317, W: 146.3 },
+      { name: "IPE 200", A: 28.48, I: 1943, W: 194.3 },
+      { name: "IPE 220", A: 33.37, I: 2772, W: 252.0 },
+      { name: "IPE 240", A: 39.12, I: 3892, W: 324.3 },
+      { name: "IPE 270", A: 45.95, I: 5790, W: 428.9 },
+      { name: "IPE 300", A: 53.81, I: 8356, W: 557.1 },
+      { name: "IPE 330", A: 62.61, I: 11770, W: 713.1 },
+      { name: "IPE 360", A: 72.73, I: 16270, W: 903.6 },
+      { name: "IPE 400", A: 84.46, I: 23130, W: 1156 },
+      { name: "IPE 450", A: 98.82, I: 33740, W: 1500 },
+      { name: "IPE 500", A: 115.52, I: 48200, W: 1928 },
+      { name: "IPE 550", A: 134.42, I: 67120, W: 2441 },
+      { name: "IPE 600", A: 155.98, I: 92080, W: 3069 },
     ];
+    const profiles = IPE_ALL.filter((p) => ["IPE 240", "IPE 270", "IPE 300", "IPE 330", "IPE 360", "IPE 400"].includes(p.name));
     const prof = pick(profiles);
     const L = pick([4.5, 5.0, 5.5, 6.0, 6.5]);
     const g2 = pick([1.5, 2.0, 2.5, 3.0]);
@@ -993,7 +1063,7 @@
     const fGes = fQ + fF;
     const fZul = Lmm / 250;
     const fOk = fGes <= fZul + 1e-9;
-    const profRows = profiles.map((p) => `<tr><td class="mid">${p.name}</td><td class="mid">${f(p.A, 1)}</td><td class="mid">${p.I}</td><td class="mid">${p.W}</td></tr>`).join("");
+    const profRows = IPE_ALL.map((p) => `<tr><td class="mid">${p.name}</td><td class="mid">${f(p.A, 2)}</td><td class="mid">${f(p.I, 2)}</td><td class="mid">${f(p.W, 2)}</td></tr>`).join("");
 
     const aufgabe = `
       <p>Ein Einfeldträger aus Stahl (Baustahl S235JR, $R_e = 235\\ \\mathrm{N/mm^2}$, $E = 210\\,000\\ \\mathrm{N/mm^2}$) wird als <strong>${prof.name}</strong> ausgeführt. Die Stützweite beträgt $l = ${f(L, 1)}\\ \\mathrm{m}$; die Querschnittswerte sind im Anhang angegeben.</p>
@@ -1005,7 +1075,7 @@
         <li>veränderliche Einzellast $F_k = ${f(Fk, 0)}\\ \\mathrm{kN}$ in Feldmitte.</li>
       </ul>
       <p>Es gelten $\\gamma_G = 1{,}35$, $\\gamma_Q = 1{,}50$ und die Sicherheitszahl $\\nu = ${f(nu, 1)}$ gegen Fließen. Für die Durchbiegung ist der Grenzwert $l/250$ einzuhalten.</p>
-      <p><strong>Anhang (Auszug Profiltabelle):</strong></p>
+      <p><strong>Anhang: I-Profile IPE 80 – IPE 600 (Querschnittswerte um die starke Achse $y$):</strong></p>
       <table>
         <thead><tr><th class="mid">Profil</th><th class="mid">$A$ [cm²]</th><th class="mid">$I_y$ [cm⁴]</th><th class="mid">$W_y$ [cm³]</th></tr></thead>
         <tbody>${profRows}</tbody>
@@ -1126,27 +1196,30 @@
       },
       {
         text: "Vertikale Spindel einer Presse: überwiegend axiale Belastung, nur geringe radiale Führung; die Axialkraft soll direkt in das Gehäuse eingeleitet werden.",
-        reihe: "8", art: "Axial-Rillenkugellager",
+        reihe: "5", art: "Axial-Rillenkugellager",
         grund: "Axial-Rillenkugellager nehmen ausschließlich Axialkräfte auf und eignen sich für Druck- und Spindellagerungen; radiale Kräfte müssen von einer separaten Führung aufgenommen werden.",
       },
     ];
     const fCase = pick(faelle);
-    const auswahl = `Für die geschilderte Belastung ist aus den Baureihen 2, 6, 7 und 8 die <strong>Baureihe ${fCase.reihe} (${fCase.art})</strong> am besten geeignet: ${fCase.grund}`;
+    const auswahl = `Für die geschilderte Belastung ist aus den Baureihen 1, 2, 5, 6, 7, 8 und N die <strong>Baureihe ${fCase.reihe} (${fCase.art})</strong> am besten geeignet: ${fCase.grund}`;
     const aufgabe = `
       <p>Eine Welle ist mit zwei Wälzlagern gelagert. Lager A soll die Axialkraft aufnehmen und die Welle axial festlegen; Lager B soll nur Radialkräfte aufnehmen und eine Längenänderung der Welle durch Wärmedehnung ermöglichen.</p>
       <p>Für die Welle gilt folgende Anforderung:</p>
       <p><em>${fCase.text}</em></p>
-      <p><strong>Anhang (Baureihen von Wälzlagern):</strong></p>
+      <p><strong>Anhang: Baureihen von Wälzlagern (DIN 623):</strong></p>
       <table>
         <thead><tr><th class="mid">Baureihe</th><th>Bauart</th><th>Typische Eignung</th></tr></thead>
         <tbody>
+          <tr><td class="mid">1</td><td>Pendelkugellager</td><td>radiale und kleine axiale Belastung, selbstausrichtend</td></tr>
           <tr><td class="mid">2</td><td>Pendelrollenlager</td><td>sehr hohe radiale Belastung, selbstausrichtend</td></tr>
+          <tr><td class="mid">5</td><td>Axial-Rillenkugellager</td><td>ausschließlich axiale Belastung</td></tr>
           <tr><td class="mid">6</td><td>Rillenkugellager</td><td>radiale und kleine axiale Belastung, hohe Drehzahlen</td></tr>
           <tr><td class="mid">7</td><td>Schrägkugellager</td><td>radiale und axiale Belastung, oft paarweise</td></tr>
-          <tr><td class="mid">8</td><td>Axial-Rillenkugellager</td><td>ausschließlich axiale Belastung</td></tr>
+          <tr><td class="mid">8</td><td>Axial-Zylinderrollenlager</td><td>hohe axiale Belastung, steif, nicht radial belastbar</td></tr>
+          <tr><td class="mid">N</td><td>Zylinderrollenlager</td><td>sehr hohe radiale Belastung, nicht axial belastbar (Loslager)</td></tr>
         </tbody>
       </table>
-      <p>a) Wählen Sie aus den Baureihen 2, 6, 7 und 8 eine geeignete Bauart aus und begründen Sie Ihre Wahl.<br>
+      <p>a) Wählen Sie aus den Baureihen 1, 2, 5, 6, 7, 8 und N eine geeignete Bauart aus und begründen Sie Ihre Wahl.<br>
       b) Erläutern Sie die Aufgaben von Loslager und Festlager und ordnen Sie die Lager A und B zu.<br>
       c) Vergleichen Sie Kugel- und Rollenlager hinsichtlich Wälzkörperkontakt, Tragfähigkeit und Drehzahleignung.</p>`;
 
@@ -1211,24 +1284,24 @@
   }
 
   const IW_TASKS = [
-    { id: "iw-1", nr: "IW 1", teil: "IW", typ: "Projektaufgabe", thema: "Baustoff Beton", titel: "Stoffraumrechnung und Wasserzementwert", punkte: "20 Punkte", gen: genStoffraum },
-    { id: "iw-2", nr: "IW 2", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstrom", titel: "Stern- und Dreieckschaltung mit Phasenausfall", punkte: "25 Punkte", gen: genDrehstrom },
-    { id: "iw-3", nr: "IW 3", teil: "IW", typ: "Fertigungsaufgabe", thema: "Drehen", titel: "Schnittdaten und Antriebsleistung beim Drehen", punkte: "25 Punkte", gen: genDrehen },
-    { id: "iw-4", nr: "IW 4", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstromasynchronmotor", titel: "Kenndaten eines Drehstromasynchronmotors", punkte: "20 Punkte", gen: genMotor },
-    { id: "iw-5", nr: "IW 5", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Stahlbeton", titel: "Biegezugbewehrung nach dem kd-Verfahren", punkte: "30 Punkte", gen: genKd },
-    { id: "iw-6", nr: "IW 6", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Zahnradgetriebe", titel: "Geradverzahntes Stirnradgetriebe", punkte: "25 Punkte", gen: genGetriebe },
-    { id: "iw-7", nr: "IW 7", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Welle", titel: "Wellendurchmesser nach der GEH", punkte: "20 Punkte", gen: genWelle },
-    { id: "iw-8", nr: "IW 8", teil: "IW", typ: "Analyseaufgabe", thema: "Wärmeschutz", titel: "R-Wert, U-Wert und Temperaturverlauf", punkte: "25 Punkte", gen: genWaermeschutz },
-    { id: "iw-9", nr: "IW 9", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Passfeder", titel: "Passfeder nach DIN 6892 Methode C", punkte: "25 Punkte", gen: genPassfeder },
-    { id: "iw-10", nr: "IW 10", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Wälzlager", titel: "Lebensdauer eines Rillenkugellagers", punkte: "20 Punkte", gen: genWaelzlager },
-    { id: "iw-11", nr: "IW 11", teil: "IW", typ: "Analyseaufgabe", thema: "Statik", titel: "Einfeldträger: Querkraft, Moment, Biegung", punkte: "25 Punkte", gen: genStatik },
-    { id: "iw-12", nr: "IW 12", teil: "IW", typ: "Analyseaufgabe", thema: "Beton", titel: "Siebversuch, Körnungsziffer und Größtkorn", punkte: "15 Punkte", gen: genSiebversuch },
-    { id: "iw-13", nr: "IW 13", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Beton", titel: "Betonrezeptur mit Eigenfeuchte und Stoffraumrechnung", punkte: "35 Punkte", gen: genBetonRezeptur },
-    { id: "iw-14", nr: "IW 14", teil: "IW", typ: "Analyseaufgabe", thema: "Feuchteschutz", titel: "Glaser-Verfahren: Tau- und Verdunstungswasser", punkte: "35 Punkte", gen: genGlaser },
-    { id: "iw-15", nr: "IW 15", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Statik", titel: "Einfeldträger mit Strecken- und Einzellast", punkte: "30 Punkte", gen: genStatikLastmix },
-    { id: "iw-16", nr: "IW 16", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Torsion", titel: "Vollwelle auf Torsion dimensionieren", punkte: "20 Punkte", gen: genTorsion },
-    { id: "iw-17", nr: "IW 17", teil: "IW", typ: "Analyseaufgabe", thema: "Wälzlager", titel: "Los-/Festlager und Baureihenauswahl", punkte: "20 Punkte", gen: genLagerauswahl },
-    { id: "iw-18", nr: "IW 18", teil: "IW", typ: "Analyseaufgabe", thema: "Feuchteschutz", titel: "Schadensanalyse an Außenwänden", punkte: "15 Punkte", gen: genSchadensanalyse },
+    { id: "iw-1", nr: "Aufgabe 1", teil: "IW", typ: "Projektaufgabe", thema: "Baustoff Beton", titel: "Stoffraumrechnung und Wasserzementwert", punkte: "20 Punkte", gen: withNumbering(genStoffraum, 1) },
+    { id: "iw-2", nr: "Aufgabe 2", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstrom", titel: "Stern- und Dreieckschaltung mit Phasenausfall", punkte: "25 Punkte", gen: withNumbering(genDrehstrom, 2) },
+    { id: "iw-3", nr: "Aufgabe 3", teil: "IW", typ: "Fertigungsaufgabe", thema: "Drehen", titel: "Schnittdaten und Antriebsleistung beim Drehen", punkte: "25 Punkte", gen: withNumbering(genDrehen, 3) },
+    { id: "iw-4", nr: "Aufgabe 4", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstromasynchronmotor", titel: "Kenndaten eines Drehstromasynchronmotors", punkte: "20 Punkte", gen: withNumbering(genMotor, 4) },
+    { id: "iw-5", nr: "Aufgabe 5", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Stahlbeton", titel: "Biegezugbewehrung nach dem kd-Verfahren", punkte: "30 Punkte", gen: withNumbering(genKd, 5) },
+    { id: "iw-6", nr: "Aufgabe 6", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Zahnradgetriebe", titel: "Geradverzahntes Stirnradgetriebe", punkte: "25 Punkte", gen: withNumbering(genGetriebe, 6) },
+    { id: "iw-7", nr: "Aufgabe 7", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Welle", titel: "Wellendurchmesser nach der GEH", punkte: "20 Punkte", gen: withNumbering(genWelle, 7) },
+    { id: "iw-8", nr: "Aufgabe 8", teil: "IW", typ: "Analyseaufgabe", thema: "Wärmeschutz", titel: "R-Wert, U-Wert und Temperaturverlauf", punkte: "25 Punkte", gen: withNumbering(genWaermeschutz, 8) },
+    { id: "iw-9", nr: "Aufgabe 9", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Passfeder", titel: "Passfeder nach DIN 6892 Methode C", punkte: "25 Punkte", gen: withNumbering(genPassfeder, 9) },
+    { id: "iw-10", nr: "Aufgabe 10", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Wälzlager", titel: "Lebensdauer eines Rillenkugellagers", punkte: "20 Punkte", gen: withNumbering(genWaelzlager, 10) },
+    { id: "iw-11", nr: "Aufgabe 11", teil: "IW", typ: "Analyseaufgabe", thema: "Statik", titel: "Einfeldträger: Querkraft, Moment, Biegung", punkte: "25 Punkte", gen: withNumbering(genStatik, 11) },
+    { id: "iw-12", nr: "Aufgabe 12", teil: "IW", typ: "Analyseaufgabe", thema: "Beton", titel: "Siebversuch, Körnungsziffer und Größtkorn", punkte: "15 Punkte", gen: withNumbering(genSiebversuch, 12) },
+    { id: "iw-13", nr: "Aufgabe 13", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Beton", titel: "Betonrezeptur mit Eigenfeuchte und Stoffraumrechnung", punkte: "35 Punkte", gen: withNumbering(genBetonRezeptur, 13) },
+    { id: "iw-14", nr: "Aufgabe 14", teil: "IW", typ: "Analyseaufgabe", thema: "Feuchteschutz", titel: "Glaser-Verfahren: Tau- und Verdunstungswasser", punkte: "35 Punkte", gen: withNumbering(genGlaser, 14) },
+    { id: "iw-15", nr: "Aufgabe 15", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Statik", titel: "Einfeldträger mit Strecken- und Einzellast", punkte: "30 Punkte", gen: withNumbering(genStatikLastmix, 15) },
+    { id: "iw-16", nr: "Aufgabe 16", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Torsion", titel: "Vollwelle auf Torsion dimensionieren", punkte: "20 Punkte", gen: withNumbering(genTorsion, 16) },
+    { id: "iw-17", nr: "Aufgabe 17", teil: "IW", typ: "Analyseaufgabe", thema: "Wälzlager", titel: "Los-/Festlager und Baureihenauswahl", punkte: "20 Punkte", gen: withNumbering(genLagerauswahl, 17) },
+    { id: "iw-18", nr: "Aufgabe 18", teil: "IW", typ: "Analyseaufgabe", thema: "Feuchteschutz", titel: "Schadensanalyse an Außenwänden", punkte: "15 Punkte", gen: withNumbering(genSchadensanalyse, 18) },
   ];
 
   if (typeof module !== "undefined" && module.exports) module.exports = IW_TASKS;
