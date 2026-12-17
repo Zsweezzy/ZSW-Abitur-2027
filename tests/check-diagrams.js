@@ -10,16 +10,55 @@ const js = fs.readFileSync(path.join(root, "assets/diagrams-iw.js"), "utf8");
 const hosted = [...html.matchAll(/data-diagramm="([^"]+)"/g)].map((m) => m[1]);
 const defined = [...js.matchAll(/DIAGRAMS\.([A-Za-z0-9_]+)\s*=\s*\{/g)].map((m) => m[1]);
 
-assert.strictEqual(hosted.length, 10, "10 Diagramm-Hosts erwartet");
+assert.strictEqual(hosted.length, 12, "12 Diagramm-Hosts erwartet");
 assert.strictEqual(new Set(hosted).size, hosted.length, "doppelte data-diagramm-Keys");
 assert.deepStrictEqual([...hosted].sort(), [...defined].sort(), "Hosts und Definitionen müssen übereinstimmen");
+assert.ok(hosted.includes("wechselstrom") && hosted.includes("getriebe_nah"), "Wechselstrom- und Getriebe-Nahansicht-Host fehlen");
 
 for (const key of defined) {
   const block = js.slice(js.indexOf(`DIAGRAMS.${key} = {`));
   const next = block.indexOf("DIAGRAMS.", 10);
   const body = next > 0 ? block.slice(0, next) : block;
-  assert.ok(/render\s*\(v\)/.test(body), `${key}: render(v) fehlt`);
+  assert.ok(/render\s*\(/.test(body), `${key}: render() fehlt`);
   assert.ok(/controls\s*:\s*\[/.test(body), `${key}: controls fehlt`);
+}
+
+// Einphasenwechselstrom: getrenntes Diagramm mit Sinuskurve, Zeigerdiagramm und Abspielen
+const wechselstrom = js.slice(js.indexOf("DIAGRAMS.wechselstrom = {"), js.indexOf("DIAGRAMS.drehstrom = {"));
+assert.ok(/id: "play", typ: "button"/.test(wechselstrom), "Wechselstrom: Abspiel-Knopf fehlt");
+assert.ok(/anim:\s*true/.test(wechselstrom), "Wechselstrom: Animation nicht aktiv");
+assert.ok(/Zeigerdiagramm/.test(wechselstrom) && /dgm-accent/.test(wechselstrom) && /dgm-warn/.test(wechselstrom) && /Math\.sin/.test(wechselstrom), "Wechselstrom: Sinuskurven/Zeiger fehlen");
+assert.ok(/requestAnimationFrame/.test(js) && /cancelAnimationFrame/.test(js), "Animation über requestAnimationFrame fehlt");
+const iwHtml = html;
+assert.ok(/<h2 id="wechselstrom">/.test(iwHtml) && /<h2 id="drehstrom">/.test(iwHtml), "Einphasen- und Dreiphasenwechselstrom müssen eigene Abschnitte haben");
+assert.ok(iwHtml.indexOf('id="wechselstrom"') < iwHtml.indexOf('id="drehstrom"'), "Einphasenwechselstrom muss vor Drehstrom stehen");
+
+// Getriebe-Nahansicht: direkt drehbar (Maus + Finger), markierte Auflagefläche
+const getriebeNah = js.slice(js.indexOf("DIAGRAMS.getriebe_nah = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
+assert.ok(/interactive:\s*true/.test(getriebeNah), "Getriebe-Nahansicht: interaktiv-Schalter fehlt");
+assert.ok(/pointerdown/.test(getriebeNah) && /pointermove/.test(getriebeNah) && /setPointerCapture/.test(getriebeNah), "Getriebe-Nahansicht: Ziehen mit Maus/Finger fehlt");
+assert.ok(/dgm-contact/.test(getriebeNah) && /Auflagefläche/.test(getriebeNah), "Getriebe-Nahansicht: markierte Auflagefläche fehlt");
+assert.ok(/z1 = 12, z2 = 16/.test(getriebeNah) && /z1 \/ z2/.test(getriebeNah), "Getriebe-Nahansicht: Zähnezahlen/Übersetzung fehlen");
+assert.ok(/if \(d\.setup\)/.test(js) && /api\.redrawSvg/.test(js), "Setup-Hook für interaktive Diagramme fehlt");
+
+// Themengruppen und Anker: TOC-Ziele existieren, Gruppenreihenfolge stimmt
+const groups = [...html.matchAll(/<p class="gruppe-titel">([^<]+)<\/p>/g)].map((m) => m[1]);
+assert.deepStrictEqual(groups, ["Baustoffe &amp; Tragwerk", "Elektrotechnik", "Maschinenbau &amp; Fertigung", "Bauphysik"], "Vier Themengruppen erwartet");
+const tocBlock = html.slice(html.indexOf('<aside class="toc"'), html.indexOf("</aside>"));
+const tocTargets = [...tocBlock.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+for (const id of tocTargets) assert.ok(new RegExp(`id="${id}"`).test(html), `TOC-Ziel #${id} fehlt`);
+const sectionIds = [...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
+assert.deepStrictEqual(sectionIds, [
+  "pruefung", "beton", "stahlbeton", "wechselstrom", "drehstrom", "motor",
+  "drehen", "welle", "getriebe", "passfeder-lager", "waermeschutz", "feuchteschutz", "aufgaben", "tipps",
+], "Abschnittsreihenfolge der Themengruppen stimmt nicht");
+let currentSec = 0;
+for (const m of html.matchAll(/<h2 id="[^"]+"><span class="num">Abschnitt (\d+)<\/span>|<h3>(\d+)\.(\d+)/g)) {
+  if (m[1]) { currentSec = Number(m[1]); continue; }
+  assert.strictEqual(Number(m[2]), currentSec, `Unterabschnitt ${m[2]}.${m[3]} passt nicht zu Abschnitt ${currentSec}`);
+}
+for (const [n, id] of [[1, "pruefung"], [14, "tipps"]]) {
+  assert.ok(new RegExp(`<h2 id="${id}"><span class="num">Abschnitt ${n}</span>`).test(html), `Abschnitt ${n} falsch nummeriert`);
 }
 
 const glaser = js.slice(js.indexOf("DIAGRAMS.glaser = {"), js.indexOf("DIAGRAMS.statik = {"));
@@ -62,7 +101,7 @@ assert.ok(/touch-action:\s*none/.test(css) && /cursor:\s*grab/.test(css) && /use
 
 // Getriebe: echte Pfeilspitzen, kämmende Zähne, kräftige Kraftpfeile
 assert.ok(/const arcArrow = /.test(js) && /<polygon points=/.test(js.slice(js.indexOf("const arcArrow"), js.indexOf("const svg"))), "arcArrow mit Pfeilspitze fehlt");
-const getriebe = js.slice(js.indexOf("DIAGRAMS.getriebe = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
+const getriebe = js.slice(js.indexOf("DIAGRAMS.getriebe = {"), js.indexOf("DIAGRAMS.getriebe_nah = {"));
 assert.strictEqual((getriebe.match(/arcArrow\(/g) || []).length, 2, "Getriebe braucht zwei Drehrichtungspfeile");
 assert.ok(/0\.15 \* pitch/.test(getriebe) && /0\.30 \* pitch/.test(getriebe) && /1\.25 \* modPx/.test(getriebe), "Zahnprofil mit schmalerem Kopf und Lücke fehlt");
 assert.ok(/dgm-warn dgm-force/.test(getriebe) && /dgm-ink dgm-force/.test(getriebe), "Getriebekräfte brauchen kräftige Pfeile");
@@ -113,5 +152,14 @@ for (const needle of ["Pendelkugellager", "Axial-Rillenkugellager", "Axial-Zylin
 assert.ok(/>8<\/td><td>Axial-Zylinderrollenlager/.test(html) && !/>8<\/td><td>Axial-Rillenkugellager/.test(html), "Baureihe 8 muss Axial-Zylinderrollenlager sein");
 assert.ok(!/"8", art: "Axial-Rillenkugellager"/.test(iwjs), "Baureihe 8 darf nicht als Axial-Rillenkugellager bezeichnet werden");
 assert.ok(/@media \(max-width: 64rem\)[\s\S]*font-size:\s*1rem/.test(css), "16px-Formularfelder für iPad fehlen");
+
+// Startseite: ein Mathematik-Block mit vier Themen-Reitern, Top-Tabs als Anker
+const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+assert.strictEqual((index.match(/class="fach-einheit"/g) || []).length, 1, "Genau ein Mathematik-Block auf der Startseite");
+assert.strictEqual((index.match(/class="reiter (fertig|bald)"/g) || []).length, 4, "Vier Mathematik-Reiter erwartet");
+const topNav = index.slice(index.indexOf('<nav class="topnav"'), index.indexOf("</nav>"));
+const topTargets = [...topNav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+assert.deepStrictEqual(topTargets, ["mathematik", "ingenieurwissenschaften", "pruefung"], "Top-Tabs müssen auf Startseiten-Anker zeigen");
+for (const id of topTargets) assert.ok(new RegExp(`id="${id}"`).test(index), `Startseiten-Anker #${id} fehlt`);
 
 console.log(`OK: ${hosted.length} Diagramme gehostet und definiert, Feinschliff geprüft.`);
