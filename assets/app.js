@@ -62,6 +62,15 @@
       alle.addEventListener("click", () => hosts.forEach(({ task, host }) => mount(task, host)));
     }
 
+    // Nach dem Rendern der Aufgaben/Formeln zum URL-Anker springen
+    const jumpToHash = () => {
+      if (!location.hash) return;
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView();
+    };
+    requestAnimationFrame(jumpToHash);
+    window.addEventListener("hashchange", jumpToHash);
+
     // Inhaltsverzeichnis: aktuellen Abschnitt hervorheben
     const links = [...document.querySelectorAll(".toc a")];
     const sections = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
