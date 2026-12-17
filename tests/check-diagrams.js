@@ -48,6 +48,9 @@ assert.ok(/onUpdate\(vals, fig\)/.test(wechselstrom) && /syncPhiLabel/.test(js),
 assert.ok(/loadInfo/.test(js) && /coilV/.test(js) && /coilH/.test(js) && /capH/.test(js) && /info\.kind === "coil"/.test(wechselstrom) && /info\.kind === "cap"/.test(wechselstrom), "Wechselstrom: Spule/Kondensator/Widerstand je nach Winkel fehlt");
 assert.ok(/dgm-electron/.test(wechselstrom) && /dgm-wire/.test(wechselstrom) && /voltmeter\(562, gy, 34, Math\.sin\(wT\)\)/.test(wechselstrom), "Wechselstrom: Kabel mit Elektronen oder Voltmeter fehlt");
 assert.ok(/Kabel mit Elektronen/.test(wechselstrom) && /Voltmeter/.test(wechselstrom), "Wechselstrom: Beschriftung Kabel/Voltmeter fehlt");
+assert.ok(/dgm-charge-ball/.test(wechselstrom) && /dgm-field-ball/.test(wechselstrom) && /nCap = Math\.round/.test(wechselstrom) && /curPhase \/ \(2 \* Math\.PI\)/.test(wechselstrom), "Wechselstrom: Kugeln sammeln sich am Kondensator / wandern von der Spule weg fehlt");
+// Doppelklick auf Schieberegler setzt auf Standardwert zurück
+assert.ok(/addEventListener\("dblclick"/.test(js) && /Doppelklick setzt den Standardwert/.test(js) && /rng\.dispatchEvent\(new Event\("input"/.test(js), "Doppelklick-Reset für Schieberegler fehlt");
 // Dreiphasenwechselstrom: Sinuskurven mit U_eff, f, Abspielen und Beschriftungen
 const drehstrom = js.slice(js.indexOf("DIAGRAMS.drehstrom = {"), js.indexOf("DIAGRAMS.drehen = {"));
 assert.ok(/anim:\s*true/.test(drehstrom) && /id: "play", typ: "button"/.test(drehstrom), "Drehstrom: Abspielen fehlt");
@@ -65,7 +68,11 @@ assert.ok(/onUpdate\(vals, fig\)/.test(drehstrom) && /syncPhiLabel/.test(drehstr
 assert.ok(/Math\.cos\(phi\)/.test(drehstrom) && /cosPhi/.test(drehstrom) && /Qtot/.test(drehstrom) && /shifted/.test(drehstrom), "Drehstrom: cos φ/Phasenverschiebung in Strömen, Zeigern und Leistung fehlt");
 assert.ok(/svgFrac\(130, 267, "U", "√3"\)/.test(drehstrom) && !/U\/√3/.test(drehstrom), "Drehstrom: U_Str = U/√3 muss als gestapelter Bruch gezeichnet werden");
 assert.ok(/\\\\frac\{U\}\{\\\\sqrt\{3\}\}/.test(drehstrom) && /\\frac\{U\}\{\\sqrt3\}/.test(html) && !/U\/√3/.test(html), "Drehstrom: U/√3 muss auch in Text/Formel als Bruch erscheinen");
-assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(540, gy2, 34, Math\.sin\(beta\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
+assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(mx, my, 30, Math\.sin\(beta\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
+assert.ok(/dgm-charge-ball/.test(drehstrom) && /dgm-field-ball/.test(drehstrom), "Drehstrom: Ladungs-/Feldkugeln an Kondensator/Spule fehlen");
+// Kurven und Zeigerbild nebeneinander und synchron rotierend (wie beim Einphasen-Diagramm)
+assert.ok(/const cx0 = 100, cx1 = 396, cyc = 452/.test(drehstrom) && /const pcx = 520, pcy = 452, pr = 66/.test(drehstrom), "Drehstrom: Kurven und Zeigerbild müssen nebeneinander stehen");
+assert.ok(/const aU1 = beta;/.test(drehstrom) && /beta - phi \+ off/.test(drehstrom) && /C\(xCur\.toFixed\(1\)/.test(drehstrom), "Drehstrom: Zeigerbild muss synchron mit den Kurven animiert rotieren");
 assert.ok(/\.dgm-gen-ring\b/.test(css) && /\.dgm-gen-coil\b/.test(css) && /\.dgm-gen-n\b/.test(css), "CSS für Generator fehlt");
 assert.ok(/\.dgm-load-sym\b/.test(css) && /\.dgm-wire\b/.test(css) && /\.dgm-electron\b/.test(css) && /\.dgm-meter\b/.test(css) && /\.dgm-meter-needle\b/.test(css) && /\.dgm-phasor-u\b/.test(css), "CSS für Last, Kabel/Elektronen, Voltmeter oder Spannungszeiger fehlt");
 const iwHtml = html;
@@ -77,13 +84,15 @@ const getriebeNah = js.slice(js.indexOf("DIAGRAMS.getriebe_nah = {"), js.indexOf
 assert.ok(/interactive:\s*true/.test(getriebeNah), "Getriebe-Nahansicht: interaktiv-Schalter fehlt");
 assert.ok(/pointerdown/.test(getriebeNah) && /pointermove/.test(getriebeNah) && /setPointerCapture/.test(getriebeNah), "Getriebe-Nahansicht: Ziehen mit Maus/Finger fehlt");
 assert.ok(/Wälzpunkt \(fest\)/.test(getriebeNah) && /Teilkreise berühren sich im festen Wälzpunkt/.test(getriebeNah), "Getriebe-Nahansicht: fester Wälzpunkt fehlt");
-assert.ok(/Eingriffslinie/.test(getriebeNah) && /dgm-action-line/.test(getriebeNah) && /contactPts/.test(getriebeNah) && /dgm-contact-pt/.test(getriebeNah), "Getriebe-Nahansicht: bewegter Kontaktpunkt auf der Eingriffslinie fehlt");
+assert.ok(/Eingriffslinie/.test(getriebeNah) && /dgm-action-line/.test(getriebeNah) && /contactS/.test(getriebeNah) && /dgm-contact-pt/.test(getriebeNah), "Getriebe-Nahansicht: bewegter Kontaktpunkt auf der Eingriffslinie fehlt");
+assert.ok(/Genau ein markierter Kontaktpunkt/.test(getriebeNah) && /const contactS =/.test(getriebeNah) && !/contactPts/.test(getriebeNah), "Getriebe-Nahansicht: es darf nur ein Kontaktpunkt gleichzeitig gezeigt werden");
 assert.ok(/Kontaktpunkt \(bewegt\)/.test(getriebeNah), "Getriebe-Nahansicht: Beschriftung des bewegten Kontaktpunkts fehlt");
 assert.ok(!/Auflagefläche|dgm-guide-warn/.test(getriebeNah) && !/\.dgm-contact\b(?!-pt)/.test(css), "Getriebe-Nahansicht: irreführende Kontaktfläche noch vorhanden");
 assert.ok(/z1 = 12, z2 = 16/.test(getriebeNah) && /z1 \/ z2/.test(getriebeNah), "Getriebe-Nahansicht: Zähnezahlen/Übersetzung fehlen");
 assert.ok(/if \(d\.setup\)/.test(js) && /api\.redrawSvg/.test(js), "Setup-Hook für interaktive Diagramme fehlt");
 assert.ok(/\.dgm-action-line\b/.test(css) && /\.dgm-contact-pt\b/.test(css), "CSS für Eingriffslinie/Kontaktpunkt fehlt");
-assert.ok(/Kontaktpunkt/.test(iwHtml) && /Eingriffslinie/.test(iwHtml), "HTML: bewegter Kontaktpunkt/Eingriffslinie in Abschnitt 9.2 fehlt");
+assert.ok(/\.dgm-charge-ball\b/.test(css) && /\.dgm-field-ball\b/.test(css), "CSS für Ladungs-/Feldkugeln fehlt");
+assert.ok(/Kontaktpunkt/.test(iwHtml) && /Eingriffslinie/.test(iwHtml) && !/zwei Stellen/.test(iwHtml), "HTML: bewegter Kontaktpunkt/Eingriffslinie in Abschnitt 9.2 fehlt");
 
 // Themengruppen und Anker: TOC-Ziele existieren, Gruppenreihenfolge stimmt
 const groups = [...html.matchAll(/<p class="gruppe-titel">([^<]+)<\/p>/g)].map((m) => m[1]);
