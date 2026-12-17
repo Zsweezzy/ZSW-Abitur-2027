@@ -18,8 +18,17 @@
       `${pre}${ws}${n}.${letter.charCodeAt(0) - 96}`);
     return function () {
       const data = gen();
-      return { aufgabe: fix(data.aufgabe), loesung: fix(data.loesung) };
+      const out = { aufgabe: fix(data.aufgabe), loesung: fix(data.loesung) };
+      if (data.aufgabeSach) out.aufgabeSach = fix(data.aufgabeSach);
+      return out;
     };
+  }
+
+  /* Sachbezug: ersetzt den einleitenden Absatz durch die reale Anwendungssituation. */
+  function mitSachbezug(aufgabe, einleitung) {
+    const treffer = aufgabe.match(/^\s*<p>[\s\S]*?<\/p>/);
+    if (!treffer) throw new Error("Sachbezug: einleitender Absatz fehlt");
+    return aufgabe.replace(treffer[0], `\n      ${einleitung}`);
   }
 
   /* =========================================================
@@ -47,6 +56,7 @@
       b) Ermitteln Sie rechnerisch den Gehalt an Gesteinskörnung $g$ für $1\\ \\mathrm{m^3}$ Frischbeton.<br>
       c) Erläutern Sie den Einfluss eines höheren $w/z$-Wertes auf die Betoneigenschaften.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> eines ehemaligen Hochbunkers wird für die neue Stahlbeton-Bodenplatte der Expositionsklasse XC4/XF1 Frischbeton je Kubikmeter hergestellt. Es gilt der zulässige Höchstwert $w/z = 0{,}60$:</p>`);
     const loesung = `
       <h4>a) Wasserzementwert</h4>
       ${d(`\\frac{w}{z}=\\frac{${w}}{${z}}\\approx ${f(wz, 3)}`)}
@@ -64,7 +74,7 @@
       <h4>c) Einfluss des w/z-Wertes</h4>
       <p class="schritt">Ein höherer $w/z$-Wert bedeutet mehr Überschusswasser. Beim Abbinden und Austrocknen bleiben dadurch mehr Kapillarporen zurück: Die <strong>Druckfestigkeit sinkt</strong>, die <strong>Porosität und Durchlässigkeit steigen</strong>. Damit verschlechtern sich der Frost- und Tausalzwiderstand sowie der Widerstand gegen chemische Angriffe (z. B. Karbonatisierung, Chloride). Ein niedriger $w/z$-Wert liefert einen dichteren und dauerhafteren Beton, lässt sich aber schlechter verarbeiten.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -88,6 +98,7 @@
       c) Der Außenleiter L3 fällt aus (Leiterunterbrechung). Zeigen Sie für beide Schaltungen, dass die umgesetzte Leistung auf die Hälfte absinkt.<br>
       d) Erläutern Sie, warum bei symmetrischer Last kein Neutralleiter benötigt wird.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Für die Trocknungskammer bei einer <strong>Bunkerrenovierung</strong> wird eine elektrische Widerstandsheizung aus drei gleichen Heizwiderständen mit $R = ${R}\\ \\Omega$ an das Drehstromnetz mit der Außenleiterspannung $U = 400\\ \\mathrm{V}$ angeschlossen. Die drei Widerstände bilden einen symmetrischen ohmschen Verbraucher.</p>`);
     const loesung = `
       <h4>a) Sternschaltung</h4>
       <p class="schritt">In der Sternschaltung sind Strang- und Außenleiterstrom gleich; die Strangspannung ist um $\\sqrt3$ kleiner als die Außenleiterspannung:</p>
@@ -111,7 +122,7 @@
       <h4>d) Neutralleiter</h4>
       <p class="schritt">Bei symmetrischer Last sind die drei Strangströme gleich groß und um $120^\\circ$ phasenverschoben. Ihre vektorielle Summe ist stets 0, sodass im Neutralleiter kein Strom fließt und auf ihn verzichtet werden kann. Bei unsymmetrischer Last wird er zur Führung des Differenzstroms benötigt.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -149,6 +160,7 @@
       d) den Spanungsquerschnitt $A$ und die Schnittkraft $F_c$,<br>
       e) die Schnittleistung $P_c$ und die erforderliche Antriebsleistung $P_1$.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>In der Instandhaltung einer <strong>Aufzugsanlage</strong> wird die Welle aus S235JR mit Durchmesser $D = ${D}\\ \\mathrm{mm}$ auf $d_1 = ${d1}\\ \\mathrm{mm}$ längs außen gedreht und dabei mit einer HM-Wendeschneidplatte bearbeitet. Gewählt sind:</p>`);
     const loesung = `
       <h4>a) Schnitttiefe</h4>
       ${d(`a_p=\\frac{D-d_1}{2}=\\frac{${D}-${d1}}{2}=${f(ap, 1)}\\ \\mathrm{mm}`)}
@@ -166,7 +178,7 @@
       ${d(`P_1=\\frac{P_c}{\\eta}=\\frac{${f(Pc, 2)}}{${f(eta, 2)}}\\approx ${f(P1, 2)}\\ \\mathrm{kW}`)}
       <p class="schritt">Die Maschine muss mindestens eine Antriebsleistung von etwa $${f(P1, 1)}\\ \\mathrm{kW}$ bereitstellen.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -199,6 +211,7 @@
       d) die synchrone Drehzahl $n_{\\mathrm{s}}$ und den Schlupf $s$,<br>
       e) erläutern Sie, warum der Leistungsfaktor $\\cos\\varphi$ kleiner als 1 ist und welche Folge das für das Netz hat.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Der <strong>Antriebsmotor einer Aufzugsanlage</strong> ist auf seinem Typenschild wie folgt gekennzeichnet:</p>`);
     const loesung = `
       <h4>a) Aufgenommene elektrische Leistung</h4>
       ${d(`P_{\\mathrm{el}}=\\frac{P_{\\mathrm{mech}}}{\\eta}=\\frac{${f(Pmech, 1)}}{${f(eta, 2)}}\\approx ${f(Pel, 2)}\\ \\mathrm{kW}`)}
@@ -215,7 +228,7 @@
       <h4>e) Leistungsfaktor</h4>
       <p class="schritt">Der Motor benötigt ein Magnetfeld zum Aufbau des Drehfelds. Dieses wird über eine induktive <strong>Blindleistung</strong> aufgebracht, die zwischen Netz und Motor pendelt und nicht in mechanische Arbeit umgesetzt wird. Deshalb ist $\\cos\\varphi&lt;1$; der Netzstrom steigt für dieselbe Wirkleistung an ($S=\\sqrt3\\,U\\,I_{\\mathrm{N}}=P/\\cos\\varphi$). Blindleistungskompensation mit Kondensatoren verringert den Strom und die Leitungsverluste.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -283,6 +296,7 @@
       c) Bestimmen Sie den $k_d$-Wert und den erforderlichen Betonstahlquerschnitt $A_{s,\\mathrm{erf}}$ mit dem $k_d$-Verfahren (Betonstahl B 500).<br>
       d) Schlagen Sie eine sinnvolle Bewehrung aus Stäben mit $\\varnothing\\,${ds}\\ \\mathrm{mm}$ vor.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> wird die Decke über dem neuen Eingangsbereich als Stahlbetonbalken (Einfeldträger, Rechteckquerschnitt, $l_{\\mathrm{eff}} = ${f(lEff, 2)}\\ \\mathrm{m}$, Breite $b = ${f(b, 0)}\\ \\mathrm{cm}$, Höhe $h = ${f(h, 0)}\\ \\mathrm{cm}$) aus Beton der Festigkeitsklasse ${cls} hergestellt. Der Beton hat eine Nennbetondeckung $c_{\\mathrm{nom}} = 3{,}5\\ \\mathrm{cm}$; geplant sind Längsstäbe $\\varnothing\\,${ds}\\ \\mathrm{mm}$ und Bügel $\\varnothing\\,${dBu}\\ \\mathrm{mm}$.</p>`);
     const loesung = `
       <h4>a) Lasten und Bemessungsmoment</h4>
       <p class="schritt">Eigengewicht des Stahlbetonbalkens je laufendem Meter:</p>
@@ -312,7 +326,7 @@
       ${d(`n=\\frac{A_{s,\\mathrm{erf}}}{A_1}=\\frac{${f(AsErf, 2)}}{${f(A1, 2)}}\\approx ${f(AsErf / A1, 2)}\\ \\Longrightarrow\\ n=${nBar}\\ \\text{St\\"abe}`)}
       <p class="schritt">Gewählt: $${nBar}\\ \\varnothing\\,${ds}\\ \\mathrm{mm}$ mit $A_{s,\\mathrm{vorh}} = ${f(AsVor, 2)}\\ \\mathrm{cm^2} &gt; A_{s,\\mathrm{erf}} = ${f(AsErf, 2)}\\ \\mathrm{cm^2}$. Die Stäbe müssen in einer Lage mit ausreichendem lichten Abstand (mindestens Stabdurchmesser) und der geforderten Betondeckung angeordnet werden.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -346,6 +360,7 @@
       d) die Tangentialkraft $F_t$ und die Radialkraft $F_r$ am Ritzel,<br>
       e) die Abtriebsleistung $P_2$.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Das <strong>Aufzugsgetriebe</strong> eines Personenaufzugs ist ein einstufiges geradverzahntes Stirnradgetriebe (Eingriffswinkel $\\alpha = 20^\\circ$, Wirkungsgrad $\\eta = ${f(eta, 2)}$) und soll bei einer Antriebsleistung $P_1 = ${f(P1, 1)}\\ \\mathrm{kW}$ und einer Antriebsdrehzahl $n_1 = ${n1}\\ \\mathrm{min^{-1}}$ betrieben werden. Das Ritzel hat $z_1 = ${z1}$ Zähne, das Abtriebsrad $z_2 = ${z2}$ Zähne; der Modul beträgt $m = ${f(m, 1)}\\ \\mathrm{mm}$.</p>`);
     const loesung = `
       <h4>a) Übersetzung und Abtriebsdrehzahl</h4>
       ${d(`i=\\frac{n_1}{n_2}=\\frac{z_2}{z_1}=\\frac{${z2}}{${z1}}\\approx ${f(i, 2)}`)}
@@ -367,7 +382,7 @@
       <h4>e) Abtriebsleistung</h4>
       ${d(`P_2=P_1\\cdot\\eta=${f(P1, 1)}\\cdot ${f(eta, 2)}\\approx ${f(P2, 2)}\\ \\mathrm{kW}`)}`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -392,6 +407,7 @@
       b) Ermitteln Sie das Vergleichsmoment $M_v$ nach der Gestaltänderungsenergiehypothese.<br>
       c) Berechnen Sie den erforderlichen Wellendurchmesser $d$ und wählen Sie einen Normdurchmesser in 5-mm-Stufung.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Die <strong>Antriebswelle eines Aufzugsgetriebes</strong> aus ${mat.name} (Grenzspannung $\\sigma_{\\mathrm{grenz}} = ${mat.R}\\ \\mathrm{N/mm^2}$) wird in einem Querschnitt durch das maximale Biegemoment $M_b = ${f(Mb / 1000, 0)}\\ \\mathrm{Nm}$ und das Torsionsmoment $M_t = ${f(Mt / 1000, 0)}\\ \\mathrm{Nm}$ beansprucht. Es gilt: ${alphaText} ($\\alpha_0 = ${f(alpha, 1)}$). Die Sicherheitszahl beträgt $\\nu = ${f(nu, 1)}$.</p>`);
     const loesung = `
       <h4>a) Zulässige Biegespannung</h4>
       ${d(`\\sigma_{\\mathrm{zul}}=\\frac{\\sigma_{\\mathrm{grenz}}}{\\nu}=\\frac{${mat.R}}{${f(nu, 1)}}=${f(sigZul, 1)}\\ \\mathrm{N/mm^2}`)}
@@ -405,7 +421,7 @@
       <p class="schritt">Gewählter Normdurchmesser: $d = ${dNorm}\\ \\mathrm{mm}$ (nächstgrößere 5-mm-Stufe).</p>
       <p class="schritt">Hinweis: Die Gestaltänderungsenergiehypothese (GEH) berücksichtigt, dass Biegung und Torsion gleichzeitig im Querschnitt wirken; $\\alpha_0$ passt die wechselnde bzw. statische Beanspruchung an.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -447,6 +463,7 @@
       c) Berechnen Sie die Temperatur an der inneren Wandoberfläche und an der Grenzfläche zwischen Kalksandstein und Dämmung.<br>
       d) Begründen Sie, warum Feuchtigkeit in der Dämmung den $U$-Wert verschlechtert.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> wird eine Außenwand des ehemaligen Bunkers von innen nach außen wie folgt aufgebaut und soll die Anforderungen des Wärmeschutzes erfüllen:</p>`);
     const loesung = `
       <h4>a) Widerstände</h4>
       <p class="schritt">Für jede Schicht gilt $R=\\dfrac{d}{\\lambda}$ (Dicke $d$ in m):</p>
@@ -472,7 +489,7 @@
       <h4>d) Feuchtigkeit</h4>
       <p class="schritt">Wasser hat eine deutlich höhere Wärmeleitfähigkeit als Luft bzw. Dämmstoff (ruhende Luft ca. $0{,}026\\ \\mathrm{W/(mK)}$). Feuchtigkeit in den Poren verdrängt die Luft und erhöht damit die Wärmeleitfähigkeit $\\lambda$, also sinkt der Wärmedurchlasswiderstand $R$ und der $U$-Wert steigt. Der Wärmeverlust nimmt zu, und die kälteren Bauteilschichten erhöhen die Gefahr von Tauwasser und Schimmel.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -558,6 +575,7 @@
       c) Berechnen Sie die erforderliche tragende Länge $l_{\\mathrm{tr,erf}}$ und wählen Sie eine genormte Passfederlänge $l$.<br>
       d) Prüfen Sie rechnerisch die vorhandene Flächenpressung.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>In der <strong>Aufzugsmaschine</strong> soll das Drehmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$ an einer Welle aus ${shaft.werk} mit Durchmesser $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ über eine hohe Passfeder nach DIN 6885 auf eine Nabe aus ${hub.werk} übertragen werden. Die Verbindung wird nach <strong>DIN 6892 Methode C</strong> dimensioniert. Vorgesehen sind ${i === 1 ? "eine Passfeder ($i=1$, $\\varphi=1$)" : "zwei Passfedern ($i=2$, $\\varphi=0{,}75$)"}; die Passfeder hat die ${formText}.</p>`);
     const loesung = `
       <h4>a) Zulässige Flächenpressung</h4>
       <p class="schritt">Maßgebend ist grundsätzlich der Werkstoff mit der geringsten zulässigen Flächenpressung:</p>
@@ -581,7 +599,7 @@
       ${d(`p=\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot ${f(ltrVor, 0)}\\cdot ${i}\\cdot ${f(phi, 2)}}\\approx ${f(pVor, 1)}\\ \\mathrm{N/mm^2}`)}
       <p class="schritt">Wegen $p = ${f(pVor, 1)}\\ \\mathrm{N/mm^2} \\le p_{\\mathrm{zul}} = ${f(pzul, 1)}\\ \\mathrm{N/mm^2}$ ist die gewählte Passfeder <strong>ausreichend</strong>. Die Pressung wird nur für den schwächsten Werkstoff nachgewiesen; die Nabe ist bei einer Passfeder in der Regel kritischer als die Welle, weil ihre tragende Höhe $h-t_1$ kleiner ist als $t_1$.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -636,6 +654,7 @@
       c) Berechnen Sie die Lebensdauer $L_{10h}$ in Stunden.<br>
       d) Beurteilen Sie, ob das Lager die Forderung des Herstellers erfüllt.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Die <strong>Treibscheibenwelle einer Aufzugsanlage</strong> ($n = ${n}\\ \\mathrm{min^{-1}}$) ist in zwei Rillenkugellagern gelagert. Am höher belasteten Lager wirkt eine rein radiale Kraft $F_r = ${f(Fr, 1)}\\ \\mathrm{kN}$; eine Axialkraft tritt nicht auf ($F_a = 0$). Eingebaut werden Rillenkugellager der Baureihe <strong>${lag.typ}</strong> ($d = ${lag.d}\\ \\mathrm{mm}$). Der Hersteller garantiert eine nominelle Lebensdauer von $L_{10h} = 20\\,000\\ \\mathrm{h}$.</p>`);
     const loesung = `
       <h4>a) Dynamisch äquivalente Belastung</h4>
       <p class="schritt">Allgemein $P=X\\cdot F_r+Y\\cdot F_a$. Da keine Axialkraft wirkt, gilt $P=F_r$ (Radialfaktor $X=1$, Axialfaktor $Y=0$):</p>
@@ -653,7 +672,7 @@
         : `Wegen $L_{10h} \\approx ${f(L10h, 0)}\\ \\mathrm{h} &lt; 20\\,000\\ \\mathrm{h}$ <strong>erfüllt</strong> das Lager die Forderung des Herstellers <strong>nicht</strong>; es müsste ein Lager mit größerer Tragzahl gewählt werden.`}</p>
       <p class="schritt">Hinweis: $L_{10}$ ist die nominelle Lebensdauer, die von 90 % der Lager erreicht oder überschritten wird.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -681,6 +700,7 @@
       d) Berechnen Sie das axiale Widerstandsmoment $W$ und die maximale Biegespannung $\\sigma_b$.<br>
       e) Prüfen Sie, ob der Querschnitt ausreichend ist.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> wird ein Einfeldträger als Deckenunterzug auf zwei Stützen (Stützweite $l_{\\mathrm{eff}} = ${f(l, 1)}\\ \\mathrm{m}$, Rechteckquerschnitt $b \\times h = ${sec.b}\\ \\mathrm{cm} \\times ${sec.h}\\ \\mathrm{cm}$) eingebaut. Er trägt eine ständige Streckenlast $g_k = ${f(g, 0)}\\ \\mathrm{kN/m}$ und eine veränderliche Streckenlast $q_k = ${f(q, 0)}\\ \\mathrm{kN/m}$. Es gelten $\\gamma_G = 1{,}35$ und $\\gamma_Q = 1{,}50$; die zulässige Biegespannung beträgt $\\sigma_{\\mathrm{b,zul}} = ${sigZul}\\ \\mathrm{N/mm^2}$.</p>`);
     const loesung = `
       <h4>a) Bemessungslast</h4>
       ${d(`e_d=\\gamma_G\\cdot g_k+\\gamma_Q\\cdot q_k=1{,}35\\cdot ${f(g, 0)}+1{,}50\\cdot ${f(q, 0)}=${f(ed, 2)}\\ \\mathrm{\\frac{kN}{m}}`)}
@@ -700,7 +720,7 @@
         ? `Wegen $\\sigma_b = ${f(sigma, 2)}\\ \\mathrm{N/mm^2} \\le \\sigma_{\\mathrm{b,zul}} = ${sigZul}\\ \\mathrm{N/mm^2}$ ist der Querschnitt <strong>ausreichend</strong> (Ausnutzung ${f((sigma / sigZul) * 100, 0)} %).`
         : `Wegen $\\sigma_b = ${f(sigma, 2)}\\ \\mathrm{N/mm^2} &gt; \\sigma_{\\mathrm{b,zul}} = ${sigZul}\\ \\mathrm{N/mm^2}$ ist der Querschnitt <strong>nicht ausreichend</strong>; er muss vergrößert werden.`}</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -755,6 +775,7 @@
       b) Bestimmen Sie das Größtkorn $D_{\\max}$ und prüfen Sie, ob die gelieferte Gesteinskörnung die beiden Forderungen erfüllt.<br>
       c) Ermitteln Sie den Feinkornanteil ($<0{,}25\\ \\mathrm{mm}$) und erläutern Sie die Folgen eines zu hohen Feinkornanteils.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Für die Bodenplatte bei der <strong>Bunkerrenovierung</strong> wird eine grob- bis mittelkörnige Gesteinskörnung geliefert. Das Größtkorn darf $16\\ \\mathrm{mm}$ nicht überschreiten. Gefordert ist eine Körnungsziffer im Bereich $3{,}8 \\le k \\le 4{,}6$.</p>`);
     const loesung = `
       <h4>a) Körnungsziffer</h4>
       <p class="schritt">Die Körnungsziffer ist die Summe aller kumulierten Siebrückstände ab $0{,}25\\ \\mathrm{mm}$, geteilt durch 100:</p>
@@ -767,7 +788,7 @@
       <h4>c) Feinkornanteil</h4>
       <p class="schritt">Der Feinkornanteil entspricht dem Siebdurchgang bei $0{,}25\\ \\mathrm{mm}$: $${f(fein, 0)}\\,\\%$. Ein zu hoher Feinkornanteil erhöht den Wasserbedarf und den Zementleimanteil, begünstigt Schwinden und Rissbildung und verschlechtert die Verarbeitbarkeit bzw. den Deckenschluss. Außerdem kann die Oberfläche bei zu viel Feinanteil zum Absanden oder Bluten neigen.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -851,6 +872,7 @@
       d) Ermitteln Sie das Zugabewasser und die feuchte Gesteinsmasse je $\\mathrm{m^3}$ unter Berücksichtigung der Eigenfeuchte.<br>
       e) Berechnen Sie die benötigten Mengen für $${f(V, 1)}\\ \\mathrm{m^3}$ Beton.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Für die neue Stahlbeton-Bodenplatte bei der <strong>Bunkerrenovierung</strong> der Festigkeitsklasse <strong>${cls.name}</strong> (maßgebende Expositionsklasse ${cls.exp}) werden $${f(V, 1)}\\ \\mathrm{m^3}$ Beton benötigt. Aus den Vorgaben ergeben sich:</p>`);
     const loesung = `
       <h4>a) Erforderliche Festigkeit und w/z-Wert</h4>
       <p class="schritt">Mit Vorhaltemaß ${lagerung === "trocken" ? "und dem Umrechnungsfaktor $0{,}92$ für die Trockenlagerung" : "ohne den Faktor $0{,}92$ (feuchte Lagerung)"}:</p>
@@ -882,7 +904,7 @@
         \\qquad m_{g,\\mathrm{feucht}}=${f(gWet, 1)}\\cdot ${f(V, 1)}\\approx ${f(gWet * V, 0)}\\ \\mathrm{kg}`)}
       <p class="schritt">Für den Mischer sind $${f(z * V, 0)}\\ \\mathrm{kg}$ Zement, $${f(waterAdd * V, 0)}\\ \\mathrm{kg}$ Zugabewasser und $${f(gWet * V, 0)}\\ \\mathrm{kg}$ feuchte Gesteinskörnung vorzusehen.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -969,6 +991,7 @@
       d) Berechnen Sie die Tauwassermasse $m_c$ in der Tauperiode und die Verdunstungsmasse $m_{ev}$ in der Verdunstungsperiode.<br>
       e) Bewerten Sie das Ergebnis und nennen Sie eine bauliche Maßnahme zur Verbesserung.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> wird eine Außenwand von innen nach außen wie folgt aufgebaut und nach dem Glaser-Verfahren feuchteschutztechnisch geprüft:</p>`);
     const loesung = `
       <h4>a) Wärmedurchgangswiderstand und Temperaturverlauf</h4>
       <p class="schritt">Für jede Schicht gilt $R = d/\\lambda$. Mit $R_{si}=0{,}25$ und $R_{se}=0{,}04$:</p>
@@ -1012,7 +1035,7 @@
         : `Die Tauwassermasse $m_c\\approx ${f(mT, 3)}\\ \\mathrm{kg/m^2}$ ${mOk ? "liegt zwar unter dem Grenzwert von $1{,}0\\ \\mathrm{kg/m^2}$" : "überschreitet den Grenzwert von $1{,}0\\ \\mathrm{kg/m^2}$"}, aber die Verdunstungsmenge $m_{ev}\\approx ${f(mEv, 3)}\\ \\mathrm{kg/m^2}$ ist ${evOk ? "mindestens so groß wie" : "kleiner als"} die Tauwassermenge. ${evOk ? "Der Aufbau ist damit unbedenklich." : "Das Wasser kann im Sommer nicht vollständig ausdiffundieren; es reichert sich langfristig an. Der Aufbau ist <strong>nicht unbedenklich</strong>."}`}</p>
       <p class="schritt">Maßnahme: Eine <strong>Dampfbremse/Dampfsperre auf der warmen Innenseite</strong> der Dämmung vermindert den Dampfeintritt; noch günstiger ist die Verlagerung der Dämmung auf die <strong>Außenseite</strong> der Betonwand, sodass die Taufläche in den unkritischen Bereich außerhalb der tragenden Wand wandert. Zusätzlich müssen Wärmebrücken vermieden und regelmäßig gelüftet werden.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -1085,6 +1108,7 @@
       c) Ermitteln Sie die zulässige Biegespannung $\\sigma_{\\mathrm{b,zul}}$ und die maximale Biegespannung $\\sigma_b$; prüfen Sie den Querschnitt.<br>
       d) Berechnen Sie die Durchbiegung in Feldmitte unter den charakteristischen Lasten (ohne Teilsicherheiten) und prüfen Sie $f \\le l/250$.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> wird ein Einfeldträger als Deckenunterzug aus Stahl (Baustahl S235JR, $R_e = 235\\ \\mathrm{N/mm^2}$, $E = 210\\,000\\ \\mathrm{N/mm^2}$) als <strong>${prof.name}</strong> ausgeführt. Die Stützweite beträgt $l = ${f(L, 1)}\\ \\mathrm{m}$; die Querschnittswerte sind im Anhang angegeben.</p>`);
     const loesung = `
       <h4>a) Lasten</h4>
       <p class="schritt">Eigengewicht je Laufmeter aus spezifischem Gewicht und Querschnittsfläche ($1\\ \\mathrm{cm^2}=10^{-4}\\ \\mathrm{m^2}$):</p>
@@ -1120,7 +1144,7 @@
         ? `Wegen $f = ${f(fGes, 2)}\\ \\mathrm{mm} \\le f_{\\mathrm{zul}} = ${f(fZul, 1)}\\ \\mathrm{mm}$ ist auch der Durchbiegungsnachweis <strong>eingehalten</strong>.`
         : `Wegen $f = ${f(fGes, 2)}\\ \\mathrm{mm} &gt; f_{\\mathrm{zul}} = ${f(fZul, 1)}\\ \\mathrm{mm}$ ist der Durchbiegungsnachweis <strong>nicht eingehalten</strong>; das Profil muss größer gewählt oder die Last reduziert werden.`}</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -1153,6 +1177,7 @@
       c) Berechnen Sie die vorhandene Torsionsspannung $\\tau_t$ und prüfen Sie, ob die Welle ausreicht.<br>
       d) Bestimmen Sie den erforderlichen Mindestdurchmesser und wählen Sie einen Normdurchmesser in 5-mm-Stufung.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Die <strong>Antriebswelle einer Aufzugsanlage</strong> aus ${mat.name} (Grenzspannung $\\tau_{\\mathrm{grenz}} = ${mat.tg}\\ \\mathrm{N/mm^2}$) hat den Durchmesser $d = ${f(dW, 0)}\\ \\mathrm{mm}$ und überträgt das Torsionsmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$. Die Sicherheitszahl gegen Fließen beträgt $\\nu = ${f(nu, 1)}$.</p>`);
     const loesung = `
       <h4>a) Zulässige Torsionsspannung</h4>
       ${d(`\\tau_{\\mathrm{zul}}=\\frac{\\tau_{\\mathrm{grenz}}}{\\nu}=\\frac{${mat.tg}}{${f(nu, 1)}}\\approx ${f(tzul, 1)}\\ \\mathrm{N/mm^2}`)}
@@ -1171,7 +1196,7 @@
         =\\sqrt[3]{\\frac{16\\cdot ${f(Mt * 1000, 0)}}{\\pi\\cdot ${f(tzul, 1)}}}\\approx ${f(dReq, 1)}\\ \\mathrm{mm}`)}
       <p class="schritt">Nächstgrößerer Normdurchmesser in 5-mm-Stufung: $d = ${f(dNorm, 0)}\\ \\mathrm{mm}$. ${ok && dW >= dNorm ? `Die vorhandene Welle erfüllt den Nachweis bereits.` : `Mit diesem Durchmesser ist der Torsionsnachweis sicher erfüllt.`}</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -1223,6 +1248,7 @@
       b) Erläutern Sie die Aufgaben von Loslager und Festlager und ordnen Sie die Lager A und B zu.<br>
       c) Vergleichen Sie Kugel- und Rollenlager hinsichtlich Wälzkörperkontakt, Tragfähigkeit und Drehzahleignung.</p>`;
 
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>In der Konstruktionsabteilung eines <strong>Aufzugs- und Fördertechnikherstellers</strong> ist eine Welle mit zwei Wälzlagern gelagert. Lager A soll die Axialkraft aufnehmen und die Welle axial festlegen; Lager B soll nur Radialkräfte aufnehmen und eine Längenänderung der Welle durch Wärmedehnung ermöglichen.</p>`);
     const loesung = `
       <h4>a) Auswahl der Baureihe</h4>
       <p class="schritt">${auswahl}</p>
@@ -1231,7 +1257,7 @@
       <h4>c) Kugel- und Rollenlager</h4>
       <p class="schritt"><strong>Kugellager</strong> haben Punktkontakt zwischen Kugeln und Laufbahnen; daraus ergeben sich geringe Reibung, hohe Drehzahlgrenzen, aber eine begrenztere Tragfähigkeit. <strong>Rollenlager</strong> haben Linienkontakt mit größerer tragender Fläche; sie übertragen höhere radiale (bzw. bei Kegel- und Schrägrollenlagern auch axiale) Lasten, sind aber für sehr hohe Drehzahlen weniger geeignet. Bei stoßartiger Belastung oder Fluchtungsfehlern sind Pendelrollenlager (Baureihe 2) wegen ihrer Selbstausrichtung vorteilhaft.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   /* =========================================================
@@ -1271,6 +1297,7 @@
       a) Nennen Sie die wahrscheinliche Ursache.<br>
       b) Erläutern Sie den Feuchte- bzw. Schadensmechanismus.<br>
       c) Schlagen Sie zwei geeignete Sanierungsmaßnahmen vor.</p>`;
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> und der angrenzenden Altbausanierung begutachtet ein Sachverständiger folgenden <strong>Schadensfall:</strong> ${fCase.text}</p>`);
     const loesung = `
       <h4>a) Ursache</h4>
       <p class="schritt">${fCase.ursache}</p>
@@ -1280,7 +1307,7 @@
       <p class="schritt">${fCase.massnahmen}</p>
       <p class="schritt">Allgemein gilt: Ursache beseitigen (Feuchteeintrag stoppen), Bauteil austrocknen lassen, beschädigte Schichten erneuern und durch eine Verbesserung der Dämmung, Abdichtung und Lüftung dafür sorgen, dass die Oberflächentemperaturen dauerhaft über der Taupunkttemperatur bleiben.</p>`;
 
-    return { aufgabe, loesung };
+    return { aufgabe, aufgabeSach, loesung };
   }
 
   const IW_TASKS = [

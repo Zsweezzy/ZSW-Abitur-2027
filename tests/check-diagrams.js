@@ -219,6 +219,21 @@ assert.ok(/>8<\/td><td>Axial-Zylinderrollenlager/.test(html) && !/>8<\/td><td>Ax
 assert.ok(!/"8", art: "Axial-Rillenkugellager"/.test(iwjs), "Baureihe 8 darf nicht als Axial-Rillenkugellager bezeichnet werden");
 assert.ok(/@media \(max-width: 64rem\)[\s\S]*font-size:\s*1rem/.test(css), "16px-Formularfelder für iPad fehlen");
 
+// Schalter für IW-Sachbezüge: standardmäßig an, seitenweit, im Browser gespeichert
+const app = fs.readFileSync(path.join(root, "assets/app.js"), "utf8");
+assert.ok(/<input type="checkbox" id="sachbezug" checked>/.test(html) && /Sachbezüge anzeigen/.test(html), "Sachbezug-Schalter (Standard an) fehlt");
+assert.ok(/<div class="aufgaben-steuerung no-print">/.test(html) && /id="alle-neu"/.test(html), "Aufgaben-Steuerung mit Neu-Mischen fehlt");
+const otherHtml = ["analysis.html", "matrizen.html", "stochastik.html", "vektoren.html"]
+  .map((f) => fs.readFileSync(path.join(root, "themen", f), "utf8"));
+for (const text of otherHtml) assert.ok(!/id="sachbezug"/.test(text), "Sachbezug-Schalter gehört nur auf die IW-Seite");
+assert.ok(/SACH_KEY = "zsw-iw-sachbezug"/.test(app) && /localStorage\.getItem\(SACH_KEY\)/.test(app) && /localStorage\.setItem\(SACH_KEY/.test(app), "Sachbezug-Einstellung muss im Browser gespeichert werden");
+assert.ok(/sachbezugAktiv = saved !== "0"/.test(app) && /sachToggle\.checked = sachbezugAktiv/.test(app), "Sachbezug muss standardmäßig aktiv sein und gespeicherten Wert laden");
+assert.ok(/data\.aufgabeSach \? data\.aufgabeSach : data\.aufgabe/.test(app), "Aufgabe muss je nach Schalter die Sachbezug-Variante rendern");
+assert.ok(/taskData\.set\(host, data\)/.test(app) && /taskData\.get\(host\)/.test(app) && /paint\(task, host, data\)/.test(app), "Umschalten muss die aktuelle Aufgabe ohne neue Zahlen neu rendern");
+assert.ok(/addEventListener\("click", \(\) => hosts\.forEach\(\(\{ task, host \}\) => mount\(task, host\)\)\)/.test(app) && /data-act="neu"/.test(app), "Neue Zahlen / Alle neu mischen muss die Sachbezug-Variante beibehalten");
+assert.ok(/\.aufgaben-steuerung\s*\{[^}]*display:\s*flex/.test(css) && /\.sachbezug-schalter\s*\{[^}]*display:\s*inline-flex/.test(css), "CSS für Aufgaben-Steuerung/Sachbezug-Schalter fehlt");
+assert.ok(/\.sachbezug-schalter input\s*\{[^}]*accent-color/.test(css), "CSS für die Sachbezug-Checkbox fehlt");
+
 // Startseite: je ein Fach-Block (Mathematik / Ingenieurwissenschaften), Top-Tabs laden die Fachseiten
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const matheBlock = index.slice(index.indexOf('<section class="fach fach-mathe"'), index.indexOf('<section class="fach fach-iw"'));
