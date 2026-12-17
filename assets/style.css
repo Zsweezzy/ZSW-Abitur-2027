@@ -713,8 +713,7 @@ body.zoom-offen { overflow: hidden; }
 /* SVG-Stile */
 .dgm-dim { stroke: var(--ink); stroke-width: .8; fill: none; }
 .dgm-dim-text { font-size: 9.5px; fill: var(--ink); font-variant-numeric: tabular-nums; }
-.dgm-halo { stroke: var(--paper); stroke-width: 5; fill: none; stroke-linecap: round; }
-.dgm-tag { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.dgm-force { stroke-width: 2.4; }
 .dgm-zone-fill { fill: var(--mark); fill-opacity: .18; }
 .dgm-hatch-warn { stroke: var(--mark); stroke-width: 1; opacity: .7; }
 .dgm-tauarea { stroke: var(--mark); stroke-width: 1; stroke-dasharray: 4 3; }

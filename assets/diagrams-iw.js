@@ -1149,16 +1149,15 @@
       // Drehrichtungspfeile: Ritzel im Uhrzeigersinn, Rad gegenläufig
       body += arcArrow(c1, cy, r1 + modPx + 12, -120, -60, 1, "dgm-accent", "dgm-head-accent", 11);
       body += arcArrow(c2, cy, r2 + modPx + 12, -60, -120, 0, "dgm-accent", "dgm-head-accent", 11);
-      // Kräfte im Eingriffspunkt – kräftige Pfeile mit Halo, damit sie auf den Zähnen lesbar bleiben
+      // Kräfte im Eingriffspunkt: kräftige Pfeile, Beschriftung außerhalb der Zähne
       const px = c1 + r1;
       body += C(px, cy, 3.8, "dgm-dot-warn");
-      const ftTop = cy - 46, frRight = px + 58;
-      body += L(px, cy - 4, px, ftTop, "dgm-halo");
-      body += arrow(px, cy - 5, px, ftTop, "dgm-warn", "dgm-head-warn", 10);
-      body += T(px + 7, ftTop + 5, "F_t", "dgm-num-warn dgm-tag", "start");
-      body += L(px + 4, cy, frRight, cy, "dgm-halo");
-      body += arrow(px + 4, cy, frRight, cy, "dgm-ink", "dgm-head-ink", 10);
-      body += T(px + 30, cy - 9, "F_r", "dgm-num dgm-tag", "middle");
+      const ftTop = cy - 52, frRight = px + 60;
+      body += arrow(px, cy - 5, px, ftTop, "dgm-warn dgm-force", "dgm-head-warn", 11);
+      body += T(px, ftTop - 7, "F_t", "dgm-num-warn", "middle");
+      body += arrow(px + 4, cy, frRight, cy, "dgm-ink dgm-force", "dgm-head-ink", 11);
+      body += L(px + 44, cy - 2, px + 44, cy - 5, "dgm-guide");
+      body += T(px + 44, cy - 11, "F_r", "dgm-num", "middle");
       // Achsabstand
       const yA = 272;
       body += L(c1, cy + r1 + modPx + 8, c1, yA + 5, "dgm-guide");
