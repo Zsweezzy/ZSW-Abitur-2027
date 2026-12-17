@@ -65,7 +65,9 @@ assert.ok(/const arcArrow = /.test(js) && /<polygon points=/.test(js.slice(js.in
 const getriebe = js.slice(js.indexOf("DIAGRAMS.getriebe = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
 assert.strictEqual((getriebe.match(/arcArrow\(/g) || []).length, 2, "Getriebe braucht zwei Drehrichtungspfeile");
 assert.ok(/0\.15 \* pitch/.test(getriebe) && /0\.30 \* pitch/.test(getriebe) && /1\.25 \* modPx/.test(getriebe), "Zahnprofil mit schmalerem Kopf und Lücke fehlt");
-assert.ok(/dgm-halo/.test(getriebe) && /dgm-num-warn dgm-tag/.test(getriebe) && /dgm-num dgm-tag/.test(getriebe), "Getriebekräfte brauchen Halo/bessere Lesbarkeit");
+assert.ok(/dgm-warn dgm-force/.test(getriebe) && /dgm-ink dgm-force/.test(getriebe), "Getriebekräfte brauchen kräftige Pfeile");
+assert.ok(!/dgm-halo|dgm-tag/.test(getriebe), "Getriebekräfte dürfen keinen weißen Halo haben");
+assert.ok(/T\(px, ftTop - 7, "F_t"/.test(getriebe) && /L\(px \+ 44, cy - 2, px \+ 44, cy - 5, "dgm-guide"\)/.test(getriebe) && /T\(px \+ 44, cy - 11, "F_r"/.test(getriebe), "F_t/F_r müssen außerhalb der Zähne mit Hilfslinie sitzen");
 
 // Architektur-Maße nur bei Wärmeschutz, Glaser und Statik; dort ohne Einheit/„gesamt“ und mit hochgestellten Nachkommastellen
 assert.ok(/const archNum = /.test(js) && /supDigits = "⁰¹²³⁴⁵⁶⁷⁸⁹"/.test(js), "Hochgestellte Nachkommastellen fehlen");
