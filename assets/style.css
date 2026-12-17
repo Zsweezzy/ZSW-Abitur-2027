@@ -692,6 +692,12 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
   background: #fffdf8;
 }
 .diagramm-zoom-viewport.is-panning { cursor: grabbing; }
+.diagramm-zoom-viewport,
+.diagramm-zoom-viewport * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .diagramm-zoom-viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .diagramm-zoom-stage {
   display: flex;

@@ -57,6 +57,7 @@ assert.ok(/\.diagramm-zoom\b/.test(css) && /\.diagramm-zoom-btn\b/.test(css), "C
 assert.ok(/addEventListener\("wheel"/.test(js) && /passive:\s*false/.test(js), "Mausrad-Zoom fehlt");
 assert.ok(/pointerdown/.test(js) && /pointers\.size === 2/.test(js) && /setPointerCapture/.test(js), "Zwei-Finger-Pinch-Zoom fehlt");
 assert.ok(/e\.pointerType === "mouse" && e\.button !== 0/.test(js) && /classList\.add\("is-panning"\)/.test(js), "Maus-Drag zum Verschieben fehlt");
+assert.ok(/addEventListener\("selectstart"/.test(js) && /addEventListener\("mousedown"/.test(js), "Textauswahl-Sperre beim Ziehen fehlt");
 assert.ok(/touch-action:\s*none/.test(css) && /cursor:\s*grab/.test(css) && /user-select:\s*none/.test(css), "Zoom-Viewport muss eigene Touch-Gesten und Drag-Cursor erlauben");
 
 // Getriebe: echte Pfeilspitzen, kämmende Zähne, kräftige Kraftpfeile
