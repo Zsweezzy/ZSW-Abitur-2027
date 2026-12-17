@@ -76,7 +76,7 @@
       <tbody>
         <tr><td><strong>12.1</strong></td><td>Beton und seine Bestandteile (Zement, Gesteinskörnung, Sieblinie, w/z-Wert, Expositionsklassen, Stoffraumrechnung); Drehstrom (Stern/Dreieck, Leistung, Phasenausfall); Drehen (Arbeitsplan, Schnittdaten, HM)</td></tr>
         <tr><td><strong>12.2</strong></td><td>Drehstromasynchronmotor; Stahlbeton und kd-Verfahren; Lasten, Querkraft- und Momentenlinien; Biegung, Torsion, Welle (GEH); Stirnradgetriebe</td></tr>
-        <tr><td><strong>13.1</strong></td><td>Wärmeschutz (R, U, Temperaturverlauf); Feuchteschutz und Glaser-Diagramm; Passfeder nach DIN 6882/6885; Wälzlager (Lageranordnung, äquivalente Belastung, Lebensdauer)</td></tr>
+        <tr><td><strong>13.1</strong></td><td>Wärmeschutz (R, U, Temperaturverlauf); Feuchteschutz und Glaser-Diagramm; Passfeder nach DIN 6892 Methode C (Maße DIN 6885); Wälzlager (Lageranordnung, äquivalente Belastung, Lebensdauer)</td></tr>
       </tbody>
     </table>
 
@@ -96,8 +96,9 @@
     <h3>2.1 Bestandteile und Zement</h3>
     <p>Beton besteht aus <strong>Zement</strong> (Bindemittel), <strong>Gesteinskörnung</strong> (Zuschlag), <strong>Zugabewasser</strong> und ggf. Zusatzmitteln bzw. Zusatzstoffen. Zement härtet <em>hydraulisch</em>, also auch unter Wasser, durch die Reaktion von Zementklinker mit Wasser.</p>
     <ul>
-      <li><strong>Zementarten:</strong> CEM I (Portlandzement), CEM II (Portlandkompositzement), CEM III (Hochofenzement) usw.</li>
-      <li><strong>Festigkeitsklassen:</strong> z. B. 32,5 N, 42,5 N, 42,5 R, 52,5 N. Die Zahl ist die Normfestigkeit in N/mm² nach 28 Tagen; <strong>R</strong> = Rapid (schnelles Erhärten), <strong>N</strong> = Normal.</li>
+      <li><strong>Zementarten:</strong> CEM I (Portlandzement), CEM II (Portlandkompositzement, z. B. CEM II/A-LL mit Kalkstein), CEM III (Hochofenzement) usw.</li>
+      <li><strong>Zementklassen und Festigkeitsklassen:</strong> z. B. CEM II/A-LL 42,5 N. Die Zahl 32,5 / 42,5 / 52,5 ist die Normfestigkeit in N/mm² nach 28 Tagen; <strong>R</strong> = Rapid (schnelles Erhärten), <strong>N</strong> = Normal.</li>
+      <li>Typische Reindichten: CEM I ≈ 3,1 kg/dm³, CEM II ≈ 3,0 kg/dm³, CEM III ≈ 2,9 kg/dm³ – der genaue Wert steht in der Aufgabe bzw. im Anhang.</li>
       <li>Die Festigkeit des Betons wird über die Druckfestigkeit an Würfeln ($150\ \mathrm{mm}$) bestimmt.</li>
     </ul>
 
@@ -105,9 +106,11 @@
     <p>Die <strong>Sieblinie</strong> zeigt die Kornzusammensetzung der Gesteinskörnung: Für jede Siebgröße wird der Rückstand bestimmt und die Summe der Rückstände in Prozent aufgetragen. Die <strong>Körnungsziffer</strong> $k$ ist ein Maß für die Feinheit:</p>
     $$k=\frac{\sum\text{aller Rückstände ab }0{,}25\ \mathrm{mm}}{100}.$$
     <ul>
-      <li>Die Regelsieblinien heißen A (fein), B (mitten) und C (grob). Gängige Bereiche sind A/B bzw. B/C.</li>
-      <li>Aus $k$ und der geforderten <strong>Konsistenzklasse</strong> (z. B. F2 = plastisch, F3 = weich) folgt der Wasserbedarf $w$ je Kubikmeter Beton aus der Tabelle.</li>
-      <li>Das Größtkorn $D_{\max}$ begrenzt die Korngröße (z. B. 16 mm bei dünnen Bauteilen und engen Bewehrungsabständen).</li>
+      <li><strong>Siebversuch:</strong> Getrocknete Gesteinskörnung wird auf genormten Sieben (z. B. 0,25 / 0,5 / 1 / 2 / 4 / 8 / 16 / 31,5 / 63 mm) gesiebt, die Rückstände je Sieb werden gewogen. Die kumulierten Rückstände werden aufaddiert; der Siebdurchgang ist $100\,\% -$ kumulierter Rückstand. Die Durchgangswerte werden über der Sieblochweite aufgetragen und mit den Regelsieblinien verglichen.</li>
+      <li>Die Regelsieblinien heißen A (fein), B (mitten) und C (grob). Günstig ist ein Verlauf im Bereich A/B bis B/C (z. B. A/B16 mit $k\approx 3{,}75$).</li>
+      <li>Das <strong>Größtkorn</strong> $D_{\max}$ ist die kleinste Siebgröße, bei der der Siebdurchgang $100\,\%$ beträgt. Es begrenzt die Korngröße (z. B. 16 mm bei dünnen Bauteilen und engen Bewehrungsabständen).</li>
+      <li>Aus $k$ und der geforderten <strong>Konsistenzklasse</strong> (z. B. F2 = plastisch, F3 = weich) folgt der Wasserbedarf $w$ je Kubikmeter Beton aus der Tabelle (Richtwerte: F2/F3 bei $k=4{,}0$ etwa 170/185 kg/m³).</li>
+      <li>Ein zu hoher Feinkornanteil ($<0{,}25\ \mathrm{mm}$) erhöht den Wasser- und Zementleimbedarf, begünstigt Schwinden und Rissbildung und kann zu Absanden oder Bluten führen.</li>
     </ul>
 
     <h3>2.3 Wasserzementwert und Festigkeit</h3>
@@ -121,13 +124,14 @@
 
     <div class="merk">
       <h4>Mindestdruckfestigkeit und Vorhaltemaß</h4>
-      <p>Der Beton muss die charakteristische Dadruckfestigkeit $f_{ck}$ mit einem <strong>Vorhaltemaß</strong> $v$ (bei Erstprüfung 6 bis 12 N/mm²) überschreiten:</p>
+      <p>Der Beton muss die charakteristische Druckfestigkeit $f_{ck,\mathrm{cube}}$ mit einem <strong>Vorhaltemaß</strong> $v$ (bei Erstprüfung 6 bis 12 N/mm²) überschreiten:</p>
       $$f_{cm}=f_{ck}+v.$$
-      <p>Bei der Probenlagerung (7 Tage Wasser, 21 Tage trocken) gilt für den Laborwert:</p>
+      <p>Die Probenlagerung entscheidet über den Umrechnungsfaktor. Bei <strong>trockener Lagerung</strong> (7 Tage Wasser, 21 Tage trocken) gilt nach Formelsammlung:</p>
       $$f_{c,\mathrm{cube}}=0{,}92\cdot f_{c,\mathrm{dry,cube}}
         \quad\Longrightarrow\quad
-        f_{c,\mathrm{dry,cube}}\ge\frac{f_{ck}+v}{0{,}92}.$$
-      <p>Den so ermittelten Wert $f_{c,\mathrm{dry,cube}}$ sucht man auf der Walz-Kurve und liest den zulässigen $w/z$-Wert ab. Beispiel: C30/37 mit $v=8\ \mathrm{N/mm^2}$ und Lagerung nach oben: $f_{c,\mathrm{dry,cube}} \ge (37+8)/0{,}92 = 48{,}9\ \mathrm{N/mm^2}$, gewählt 49 N/mm².</p>
+        f_{c,\mathrm{dry,cube}}\ge\frac{f_{ck,\mathrm{cube}}+v}{0{,}92}.$$
+      <p>Bei <strong>feuchter Lagerung</strong> (28 Tage Wasser) entfällt der Faktor $0{,}92$: $f_{c,\mathrm{feucht,cube}}=f_{c,\mathrm{cube}}\ge f_{ck,\mathrm{cube}}+v$.</p>
+      <p>Den so ermittelten Wert sucht man auf der Walz-Kurve und liest den zulässigen $w/z$-Wert ab. Beispiel: C30/37 mit $v=8\ \mathrm{N/mm^2}$ und Trockenlagerung: $f_{c,\mathrm{dry,cube}} \ge (37+8)/0{,}92 = 48{,}9\ \mathrm{N/mm^2}$, gewählt 49 N/mm².</p>
     </div>
 
     <h3>2.4 Expositionsklassen</h3>
@@ -162,7 +166,11 @@
     <p>Typische Dichten: $\rho_z \approx 3{,}0$ bis $3{,}1\ \mathrm{kg/dm^3}$, $\rho_f \approx 2{,}3\ \mathrm{kg/dm^3}$ (Flugasche), $\rho_g \approx 2{,}6\ \mathrm{kg/dm^3}$.</p>
 
     <div class="hinweis">
-      <strong>Eigenfeuchte der Gesteinskörnung:</strong> Enthält die Gesteinskörnung Wasser, muss dieses von der Zugabewassermenge abgezogen werden (es zählt zum Gesamtwasser $w$). Die feuchte Gesteinsmasse wird entsprechend $g_{\mathrm{feucht}}=g\cdot(1+\frac{\text{Eigenfeuchte}}{100})$ erhöht.
+      <strong>Eigenfeuchte der Gesteinskörnung:</strong> Die Eigenfeuchte $e$ wird auf die trockene Gesteinsmasse bezogen. Das im Gestein enthaltene Wasser zählt zum Gesamtwasser $w$ und wird vom Zugabewasser abgezogen:
+      $$w_{\mathrm{Gestein}}=g\cdot\frac{e}{100},\qquad
+        w_{\mathrm{Zugabe}}=w-w_{\mathrm{Gestein}},\qquad
+        g_{\mathrm{feucht}}=g\cdot\left(1+\frac{e}{100}\right).$$
+      Beim Mischen werden also $g_{\mathrm{feucht}}$ kg feuchte Gesteinskörnung und nur $w_{\mathrm{Zugabe}}$ kg Wasser je m³ zugegeben.
     </div>
 
     <h3>2.6 Ablauf der Betonzusammensetzung (Erstprüfung)</h3>
@@ -292,11 +300,22 @@
     <h3>6.2 Lasten und Schnittgrößen</h3>
     <p>Charakteristische Lasten werden mit Teilsicherheitsbeiwerten zum Bemessungswert kombiniert:</p>
     $$e_d=\gamma_G\cdot g_k+\gamma_Q\cdot q_k,\qquad \gamma_G=1{,}35,\quad \gamma_Q=1{,}50.$$
-    <p>Für einen Einfeldträger mit konstanter Streckenlast $e_d$ und Stützweite $l_{\mathrm{eff}}$:</p>
-    $$A=B=\frac{e_d\cdot l_{\mathrm{eff}}}{2},\qquad
-      M_{\max}=\frac{e_d\cdot l_{\mathrm{eff}}^2}{8},\qquad
-      Q_{\max}=\frac{e_d\cdot l_{\mathrm{eff}}}{2}.$$
-    <p>Die Querkraftlinie ist konstant (Sprung am Auflager), die Momentenlinie eine Parabel mit dem Größtwert in Feldmitte.</p>
+    <p>Umrechnung des spezifischen Gewichts in eine Streckenlast: $g_k=\gamma\cdot A$ (mit $\gamma$ in kN/m³ und $A$ in m², z. B. Stahl $\gamma=78{,}5\ \mathrm{kN/m^3}$; $1\ \mathrm{cm^2}=10^{-4}\ \mathrm{m^2}$).</p>
+    <p>Für einen Einfeldträger mit konstanter Streckenlast $e_d$ und Stützweite $l$:</p>
+    $$A=B=\frac{e_d\cdot l}{2},\qquad
+      M_{\max}=\frac{e_d\cdot l^2}{8},\qquad
+      Q_{\max}=\frac{e_d\cdot l}{2}.$$
+    <p>Für eine Einzellast $F_d$ in Feldmitte gilt entsprechend:</p>
+    $$A=B=\frac{F_d}{2},\qquad
+      M_{\max}=\frac{F_d\cdot l}{4},\qquad
+      Q_{\max}=\frac{F_d}{2}.$$
+    <p>Bei Überlagerung von Strecken- und Einzellast werden die Schnittgrößen addiert, z. B. in Feldmitte:</p>
+    $$M_{\max}=\frac{e_d\cdot l^2}{8}+\frac{F_d\cdot l}{4}.$$
+    <ul>
+      <li><strong>Querkraftlinie:</strong> springt am Auflager um $A$, fällt bei Streckenlast linear um $e_d$ je Meter, springt an einer Einzellast um $F_d$ und endet am rechten Auflager bei $-B$.</li>
+      <li><strong>Momentenlinie:</strong> bei reiner Streckenlast eine Parabel mit Größtwert in Feldmitte; bei Einzellast zwei Geraden mit Knick unter der Last. Der Größtwert liegt dort, wo $Q=0$ ist.</li>
+      <li><strong>Biegespannung:</strong> $\sigma_b=M_b/W$ mit dem axialen Widerstandsmoment $W$ (z. B. Profiltabelle $W_y$ in cm³). Zulässige Spannung $\sigma_{\mathrm{b,zul}}=R_e/\nu$.</li>
+    </ul>
 
     <h3>6.3 Biegezugbewehrung mit dem kd-Verfahren</h3>
     <p>Das $k_d$-Verfahren ist ein überschlägiges Bemessungsverfahren für Rechteckquerschnitte. Mit $d$ in cm, $M_{\mathrm{Ed}}$ in kNm und $b$ in m:</p>
@@ -391,6 +410,17 @@
     </div>
     <p>Der berechnete Mindestdurchmesser wird auf einen Normdurchmesser aufgerundet.</p>
 
+    <h3>7.3 Durchbiegung eines Einfeldträgers</h3>
+    <p>Für die Gebrauchstauglichkeit werden die charakteristischen Lasten ohne Teilsicherheitsbeiwerte angesetzt. Die Durchbiegung in Feldmitte setzt sich aus Strecken- und Einzellast zusammen:</p>
+    $$f_q=\frac{5\cdot q\cdot l^4}{384\cdot E\cdot I},\qquad
+      f_F=\frac{F\cdot l^3}{48\cdot E\cdot I},\qquad
+      f=f_q+f_F\le f_{\mathrm{zul}}.$$
+    <ul>
+      <li>Einheiten: $q$ in N/mm (Zahlenwert wie kN/m), $F$ in N, $l$ und $f$ in mm, $E$ in N/mm², $I$ in mm⁴ ($1\ \mathrm{cm^4}=10^4\ \mathrm{mm^4}$). Für Stahl gilt $E=210\,000\ \mathrm{N/mm^2}$.</li>
+      <li>Häufiger Grenzwert: $f_{\mathrm{zul}}=l/250$ (Wohnungsbau/üblicher Hochbau).</li>
+      <li>Die Durchbiegung wächst mit der vierten Potenz der Stützweite; deshalb ist bei großen Spannweiten meist die Durchbiegung und nicht die Biegespannung maßgebend.</li>
+    </ul>
+
     <!-- ================= 8 GETRIEBE ================= -->
     <h2 id="getriebe"><span class="num">Abschnitt 8</span>Zahnradgetriebe (12.2)</h2>
 
@@ -417,6 +447,7 @@
       <li>Ein Getriebe besteht aus Gehäuse, Wellen, Lagern, Zahnrädern und Dichtungen; die Welle eines Ritzels ist das <strong>treibende Rad</strong>, das größere Rad das <strong>getriebene Rad</strong>.</li>
       <li>Die Tangentialkraft $F_t$ wirkt senkrecht zur Verbindungslinie der Wellenmittelpunkte und erzeugt das Drehmoment; die Radialkraft $F_r$ belastet die Lager zusätzlich.</li>
       <li>Für die Dimensionierung ist der Kraftfluss von der Antriebswelle bis zur Abtriebswelle samt Lagerreaktionen zu verfolgen.</li>
+      <li>Bei Schrägverzahnung wirkt zusätzlich eine Axialkraft $F_a=F_t\cdot\tan\beta$ (β = Schrägungswinkel); dann bilden $F_t$, $F_r$ und $F_a$ ein räumliches Kräftesystem, das von Fest- und Loslager aufgenommen werden muss.</li>
     </ul>
 
     <!-- ================= 9 WAERMESCHUTZ ================= -->
@@ -468,9 +499,18 @@
     <h3>10.2 Glaserverfahren</h3>
     <p>Das Glaser-Diagramm prüft, ob in einer Außenwand Tauwasser entsteht. Dazu werden der Temperaturverlauf und die Sättigungsdruckkurve $p_{\mathrm{sat}}(\vartheta)$ sowie der Verlauf des Dampfteildrucks über die Schichten aufgetragen. Der Dampfteildruck fällt in jeder Schicht umso steiler ab, je größer ihr $s_d$ ist.</p>
     <ul>
-      <li>Übersteigt der Dampfteildruck die Sättigungskurve, kondensiert Wasser: Im <strong>Taubereich</strong> wird der Dampfdruck auf $p_{\mathrm{sat}}$ begrenzt; die Lage des Taubereichs ergibt sich aus $s_{d,c}$ (innen bis zur Tautsche) bzw. $s_{d,T}-s_{d,c}$ (Tautsche bis außen).</li>
-      <li>Diffusionsstrom: $g=\delta\cdot\dfrac{\Delta p}{s_d}$ mit $\delta=2\cdot10^{-10}\ \mathrm{\frac{kg}{Pa\cdot s\cdot m}}$.</li>
-      <li>Tauwassermasse in der Tauperiode und Verdunstungsmasse in der Verdunstungsperiode: $m=g\cdot t$ mit $t=7{,}776\cdot10^6\ \mathrm{s}$ (90 Tage).</li>
+      <li>Übersteigt der Dampfteildruck die Sättigungskurve, kondensiert Wasser: Im <strong>Taubereich</strong> wird der Dampfdruck auf $p_{\mathrm{sat}}$ begrenzt; die Lage des Taubereichs ergibt sich aus $s_{d,c}$ (innen bis zur Taufläche) bzw. $s_{d,T}-s_{d,c}$ (Taufläche bis außen).</li>
+      <li>Diffusionsstrom: $g=\delta_0\cdot\dfrac{\Delta p}{s_d}$ mit $\delta_0=2\cdot10^{-10}\ \mathrm{\frac{kg}{Pa\cdot s\cdot m}}$.</li>
+    </ul>
+    <p><strong>Tauperiode (Winter):</strong> Mit $p_c=p_{\mathrm{sat}}(\vartheta_c)$ an der Taufläche gilt</p>
+    $$g_c=\delta_0\left(\frac{p_i-p_c}{s_{d,c}}-\frac{p_c-p_e}{s_{d,T}-s_{d,c}}\right),\qquad
+      m_c=g_c\cdot t_T.$$
+    <p><strong>Verdunstungsperiode (Sommer):</strong> Mit $p_i=p_e=1200\ \mathrm{Pa}$ und $p_c=1700\ \mathrm{Pa}$ (Wände/Dächer) gilt</p>
+    $$g_{ev}=\delta_0\left(\frac{p_c-p_i}{s_{d,c}}+\frac{p_c-p_e}{s_{d,T}-s_{d,c}}\right),\qquad
+      m_{ev}=g_{ev}\cdot t_V.$$
+    <ul>
+      <li>Beide Perioden dauern $t_T=t_V=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$.</li>
+      <li>Die Taufläche liegt dort, wo der ohne Kondensation linear abfallende Dampfteildruck $p_{\mathrm{lin}}$ die Sättigungskurve am stärksten überschreitet – häufig an der Grenzfläche Dämmung/kalte Schicht (z. B. Innendämmung vor Betonwand).</li>
     </ul>
 
     <div class="merk">
@@ -479,7 +519,7 @@
         <thead><tr><th>Periode</th><th>Klima innen</th><th>Klima außen</th><th>Dauer</th></tr></thead>
         <tbody>
           <tr><td>Tauperiode (Winter)</td><td>$\vartheta_i=20\ ^\circ\mathrm{C}$, $\varphi_i=50\,\%$, $p_i=1168\ \mathrm{Pa}$</td><td>$\vartheta_e=-5\ ^\circ\mathrm{C}$, $\varphi_e=80\,\%$, $p_e=321\ \mathrm{Pa}$</td><td>$t_T=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$</td></tr>
-          <tr><td>Verdunstungsperiode (Sommer)</td><td colspan="2">$p_i=p_e=1200\ \mathrm{Pa}$; Sättigungsdruck an der Tautsche: $1700\ \mathrm{Pa}$ (Wände/Dächer) bzw. $2000\ \mathrm{Pa}$ (Decken)</td><td>$t_V=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$</td></tr>
+          <tr><td>Verdunstungsperiode (Sommer)</td><td colspan="2">$p_i=p_e=1200\ \mathrm{Pa}$; Sättigungsdruck an der Taufläche: $1700\ \mathrm{Pa}$ (Wände/Dächer) bzw. $2000\ \mathrm{Pa}$ (Decken)</td><td>$t_V=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$</td></tr>
         </tbody>
       </table>
       <p class="small">Wärmeübergangswiderstände beim Feuchteschutz: $R_{si}=0{,}25\ \mathrm{\frac{m^2K}{W}}$, $R_{se}=0{,}04\ \mathrm{\frac{m^2K}{W}}$ (Achtung: $R_{si}$ weicht vom Wärmeschutz ab!). $s_d$ ruhender Luftschichten ist mit $0{,}01\ \mathrm{m}$ anzusetzen.</p>
@@ -487,23 +527,36 @@
 
     <h3>10.3 Bewertung</h3>
     <ul>
-      <li>Kein Tauwasser oder $m_V\ge m_T$ (Verdunstung mindestens so groß wie Tauwasser) → unbedenklich.</li>
-      <li>DIN 4108-3: zulässige Tauwassermasse in der Tauperiode $m_W\le 1{,}0\ \mathrm{kg/m^2}$ für Wände und Dächer; $m_W\le 0{,}5\ \mathrm{kg/m^2}$ bei wasserempfindlichen Schichten (z. B. Holz, Mineralfaser, Dämmstoffe).</li>
+      <li>Kein Tauwasser oder $m_{ev}\ge m_c$ (Verdunstung mindestens so groß wie Tauwasser) <strong>und</strong> $m_c\le 1{,}0\ \mathrm{kg/m^2}$ → unbedenklich.</li>
+      <li>DIN 4108-3: zulässige Tauwassermasse in der Tauperiode $m_c\le 1{,}0\ \mathrm{kg/m^2}$ für Wände und Dächer; $m_c\le 0{,}5\ \mathrm{kg/m^2}$ bei wasserempfindlichen Schichten (z. B. Holz, Mineralfaser, Dämmstoffe).</li>
       <li>Tauwasser mindert die Dämmwirkung, fördert Schimmel und Frostschäden. Gegenmaßnahmen: Dampfbremse auf der warmen Innenseite, diffusionsoffene Außenschicht, Vermeidung von Wärmebrücken, Lüftung.</li>
     </ul>
+
+    <h3>10.4 Schadensanalyse an Außenwänden</h3>
+    <table>
+      <thead><tr><th>Schadensbild</th><th>Typische Ursache / Mechanismus</th><th>Maßnahme</th></tr></thead>
+      <tbody>
+        <tr><td>Schimmel und Feuchte in Innenecken / Fensterlaibungen</td><td>Geometrische oder stoffliche Wärmebrücke: Oberflächentemperatur sinkt unter den Taupunkt der Raumluft; Kondensat und organische Stäube begünstigen Schimmel</td><td>Wärmebrücke kraftschlüssig mitdämmen, Laibung dämmen, richtig heizen und stoßlüften, Anschlüsse luftdicht ausführen</td></tr>
+        <tr><td>Feuchte Flecken an der Grenzfläche Innendämmung/Wand</td><td>Wasserdampfdiffusion von innen in die Innendämmung; an der kalten Grenzfläche ist $p_{\mathrm{sat}}$ überschritten (Glaser-Fall); im Sommer reicht die Verdunstung nicht aus</td><td>Dampfbremse/Dampfsperre auf der warmen Seite luftdicht anordnen oder Dämmung außen anordnen; geschädigte Dämmung austauschen</td></tr>
+        <tr><td>Feuchte Sockel, abblätternder Putz, Salzausblühungen</td><td>Aufsteigende Feuchtigkeit (Kapillarwasser) und Spritzwasser bei fehlender Horizontalsperre; Salze werden transportiert und kristallisieren im Putz</td><td>Horizontalsperre nachrüsten (Injektion/Sägeverfahren), Sockel abdichten, Drainage/Gelände absenken, Sanierputz verwenden</td></tr>
+        <tr><td>Frostabplatzungen an der Außenwand</td><td>Hohe Wasseraufnahme und Frost-Tau-Wechsel; gesättigte Poren sprengen die Oberfläche</td><td>Wasserabweisende, frostsichere Außenbeschichtung, Risse schließen, für ausreichenden Wetterschutz sorgen</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Vorgehen bei der Analyse:</strong> 1. Feuchtequelle und Bauteilaufbau beschreiben (außen/innen, Dämmung, Dampfbremse, Wärmebrücken). 2. Mechanismus erklären (Kondensation an kalter Oberfläche vs. Tauwasser im Bauteil vs. Kapillarwasser). 3. Bewerten und konkrete Maßnahmen ableiten: Ursache stoppen, Bauteil austrocknen, Schichten erneuern, Dämmung/Lüftung/Abdichtung verbessern.</p>
 
     <!-- ================= 11 PASSFEDER & WAELZLAGER ================= -->
     <h2 id="passfeder-lager"><span class="num">Abschnitt 11</span>Passfeder und Wälzlager (13.1)</h2>
 
-    <h3>11.1 Passfeder (DIN 6885)</h3>
-    <p>Eine Passfeder stellt eine formschlüssige Welle-Nabe-Verbindung her und überträgt das Torsionsmoment $M_t$. Die mittlere Flächenpressung muss kleiner als die zulässige Pressung sein:</p>
-    $$p=\frac{2\cdot M_t}{d\cdot(h-t_1)\cdot l_{\mathrm{tr}}\cdot i\cdot\varphi}\le p_{\mathrm{zul}}.$$
+    <h3>11.1 Passfeder (Maße DIN 6885, Berechnung DIN 6892 Methode C)</h3>
+    <p>Eine Passfeder stellt eine formschlüssige Welle-Nabe-Verbindung her und überträgt das Torsionsmoment $M_t$. Die Maße $b$, $h$ und $t_1$ werden nach DIN 6885 aus dem Wellendurchmesser gewählt; die Dimensionierung erfolgt nach <strong>DIN 6892 Methode C</strong> über die mittlere Flächenpressung:</p>
+    $$p=\frac{2\cdot M_t}{d\cdot h_{\mathrm{tr}}\cdot l_{\mathrm{tr}}\cdot i\cdot\varphi}\le p_{\mathrm{zul}},\qquad h_{\mathrm{tr}}=h-t_1\ \text{(Nabe)}.$$
     <ul>
       <li>$l_{\mathrm{tr}}=l-b$ für die Formen A, C und E; $l_{\mathrm{tr}}=l$ für die Formen B, D und F.</li>
-      <li>$h_{\mathrm{tr}}=h-t_1$ ist die tragende Höhe in der Nabe (bzw. Welle); $i$ = Anzahl der Passfedern, $\varphi=1$ bei einer und $\varphi=0{,}75$ bei zwei Passfedern.</li>
+      <li>$h_{\mathrm{tr}}=h-t_1$ ist die tragende Höhe in der Nabe (bzw. $h_{\mathrm{tr,Welle}}=t_1$ in der Welle); $i$ = Anzahl der Passfedern, $\varphi=1$ bei einer und $\varphi=0{,}75$ bei zwei Passfedern.</li>
       <li>$M_t$ in Nmm einsetzen ($1\ \mathrm{Nm}=1000\ \mathrm{Nmm}$), $d$, $h$, $l$ in mm → $p$ in N/mm².</li>
-      <li>Zulässige Pressung aus dem schwächsten Werkstoff: $p_{\mathrm{zul}}=\min\left(\dfrac{R_e}{S_F};\ \dfrac{R_m}{S_B}\right)$; üblich sind $S_F\approx 1{,}5$ und $S_B\approx 2{,}0$.</li>
-      <li>Die erforderliche Länge folgt durch Umstellen: $l_{\mathrm{tr,erf}}=\dfrac{2M_t}{d\,(h-t_1)\,i\,\varphi\,p_{\mathrm{zul}}}$; anschließend auf die nächste Normlänge aufrunden.</li>
+      <li>Zulässige Pressung nach DIN 6892 Methode C: $p_{\mathrm{zul}}=\min\left(\dfrac{R_e}{S_F};\ \dfrac{R_m}{S_B}\right)$; bei größter Sicherheit $S_F\le 1{,}5$ und $S_B\le 2{,}0$. Für Gusseisen (kein $R_e$) gilt nur $p_{\mathrm{zul}}=R_m/S_B$.</li>
+      <li>Maßgebend ist der <strong>schwächere der beiden Werkstoffe</strong> (Welle und Nabe): $p_{\mathrm{zul}}=\min(p_{\mathrm{zul,Welle}};\ p_{\mathrm{zul,Nabe}})$. Die Nabe ist wegen der kleineren tragenden Höhe $h-t_1$ häufig kritischer.</li>
+      <li>Die erforderliche Länge folgt durch Umstellen: $l_{\mathrm{tr,erf}}=\dfrac{2M_t}{d\,(h-t_1)\,i\,\varphi\,p_{\mathrm{zul}}}$; anschließend auf die nächste Normlänge aufrunden (Form A: $l_{\mathrm{erf}}=l_{\mathrm{tr,erf}}+b$).</li>
     </ul>
 
     <h3>11.2 Wälzlager</h3>
@@ -518,14 +571,24 @@
         <tr><td>Axiallager</td><td>nimmt ausschließlich Axialkräfte auf</td></tr>
       </tbody>
     </table>
+    <table>
+      <thead><tr><th class="mid">Baureihe</th><th>Bauart</th><th>Einsatz / Eigenschaften</th></tr></thead>
+      <tbody>
+        <tr><td class="mid">2</td><td>Pendelrollenlager</td><td>sehr hohe radiale und stoßartige Belastung, selbstausrichtend (gleicht Fluchtungsfehler und Wellendurchbiegung aus)</td></tr>
+        <tr><td class="mid">6</td><td>Rillenkugellager</td><td>radiale und kleine axiale Belastung, hohe Drehzahlen, kostengünstig, kleine Baugröße</td></tr>
+        <tr><td class="mid">7</td><td>Schrägkugellager</td><td>radiale und axiale Belastung, oft paarweise (X- oder O-Anordnung) für steife Lagerungen</td></tr>
+        <tr><td class="mid">8</td><td>Axial-Rillenkugellager</td><td>ausschließlich axiale Belastung (z. B. Spindel-/Pressenlagerung); radiale Führung erforderlich</td></tr>
+      </tbody>
+    </table>
     <ul>
-      <li><strong>Loslager</strong> stützt radial und ermöglicht Verschiebung (z. B. durch Wärmedehnung); <strong>Festlager</strong> stützt radial und axial und fixiert die Welle.</li>
-      <li>Dynamisch äquivalente Belastung: $P=X\cdot F_r+Y\cdot F_a$ (Faktoren $X$, $Y$ aus Herstellerkatalog; bei reiner Radiallast $P=F_r$).</li>
+      <li><strong>Loslager</strong> stützt radial und ermöglicht axiale Verschiebung (z. B. durch Wärmedehnung); <strong>Festlager</strong> stützt radial und axial und fixiert die Welle. Jede Welle wird mit einem Festlager und einem Loslager gelagert; zwei Festlager würden die Welle bei Erwärmung verspannen.</li>
+      <li>Radiale Lagerbelastungen werden z. B. über das Kräftegleichgewicht am Getriebe (Lagertragkräfte aus $F_t$ und $F_r$) ermittelt.</li>
+      <li>Dynamisch äquivalente Belastung: $P=X\cdot F_r+Y\cdot F_a$ (Faktoren $X$, $Y$ aus Herstellerkatalog; bei reiner Radiallast bzw. $F_a=0$ gilt $P=F_r$).</li>
       <li>Nominelle Lebensdauer:</li>
     </ul>
     $$L_{10}=\left(\frac{C}{P}\right)^{p}\cdot10^6,\qquad
       L_{10h}=\frac{L_{10}}{60\cdot n}.$$
-    <p>$C$ = dynamische Tragzahl in kN, $p=3$ für Kugellager und $p=10/3$ für Rollenlager, $n$ in $\mathrm{min^{-1}}$. $L_{10}$ ist die Lebensdauer in Umdrehungen, die von 90 % der Lager erreicht wird.</p>
+    <p>$C$ = dynamische Tragzahl in kN, $P$ in derselben Einheit wie $C$, $p=3$ für Kugellager und $p=10/3$ für Rollenlager, $n$ in $\mathrm{min^{-1}}$. $L_{10}$ ist die von 90 % der Lager erreichbare Lebensdauer in Umdrehungen; $(C/P)^p$ allein ist die Anzahl in Millionen Umdrehungen.</p>
 
     <!-- ================= 12 AUFGABEN ================= -->
     <h2 id="aufgaben"><span class="num">Abschnitt 12</span>Aufgaben</h2>
@@ -544,7 +607,7 @@
 
     <p><button type="button" id="alle-neu" class="no-print">Alle Aufgaben neu mischen</button></p>
 
-    <h3 id="aufgaben-uebersicht">Projekt- und Dimensionierungsaufgaben</h3>
+    <h3 id="aufgaben-uebersicht">Projekt-, Analyse- und Dimensionierungsaufgaben</h3>
     <p class="small">Alle Aufgaben: mit MMS (GeoGebra CAS), Formelsammlung und den Tabellen im Anhang. Die Punktangaben sind Übungsrichtwerte.</p>
     <div data-task="iw-1"></div>
     <div data-task="iw-2"></div>
@@ -557,6 +620,13 @@
     <div data-task="iw-9"></div>
     <div data-task="iw-10"></div>
     <div data-task="iw-11"></div>
+    <div data-task="iw-12"></div>
+    <div data-task="iw-13"></div>
+    <div data-task="iw-14"></div>
+    <div data-task="iw-15"></div>
+    <div data-task="iw-16"></div>
+    <div data-task="iw-17"></div>
+    <div data-task="iw-18"></div>
 
     <!-- ================= 13 TIPPS ================= -->
     <h2 id="tipps"><span class="num">Abschnitt 13</span>Prüfungstipps und typische Fehler</h2>
@@ -567,9 +637,11 @@
       <li><strong>Drehstrom:</strong> $\sqrt3$ nur in der richtigen Schaltung; in Stern ist $U_{\mathrm{Str}}=230\ \mathrm{V}$, in Dreieck $400\ \mathrm{V}$.</li>
       <li><strong>Drehen:</strong> $P_c=F_c v_c/60000$ mit $v_c$ in m/min, nicht in m/s; Vorschub $f$ in mm pro Umdrehung.</li>
       <li><strong>kd-Verfahren:</strong> Tabellenwert <em>nächstkleiner</em> wählen; $b$ in m und $d$ in cm einsetzen.</li>
-      <li><strong>Wärmeschutz:</strong> $R_{si}=0{,}13$ beim Wärmeschutz, aber $0{,}25$ beim Feuchteschutz/Glaser; Schichtdicken in m.</li>
-      <li><strong>Passfeder:</strong> $M_t$ in Nmm, $h_{\mathrm{tr}}=h-t_1$, bei Form A $l_{\mathrm{tr}}=l-b$ und $\varphi=1$.</li>
-      <li><strong>Wälzlager:</strong> $C$ und $P$ in derselben Einheit (kN); bei $F_a=0$ ist $P=F_r$.</li>
+      <li><strong>Wärmeschutz/Feuchteschutz:</strong> $R_{si}=0{,}13$ beim Wärmeschutz, aber $0{,}25$ beim Feuchteschutz/Glaser; Schichtdicken in m; in der Verdunstungsperiode $p_c=1700\ \mathrm{Pa}$ und $p_i=p_e=1200\ \mathrm{Pa}$.</li>
+      <li><strong>Glaser:</strong> $m_c\le 1{,}0\ \mathrm{kg/m^2}$ und $m_{ev}\ge m_c$ prüfen; ist $m_{ev}&lt;m_c$, reichert sich Wasser an (nicht unbedenklich).</li>
+      <li><strong>Passfeder (DIN 6892 Methode C):</strong> $M_t$ in Nmm, $h_{\mathrm{tr}}=h-t_1$, bei Form A $l_{\mathrm{tr}}=l-b$ und $\varphi=1$ (zwei Passfedern: $\varphi=0{,}75$); $p_{\mathrm{zul}}=\min(R_e/S_F;\ R_m/S_B)$ für den schwächeren Werkstoff.</li>
+      <li><strong>Wälzlager:</strong> $C$ und $P$ in derselben Einheit (kN); bei $F_a=0$ ist $P=F_r$; $p=3$ (Kugel) bzw. $10/3$ (Rolle).</li>
+      <li><strong>Beton/Siebversuch:</strong> Körnungsziffer = Summe der kumulierten Rückstände ab 0,25 mm geteilt durch 100; Größtkorn = kleinste Siebgröße mit 100 % Durchgang; Eigenfeuchte vom Zugabewasser abziehen.</li>
       <li><strong>Darstellung:</strong> Ansatz, Formel, Einsetzen, Ergebnis mit Einheit und Antwortsatz; Skizzen sauber beschriften.</li>
     </ul>
 

@@ -442,7 +442,7 @@
       <p class="schritt">Für jede Schicht gilt $R=\\dfrac{d}{\\lambda}$ (Dicke $d$ in m):</p>
       ${d(`R_{\\mathrm{Putz,i}}=\\frac{0{,}015}{0{,}87}\\approx ${f(layers[0].R, 3)}
         \\qquad R_{\\mathrm{KS}}=\\frac{${f(dKS, 3)}}{1{,}10}\\approx ${f(layers[1].R, 3)}`)}
-      ${d(`R_{\\mathrm{D\\"amm}}=\\frac{${f(dD, 3)}}{0{,}035}\\approx ${f(layers[2].R, 3)}
+      ${d(`R_{\\text{Dämm}}=\\frac{${f(dD, 3)}}{0{,}035}\\approx ${f(layers[2].R, 3)}
         \\qquad R_{\\mathrm{Putz,a}}=\\frac{0{,}015}{0{,}87}\\approx ${f(layers[3].R, 3)}`)}
       ${d(`R_T=R_{si}+\\sum R+R_{se}=0{,}13+${f(Rsum, 3)}+0{,}04=${f(RT, 3)}\\ \\mathrm{\\frac{m^2K}{W}}`)}
       <h4>b) U-Wert und Nachweis</h4>
@@ -466,7 +466,7 @@
   }
 
   /* =========================================================
-     13.1 Passfeder nach DIN 6885
+     13.1 Passfeder: DIN 6885 (Maße), DIN 6892 Methode C
      ========================================================= */
   const PASSFEDERN = [
     { d: 35, b: 10, h: 8, t1: 5.0, range: "30–38" },
@@ -477,51 +477,90 @@
     { d: 70, b: 20, h: 12, t1: 7.5, range: "65–75" },
     { d: 80, b: 22, h: 14, t1: 9.0, range: "75–85" },
     { d: 90, b: 25, h: 14, t1: 9.0, range: "85–95" },
-    { d: 100, b: 28, h: 16, t1: 10.0, range: "95–110" },
+    { d: 110, b: 28, h: 16, t1: 10.0, range: "95–110" },
   ];
   const NENNLAENGEN = [40, 45, 50, 56, 63, 70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220, 250, 280, 320, 360, 400];
+  const PASS_MATERIALS = [
+    { werk: "E295", re: 275, rm: 470 },
+    { werk: "S235JR", re: 235, rm: 360 },
+    { werk: "C45", re: 305, rm: 580 },
+    { werk: "EN-GJL-200", re: null, rm: 160 },
+  ];
+
+  function passPzul(mat) {
+    const werte = [];
+    if (mat.re !== null) werte.push(mat.re / 1.5); // S_F = 1,5 (größte Sicherheit für Stahl)
+    werte.push(mat.rm / 2.0); // S_B = 2,0 (größte Sicherheit für Gusseisen)
+    return Math.min.apply(null, werte);
+  }
 
   function genPassfeder() {
-    let pf, Mt, pzul, ltrErf, lErf, lStd, ltrVor, pVor, okLen;
+    let pf, shaft, hub, Mt, form, i, phi, pzul, ltrErf, lStd, ltrVor, pVor, okLen;
     do {
       pf = pick(PASSFEDERN);
-      Mt = pick([300, 400, 500, 650, 800, 1000, 1300, 1600]);
-      pzul = pick([70, 80, 90, 100]);
-      ltrErf = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * pzul);
-      lErf = ltrErf + pf.b;
-      lStd = NENNLAENGEN.find((l) => l >= lErf) || 0;
+      shaft = pick(PASS_MATERIALS.filter((m) => m.re !== null));
+      do { hub = pick(PASS_MATERIALS); } while (hub.werk === shaft.werk);
+      Mt = pick([300, 400, 500, 650, 800, 1000, 1300, 1600, 2200]);
+      form = pick(["A", "B"]);
+      i = pick([1, 1, 1, 2]);
+      phi = i === 1 ? 1 : 0.75;
+      pzul = Math.min(passPzul(shaft), passPzul(hub));
+      ltrErf = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * i * phi * pzul);
+      lStd = NENNLAENGEN.find((l) => (form === "A" ? l - pf.b : l) >= ltrErf) || 0;
       okLen = lStd > 0;
     } while (!okLen);
-    ltrVor = lStd - pf.b;
-    pVor = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * ltrVor);
+    ltrVor = form === "A" ? lStd - pf.b : lStd;
+    pVor = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * ltrVor * i * phi);
+    const pShaft = passPzul(shaft);
+    const pHub = passPzul(hub);
+    const weak = pShaft <= pHub ? "Welle" : "Nabe";
 
+    const matRows = PASS_MATERIALS.map((m) => `<tr><td class="mid">${m.werk}</td><td class="mid">${m.re === null ? "–" : f(m.re, 0)}</td><td class="mid">${f(m.rm, 0)}</td></tr>`).join("");
     const tableRows = PASSFEDERN.map((p) => `<tr><td class="mid">${p.range}</td><td class="mid">${p.b}</td><td class="mid">${f(p.h, 0)}</td><td class="mid">${f(p.t1, 1)}</td></tr>`).join("");
+    const formText = form === "A" ? "Form A (mit Rundstirn, $l_{\\mathrm{tr}} = l - b$)" : "Form B (mit geraden Stirnflächen, $l_{\\mathrm{tr}} = l$)";
+    const trFormel = form === "A" ? "l-b" : "l";
+    const trZahlen = form === "A" ? `${lStd}-${f(pf.b, 0)}` : `${lStd}`;
 
     const aufgabe = `
-      <p>Das Drehmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$ soll an einer Welle mit Durchmesser $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ über eine Passfeder nach DIN 6885 (Form A, hoch) auf eine Nabe übertragen werden. Maßgebend ist die zulässige Flächenpressung der Nabe mit $p_{\\mathrm{zul}} = ${f(pzul, 0)}\\ \\mathrm{N/mm^2}$. Es wird eine Passfeder ($i=1$, $\\varphi=1$) vorgesehen.</p>
-      <p><strong>Anhang (Auszug DIN 6885, hohe Form):</strong></p>
+      <p>Das Drehmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$ soll an einer Welle aus ${shaft.werk} mit Durchmesser $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ über eine hohe Passfeder nach DIN 6885 auf eine Nabe aus ${hub.werk} übertragen werden. Die Verbindung wird nach <strong>DIN 6892 Methode C</strong> dimensioniert. Vorgesehen sind ${i === 1 ? "eine Passfeder ($i=1$, $\\varphi=1$)" : "zwei Passfedern ($i=2$, $\\varphi=0{,}75$)"}; die Passfeder hat die ${formText}.</p>
+      <p><strong>Anhang 1 (Auszug DIN 6885, hohe Form):</strong></p>
       <table>
         <thead><tr><th class="mid">Wellendurchmesser $d$ [mm]</th><th class="mid">$b$ [mm]</th><th class="mid">$h$ [mm]</th><th class="mid">$t_1$ [mm]</th></tr></thead>
         <tbody>${tableRows}</tbody>
       </table>
-      <p>a) Ermitteln Sie die Passfedermaße $b$, $h$ und $t_1$.<br>
-      b) Berechnen Sie die erforderliche tragende Länge $l_{\\mathrm{tr}}$ und wählen Sie eine genormte Passfederlänge $l$ (Form A: $l_{\\mathrm{tr}} = l - b$).<br>
-      c) Prüfen Sie rechnerisch die vorhandene Flächenpressung.</p>`;
+      <p><strong>Anhang 2 (Werkstoffkennwerte und Sicherheiten nach DIN 6892 Methode C):</strong></p>
+      <table>
+        <thead><tr><th class="mid">Werkstoff</th><th class="mid">$R_e$ [N/mm²]</th><th class="mid">$R_m$ [N/mm²]</th></tr></thead>
+        <tbody>${matRows}</tbody>
+      </table>
+      <p>Für Stahl gilt $S_F = 1{,}5$, für Gusseisen $S_B = 2{,}0$ (jeweils größte Sicherheit). Bei Stahl ist $p_{\\mathrm{zul}}=\\min(R_e/S_F;\\ R_m/S_B)$, bei Gusseisen $p_{\\mathrm{zul}}=R_m/S_B$.</p>
+      <p>a) Ermitteln Sie die zulässige Flächenpressung für Welle und Nabe und bestimmen Sie den maßgebenden Werkstoff.<br>
+      b) Ermitteln Sie die Passfedermaße $b$, $h$ und $t_1$ sowie die tragende Höhe $h_{\\mathrm{tr}}$ in der Nabe.<br>
+      c) Berechnen Sie die erforderliche tragende Länge $l_{\\mathrm{tr,erf}}$ und wählen Sie eine genormte Passfederlänge $l$.<br>
+      d) Prüfen Sie rechnerisch die vorhandene Flächenpressung.</p>`;
 
     const loesung = `
-      <h4>a) Passfedermaße</h4>
+      <h4>a) Zulässige Flächenpressung</h4>
+      <p class="schritt">Maßgebend ist grundsätzlich der Werkstoff mit der geringsten zulässigen Flächenpressung:</p>
+      ${d(`p_{\\mathrm{zul,Welle}}=\\frac{${f(shaft.re, 0)}}{1{,}5}\\approx ${f(pShaft, 1)}\\ \\mathrm{N/mm^2}`)}
+      ${hub.re === null
+        ? `${d(`p_{\\mathrm{zul,Nabe}}=\\frac{R_m}{S_B}=\\frac{${f(hub.rm, 0)}}{2{,}0}=${f(pHub, 1)}\\ \\mathrm{N/mm^2}`)}`
+        : `${d(`p_{\\mathrm{zul,Nabe}}=\\min\\left(\\frac{${f(hub.re, 0)}}{1{,}5};\\ \\frac{${f(hub.rm, 0)}}{2{,}0}\\right)=\\min(${f(hub.re / 1.5, 1)};\\ ${f(hub.rm / 2.0, 1)})=${f(pHub, 1)}\\ \\mathrm{N/mm^2}`)}`}
+      <p class="schritt">Es gilt $p_{\\mathrm{zul}}=\\min(${f(pShaft, 1)};\\ ${f(pHub, 1)})=${f(pzul, 1)}\\ \\mathrm{N/mm^2}$. Die Verbindung ist damit für die <strong>${weak}</strong> maßgebend.</p>
+      <h4>b) Passfedermaße</h4>
       <p class="schritt">Für $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ (Bereich ${pf.range}\\ \\mathrm{mm}) liefert die Tabelle:</p>
       ${d(`b=${f(pf.b, 0)}\\ \\mathrm{mm},\\qquad h=${f(pf.h, 0)}\\ \\mathrm{mm},\\qquad t_1=${f(pf.t1, 1)}\\ \\mathrm{mm}`)}
-      <h4>b) Erforderliche Länge</h4>
-      <p class="schritt">Die tragende Höhe in der Nabe ist $h_{\\mathrm{tr}} = h - t_1 = ${f(pf.h, 0)}-${f(pf.t1, 1)} = ${f(pf.h - pf.t1, 1)}\\ \\mathrm{mm}$. Aus $p=\\dfrac{2M_t}{d\\cdot h_{\\mathrm{tr}}\\cdot l_{\\mathrm{tr}}\\cdot i\\cdot\\varphi}\\le p_{\\mathrm{zul}}$ folgt:</p>
-      ${d(`l_{\\mathrm{tr,erf}}=\\frac{2\\cdot M_t\\cdot 1000}{d\\cdot(h-t_1)\\cdot i\\cdot\\varphi\\cdot p_{\\mathrm{zul}}}
-        =\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot 1\\cdot 1\\cdot ${f(pzul, 0)}}\\approx ${f(ltrErf, 1)}\\ \\mathrm{mm}`)}
-      <p class="schritt">Für Form A gilt $l_{\\mathrm{tr}} = l - b$, also $l_{\\mathrm{erf}} = l_{\\mathrm{tr,erf}} + b \\approx ${f(lErf, 1)}\\ \\mathrm{mm}$. Nächstgrößere Normlänge:</p>
-      ${d(`l=${lStd}\\ \\mathrm{mm}\\qquad\\Longrightarrow\\qquad l_{\\mathrm{tr,vorh}}=l-b=${lStd}-${f(pf.b, 0)}=${f(ltrVor, 0)}\\ \\mathrm{mm}`)}
-      <h4>c) Nachweis der Flächenpressung</h4>
-      ${d(`p=\\frac{2\\cdot M_t\\cdot 1000}{d\\cdot(h-t_1)\\cdot l_{\\mathrm{tr,vorh}}\\cdot i\\cdot\\varphi}
-        =\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot ${f(ltrVor, 0)}\\cdot 1\\cdot 1}\\approx ${f(pVor, 1)}\\ \\mathrm{N/mm^2}`)}
-      <p class="schritt">Wegen $p = ${f(pVor, 1)}\\ \\mathrm{N/mm^2} \\le p_{\\mathrm{zul}} = ${f(pzul, 0)}\\ \\mathrm{N/mm^2}$ ist die gewählte Passfeder <strong>ausreichend</strong>.</p>`;
+      ${d(`h_{\\mathrm{tr}}=h-t_1=${f(pf.h, 0)}-${f(pf.t1, 1)}=${f(pf.h - pf.t1, 1)}\\ \\mathrm{mm}`)}
+      <h4>c) Erforderliche tragende Länge und Normlänge</h4>
+      <p class="schritt">Die mittlere Flächenpressung in der Nabe beträgt nach DIN 6892 Methode C:</p>
+      ${d(`p=\\frac{2\\cdot M_t}{d\\cdot h_{\\mathrm{tr}}\\cdot l_{\\mathrm{tr}}\\cdot i\\cdot\\varphi}\\le p_{\\mathrm{zul}}`)}
+      <p class="schritt">Mit $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm} = ${f(Mt * 1000, 0)}\\ \\mathrm{Nmm}$ folgt durch Umstellen:</p>
+      ${d(`l_{\\mathrm{tr,erf}}=\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot ${i}\\cdot ${f(phi, 2)}\\cdot ${f(pzul, 1)}}\\approx ${f(ltrErf, 1)}\\ \\mathrm{mm}`)}
+      <p class="schritt">Für ${formText} gilt $l_{\\mathrm{tr}}=${trFormel}$. Die kleinste genormte Länge mit ausreichender tragender Länge ist:</p>
+      ${d(`l=${lStd}\\ \\mathrm{mm}\\qquad\\Longrightarrow\\qquad l_{\\mathrm{tr,vorh}}=${trZahlen}=${f(ltrVor, 0)}\\ \\mathrm{mm}\\ge ${f(ltrErf, 1)}\\ \\mathrm{mm}`)}
+      <h4>d) Nachweis der Flächenpressung</h4>
+      ${d(`p=\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot ${f(ltrVor, 0)}\\cdot ${i}\\cdot ${f(phi, 2)}}\\approx ${f(pVor, 1)}\\ \\mathrm{N/mm^2}`)}
+      <p class="schritt">Wegen $p = ${f(pVor, 1)}\\ \\mathrm{N/mm^2} \\le p_{\\mathrm{zul}} = ${f(pzul, 1)}\\ \\mathrm{N/mm^2}$ ist die gewählte Passfeder <strong>ausreichend</strong>. Die Pressung wird nur für den schwächsten Werkstoff nachgewiesen; die Nabe ist bei einer Passfeder in der Regel kritischer als die Welle, weil ihre tragende Höhe $h-t_1$ kleiner ist als $t_1$.</p>`;
 
     return { aufgabe, loesung };
   }
@@ -625,6 +664,552 @@
     return { aufgabe, loesung };
   }
 
+  /* =========================================================
+     12.1 Beton: Siebversuch und Körnungsziffer
+     ========================================================= */
+  function genSiebversuch() {
+    const sieves = [0.25, 0.5, 1, 2, 4, 8, 16, 31.5, 63];
+    const lab = (s) => f(s, s === 31.5 ? 1 : 2);
+    let passing, residues, k, dmax;
+    do {
+      passing = [];
+      let p = pick([3, 4, 5, 6, 7, 8]);
+      passing.push(p);
+      p += pick([4, 5, 6, 7]); passing.push(p);
+      p += pick([2, 3, 4, 5]); passing.push(p);
+      p += pick([8, 10, 12, 14]); passing.push(p);
+      p += pick([10, 12, 14, 16]); passing.push(p);
+      p += pick([18, 20, 22, 24]); passing.push(p);
+      if (pick([16, 16, 31.5]) === 16) {
+        passing.push(100, 100, 100);
+        dmax = 16;
+      } else {
+        p += pick([8, 12, 16, 20]);
+        passing.push(p, 100, 100);
+        dmax = 31.5;
+      }
+      residues = passing.map((x) => 100 - x);
+      k = residues.reduce((a, b) => a + b, 0) / 100;
+    } while (k < 3.3 || k > 4.9);
+    const kOk = k >= 3.8 - 1e-9 && k <= 4.6 + 1e-9;
+    const dOk = dmax <= 16;
+    const ok = kOk && dOk;
+    const fein = passing[0];
+
+    const cells = (arr, fmt) => arr.map((x) => `<td class="mid">${fmt(x)}</td>`).join("");
+    const table = `
+      <div style="overflow-x:auto">
+        <table class="small">
+          <thead><tr><th>Sieblochweite [mm]</th>${cells(sieves, lab)}</tr></thead>
+          <tbody>
+            <tr><td>Siebrückstand (kumuliert) [Vol.-%]</td>${cells(residues, (x) => f(x, 0))}</tr>
+            <tr><td>Siebdurchgang [Vol.-%]</td>${cells(passing, (x) => f(x, 0))}</tr>
+          </tbody>
+        </table>
+      </div>`;
+
+    const aufgabe = `
+      <p>Für die Bodenplatte einer Waschhalle wird eine grob- bis mittelkörnige Gesteinskörnung geliefert. Das Größtkorn darf $16\\ \\mathrm{mm}$ nicht überschreiten. Gefordert ist eine Körnungsziffer im Bereich $3{,}8 \\le k \\le 4{,}6$.</p>
+      <p>Das Protokoll des Siebversuchs weist folgende Werte aus (kumulierte Rückstände bzw. Durchgang):</p>
+      ${table}
+      <p>a) Berechnen Sie die Körnungsziffer $k$ und erläutern Sie, wie sie aus den Siebrückständen ermittelt wird.<br>
+      b) Bestimmen Sie das Größtkorn $D_{\\max}$ und prüfen Sie, ob die gelieferte Gesteinskörnung die beiden Forderungen erfüllt.<br>
+      c) Ermitteln Sie den Feinkornanteil ($<0{,}25\\ \\mathrm{mm}$) und erläutern Sie die Folgen eines zu hohen Feinkornanteils.</p>`;
+
+    const loesung = `
+      <h4>a) Körnungsziffer</h4>
+      <p class="schritt">Die Körnungsziffer ist die Summe aller kumulierten Siebrückstände ab $0{,}25\\ \\mathrm{mm}$, geteilt durch 100:</p>
+      ${d(`k=\\frac{\\sum R_i}{100}=\\frac{${residues.map((x) => f(x, 0)).join("+")}}{100}
+        =\\frac{${f(residues.reduce((a, b) => a + b, 0), 0)}}{100}=${f(k, 2)}`)}
+      <p class="schritt">Die Sieblinie wird mit den Durchgangswerten gegen die Sieblochweite aufgetragen und mit den Regelsieblinien A, B und C verglichen.</p>
+      <h4>b) Größtkorn und Beurteilung</h4>
+      <p class="schritt">Das Größtkorn ist die kleinste Siebgröße, bei der der Siebdurchgang $100\\,\\%$ beträgt. Hier ist das bei $D_{\\max} = ${dmax === 16 ? "16" : "31,5"}\\ \\mathrm{mm}$ der Fall.</p>
+      <p class="schritt">Körnungsziffer: $k = ${f(k, 2)}${kOk ? "\\ \\text{liegt im geforderten Bereich}" : "\\ \\text{liegt außerhalb des geforderten Bereichs}"}$; Größtkorn: $D_{\\max} = ${dmax === 16 ? "16" : "31,5"}\\ \\mathrm{mm}${dOk ? "\\le 16\\ \\mathrm{mm}" : "&gt; 16\\ \\mathrm{mm}"}$. ${ok ? "Die Gesteinskörnung erfüllt damit <strong>beide Forderungen</strong>." : "Die Gesteinskörnung erfüllt damit <strong>nicht beide Forderungen</strong> und ist für die Bodenplatte ungeeignet."}</p>
+      <h4>c) Feinkornanteil</h4>
+      <p class="schritt">Der Feinkornanteil entspricht dem Siebdurchgang bei $0{,}25\\ \\mathrm{mm}$: $${f(fein, 0)}\\,\\%$. Ein zu hoher Feinkornanteil erhöht den Wasserbedarf und den Zementleimanteil, begünstigt Schwinden und Rissbildung und verschlechtert die Verarbeitbarkeit bzw. den Deckenschluss. Außerdem kann die Oberfläche bei zu viel Feinanteil zum Absanden oder Bluten neigen.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.1 Beton: vollständige Rezeptur mit Eigenfeuchte
+     ========================================================= */
+  function genBetonRezeptur() {
+    const classes = [
+      { name: "C25/30", fck: 30, exp: "XC4/XF1", wzMax: 0.60, zMin: 280, wzOpt: [0.52, 0.55, 0.58] },
+      { name: "C30/37", fck: 37, exp: "XC4/XF1", wzMax: 0.60, zMin: 280, wzOpt: [0.46, 0.48, 0.50, 0.52] },
+      { name: "C35/45", fck: 45, exp: "XD3", wzMax: 0.45, zMin: 320, wzOpt: [0.42, 0.44, 0.46, 0.48] },
+    ];
+    const cls = pick(classes);
+    const v = pick([6, 8, 10, 12]);
+    const lagerung = pick(["trocken", "feucht"]);
+    const factor = lagerung === "trocken" ? 0.92 : 1.0;
+    const factorTex = lagerung === "trocken" ? "0{,}92" : "1{,}0";
+    const fReq = (cls.fck + v) / factor;
+    const fSel = Math.ceil(fReq);
+    const fSym = lagerung === "trocken" ? "f_{c,\\mathrm{dry,cube}}" : "f_{c,\\mathrm{feucht,cube}}";
+    const wzFest = pick(cls.wzOpt);
+    const wz = Math.min(wzFest, cls.wzMax);
+    const wzGoverns = wzFest <= cls.wzMax + 1e-9 ? "Festigkeit" : "Expositionsklasse";
+    const kRows = [
+      { k: 3.5, F2: 180, F3: 195 },
+      { k: 4.0, F2: 170, F3: 185 },
+      { k: 4.5, F2: 160, F3: 175 },
+    ];
+    const kr = pick(kRows);
+    const kons = pick(["F2", "F3"]);
+    const w = kr[kons];
+    const zFromWz = w / wz;
+    const zMinGoverns = zFromWz < cls.zMin - 1e-9;
+    const z = Math.max(zFromWz, cls.zMin);
+    const wzActual = w / z;
+    const rhoZ = pick([3.0, 3.05, 3.1]);
+    const rhoG = pick([2.6, 2.65, 2.7, 2.75]);
+    const p = 15; // 1,5 Vol.-% Luftporen = 15 dm³/m³
+    const gDry = (1000 - p - z / rhoZ - w / 1.0) * rhoG;
+    const e = pick([2.5, 3.0, 3.5, 4.0, 4.5]);
+    const waterAgg = (gDry * e) / 100;
+    const waterAdd = w - waterAgg;
+    const gWet = gDry + waterAgg;
+    const V = pick([2.5, 3, 4, 5, 7.5]);
+    const fmtK = (x) => f(x, 1);
+    const kTableRows = kRows.map((r) => `<tr><td class="mid">${fmtK(r.k)}</td><td class="mid">${r.F2}</td><td class="mid">${r.F3}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Für eine Stahlbeton-Bodenplatte der Festigkeitsklasse <strong>${cls.name}</strong> (maßgebende Expositionsklasse ${cls.exp}) werden $${f(V, 1)}\\ \\mathrm{m^3}$ Beton benötigt. Aus den Vorgaben ergeben sich:</p>
+      <ul>
+        <li>maximaler $w/z$-Wert der Expositionsklasse: $${f(cls.wzMax, 2)}$; Mindestzementgehalt $${cls.zMin}\\ \\mathrm{kg/m^3}$,</li>
+        <li>Vorhaltemaß $v = ${v}\\ \\mathrm{N/mm^2}$; die Probekörper werden ${lagerung === "trocken" ? "trocken gelagert (7 Tage Wasser, 21 Tage trocken); es gilt $f_{c,\\mathrm{cube}} = 0{,}92\\cdot f_{c,\\mathrm{dry,cube}}$" : "feucht gelagert (28 Tage Wasser); der Faktor $0{,}92$ entfällt, es gilt $f_{c,\\mathrm{feucht,cube}} = f_{c,\\mathrm{cube}}$"},</li>
+        <li>aus der Walz-Kurve ergibt sich für die erforderliche Festigkeit ein $w/z$-Wert von $${f(wzFest, 2)}$,</li>
+        <li>Konsistenzklasse ${kons}, Körnungsziffer $k = ${f(kr.k, 1)}$, Zement CEM II/A-LL 42,5 N mit $\\rho_z = ${f(rhoZ, 2)}\\ \\mathrm{kg/dm^3}$,</li>
+        <li>Gesteinskörnung mit $\\rho_g = ${f(rhoG, 2)}\\ \\mathrm{kg/dm^3}$ und Eigenfeuchte $${f(e, 1)}\\,\\%$, Luftporengehalt $1{,}5\\ \\mathrm{Vol.\\text{-}\\%}$, keine Zusatzstoffe.</li>
+      </ul>
+      <p><strong>Anhang: Wasserbedarf $w$ in $\\mathrm{kg/m^3}$ (Richtwerte):</strong></p>
+      <table>
+        <thead><tr><th class="mid">Körnungsziffer $k$</th><th class="mid">Konsistenz F2</th><th class="mid">Konsistenz F3</th></tr></thead>
+        <tbody>${kTableRows}</tbody>
+      </table>
+      <p>a) Ermitteln Sie die erforderliche Würfeldruckfestigkeit bei ${lagerung === "trocken" ? "trockener" : "feuchter"} Lagerung und den maßgebenden $w/z$-Wert.<br>
+      b) Bestimmen Sie Wasserbedarf und Zementgehalt je $\\mathrm{m^3}$ und prüfen Sie den Mindestzementgehalt.<br>
+      c) Berechnen Sie den Gehalt an trockener Gesteinskörnung mit der Stoffraumrechnung.<br>
+      d) Ermitteln Sie das Zugabewasser und die feuchte Gesteinsmasse je $\\mathrm{m^3}$ unter Berücksichtigung der Eigenfeuchte.<br>
+      e) Berechnen Sie die benötigten Mengen für $${f(V, 1)}\\ \\mathrm{m^3}$ Beton.</p>`;
+
+    const loesung = `
+      <h4>a) Erforderliche Festigkeit und w/z-Wert</h4>
+      <p class="schritt">Mit Vorhaltemaß ${lagerung === "trocken" ? "und dem Umrechnungsfaktor $0{,}92$ für die Trockenlagerung" : "ohne den Faktor $0{,}92$ (feuchte Lagerung)"}:</p>
+      ${d(`${fSym}\\ge\\frac{f_{ck,\\mathrm{cube}}+v}{${factorTex}}
+        =\\frac{${cls.fck}+${v}}{${factorTex}}\\approx ${f(fReq, 1)}\\ \\mathrm{N/mm^2}`)}
+      <p class="schritt">Gewählt: $${fSym} = ${fSel}\\ \\mathrm{N/mm^2}$. Aus der Walz-Kurve folgt $w/z = ${f(wzFest, 2)}$. Die Expositionsklasse ${cls.exp} fordert höchstens $w/z = ${f(cls.wzMax, 2)}$. Maßgebend ist der kleinere Wert:</p>
+      ${d(`\\frac{w}{z}=\\min(${f(wzFest, 2)};\\ ${f(cls.wzMax, 2)})=${f(wz, 2)}\\qquad(\\text{maßgebend: }\\text{${wzGoverns}})`)}
+      <h4>b) Wasser- und Zementgehalt</h4>
+      <p class="schritt">Aus der Tabelle ergeben sich für $k = ${f(kr.k, 1)}$ und ${kons}:</p>
+      ${d(`w=${w}\\ \\mathrm{kg/m^3}`)}
+      ${d(`z=\\frac{w}{w/z}=\\frac{${w}}{${f(wz, 2)}}\\approx ${f(zFromWz, 1)}\\ \\mathrm{kg/m^3}`)}
+      <p class="schritt">${zMinGoverns
+        ? `Der rechnerische Wert liegt unter dem Mindestzementgehalt von $${cls.zMin}\\ \\mathrm{kg/m^3}$. Es wird $z = ${cls.zMin}\\ \\mathrm{kg/m^3}$ gewählt; der tatsächliche $w/z$-Wert beträgt dann $${f(wzActual, 3)} &lt; ${f(wz, 2)}$.`
+        : `Der Zementgehalt $z = ${f(z, 1)}\\ \\mathrm{kg/m^3}$ liegt über dem Mindestzementgehalt von $${cls.zMin}\\ \\mathrm{kg/m^3}$; die Forderung ist eingehalten.`}</p>
+      <h4>c) Gesteinskörnung (trocken)</h4>
+      <p class="schritt">Stoffraumgleichung für $1\\ \\mathrm{m^3}$ Frischbeton ($1000\\ \\mathrm{dm^3}$), Poren $p = 15\\ \\mathrm{dm^3}$:</p>
+      ${d(`1000=\\frac{z}{\\rho_z}+\\frac{w}{\\rho_w}+\\frac{g}{\\rho_g}+p`)}
+      ${d(`g=\\left(1000-15-\\frac{${f(z, 1)}}{${f(rhoZ, 2)}}-${w}\\right)\\cdot ${f(rhoG, 2)}
+        \\approx ${f(gDry, 1)}\\ \\mathrm{kg/m^3}`)}
+      <h4>d) Eigenfeuchte der Gesteinskörnung</h4>
+      <p class="schritt">Die Gesteinskörnung enthält $${f(e, 1)}\\,\\%$ Eigenfeuchte, bezogen auf die trockene Masse. Dieses Wasser ist Teil des Gesamtwassers $w$ und muss vom Zugabewasser abgezogen werden:</p>
+      ${d(`w_{\\mathrm{Gestein}}=g\\cdot\\frac{e}{100}=${f(gDry, 1)}\\cdot\\frac{${f(e, 1)}}{100}\\approx ${f(waterAgg, 1)}\\ \\mathrm{kg/m^3}`)}
+      ${d(`w_{\\mathrm{Zugabe}}=w-w_{\\mathrm{Gestein}}=${w}-${f(waterAgg, 1)}\\approx ${f(waterAdd, 1)}\\ \\mathrm{kg/m^3}`)}
+      ${d(`g_{\\mathrm{feucht}}=g+w_{\\mathrm{Gestein}}=${f(gDry, 1)}+${f(waterAgg, 1)}\\approx ${f(gWet, 1)}\\ \\mathrm{kg/m^3}`)}
+      <p class="schritt">Je Kubikmeter werden also rund $${f(waterAdd, 0)}\\ \\mathrm{kg}$ (bzw. l) Wasser zugegeben und $${f(gWet, 0)}\\ \\mathrm{kg}$ feuchte Gesteinskörnung eingesetzt.</p>
+      <h4>e) Mengen für ${f(V, 1)} m³</h4>
+      ${d(`m_z=${f(z, 1)}\\cdot ${f(V, 1)}\\approx ${f(z * V, 0)}\\ \\mathrm{kg}`)}
+      ${d(`m_{w,\\mathrm{Zugabe}}=${f(waterAdd, 1)}\\cdot ${f(V, 1)}\\approx ${f(waterAdd * V, 0)}\\ \\mathrm{kg}
+        \\qquad m_{g,\\mathrm{feucht}}=${f(gWet, 1)}\\cdot ${f(V, 1)}\\approx ${f(gWet * V, 0)}\\ \\mathrm{kg}`)}
+      <p class="schritt">Für den Mischer sind $${f(z * V, 0)}\\ \\mathrm{kg}$ Zement, $${f(waterAdd * V, 0)}\\ \\mathrm{kg}$ Zugabewasser und $${f(gWet * V, 0)}\\ \\mathrm{kg}$ feuchte Gesteinskörnung vorzusehen.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     13.1 Feuchteschutz: Glaser-Verfahren, Tau- und Verdunstungswasser
+     ========================================================= */
+  function psatPa(T) {
+    if (Math.abs(T - 20) < 1e-9) return 2337;
+    if (Math.abs(T + 5) < 1e-9) return 401;
+    return Math.round(T >= 0
+      ? 611.21 * Math.exp((17.502 * T) / (240.97 + T))
+      : 611.15 * Math.exp((22.46 * T) / (272.62 + T)));
+  }
+
+  function genGlaser() {
+    const dIn = pick([0.015, 0.02]);
+    const dIns = pick([0.05, 0.06, 0.07, 0.08]);
+    const dCon = pick([0.18, 0.20, 0.22, 0.24]);
+    const dOut = pick([0.015, 0.02]);
+    const layers = [
+      { name: "Gipsputz", d: dIn, lam: 0.70, mu: 10 },
+      { name: "PS-Hartschaum (WLG 035)", d: dIns, lam: 0.035, mu: 30 },
+      { name: "Betonwand", d: dCon, lam: 2.0, mu: 130 },
+      { name: "Kalk-Zement-Außenputz", d: dOut, lam: 1.0, mu: 35 },
+    ];
+    layers.forEach((l) => { l.R = l.d / l.lam; l.sd = l.mu * l.d; });
+    const Rsi = 0.25, Rse = 0.04;
+    const Rsum = layers.reduce((s, l) => s + l.R, 0);
+    const RT = Rsi + Rsum + Rse;
+    const sdT = layers.reduce((s, l) => s + l.sd, 0);
+    const dTheta = 25;
+    const thetaI = 20, thetaE = -5;
+    let T = thetaI - (dTheta * Rsi) / RT;
+    const thetaSi = T;
+    const bounds = [];
+    let sd = 0;
+    layers.forEach((l) => {
+      T -= (dTheta * l.R) / RT;
+      sd += l.sd;
+      bounds.push({ name: l.name, theta: T, psat: psatPa(T), sd: sd, Rafter: Rsi + layers.slice(0, bounds.length + 1).reduce((s, x) => s + x.R, 0) });
+    });
+    const pi = 1168, pe = 321, delta0 = 2e-10, t = 7.776e6;
+    const checks = bounds.slice(0, -1).map((b, idx) => {
+      const pLine = pi + ((pe - pi) * b.sd) / sdT;
+      return { idx: idx, name: b.name, sd: b.sd, theta: b.theta, psat: b.psat, pLine: pLine, diff: pLine - b.psat };
+    });
+    const positive = checks.filter((c) => c.diff > 0);
+    // Bei dieser Schichtenfolge liegt der Taubereich an der Grenzfläche Dämmung/Beton.
+    const tau = positive.sort((a, b) => b.diff - a.diff)[0] || checks[1];
+    const pc = tau.psat;
+    const sdc = tau.sd;
+    const sdev = sdT - sdc;
+    const gIn = delta0 * ((pi - pc) / sdc);
+    const gOut = delta0 * ((pc - pe) / sdev);
+    const gNet = gIn - gOut;
+    const mT = gNet * t;
+    const gEv = delta0 * ((1700 - 1200) / sdc + (1700 - 1200) / sdev);
+    const mEv = gEv * t;
+    const mOk = mT <= 1.0 + 1e-9;
+    const evOk = mEv >= mT - 1e-9;
+    const unbedenklich = mOk && evOk;
+
+    const layerRows = layers.map((l) => `<tr><td>${l.name}</td><td class="mid">${f(l.d, 3)}</td><td class="mid">${f(l.lam, 3)}</td><td class="mid">${l.mu}</td></tr>`).join("");
+    const tempSet = [...new Set([thetaI, thetaSi].concat(bounds.map((b) => b.theta), [thetaE]).map((x) => Math.round(x * 10) / 10))].sort((a, b) => a - b);
+    const satRows = tempSet.map((x) => `<tr><td class="mid">${f(x, 1)}</td><td class="mid">${psatPa(x)}</td></tr>`).join("");
+    const solRows = bounds.map((b, idx) => `<tr><td>${b.name}</td><td class="mid">${f(layers[idx].R, 3)}</td><td class="mid">${f(dTheta * layers[idx].R / RT, 2)}</td><td class="mid">${f(b.theta, 1)}</td><td class="mid">${b.psat}</td></tr>`).join("");
+    const checkRows = checks.map((c) => `<tr><td>${c.name}</td><td class="mid">${f(c.sd, 2)}</td><td class="mid">${f(c.pLine, 0)}</td><td class="mid">${c.psat}</td><td class="mid">${f(c.diff, 0)}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Eine Außenwand wird von innen nach außen wie folgt aufgebaut (Feuchteschutz nach dem Glaser-Verfahren):</p>
+      <table>
+        <thead><tr><th>Schicht</th><th class="mid">Dicke $d$ [m]</th><th class="mid">$\\lambda$ [W/(m·K)]</th><th class="mid">$\\mu$</th></tr></thead>
+        <tbody>${layerRows}</tbody>
+      </table>
+      <p>Für den Feuchteschutz gelten $R_{si} = 0{,}25\\ \\mathrm{\\frac{m^2K}{W}}$ und $R_{se} = 0{,}04\\ \\mathrm{\\frac{m^2K}{W}}$. Klima in der Tauperiode: innen $\\vartheta_i = 20\\ ^\\circ\\mathrm{C}$, $\\varphi_i = 50\\,\\%$, $p_i = 1168\\ \\mathrm{Pa}$; außen $\\vartheta_e = -5\\ ^\\circ\\mathrm{C}$, $\\varphi_e = 80\\,\\%$, $p_e = 321\\ \\mathrm{Pa}$. Dauer $t = 7{,}776\\cdot10^6\\ \\mathrm{s}$, $\\delta_0 = 2\\cdot10^{-10}\\ \\mathrm{\\frac{kg}{Pa\\cdot s\\cdot m}}$.</p>
+      <p>Für die Verdunstungsperiode gilt $p_i = p_e = 1200\\ \\mathrm{Pa}$; der Sättigungsdruck an der Taufläche wird mit $p_c = 1700\\ \\mathrm{Pa}$ angesetzt.</p>
+      <p><strong>Anhang: Wasserdampfsättigungsdruck (Auszug):</strong></p>
+      <table>
+        <thead><tr><th class="mid">$\\vartheta$ [$^\\circ\\mathrm{C}$]</th><th class="mid">$p_{\\mathrm{sat}}$ [Pa]</th></tr></thead>
+        <tbody>${satRows}</tbody>
+      </table>
+      <p>a) Berechnen Sie den Wärmedurchgangswiderstand $R_T$ und die Temperaturen an den Schichtgrenzen.<br>
+      b) Ermitteln Sie die $s_d$-Werte der Schichten und $s_{d,T}$.<br>
+      c) Bestimmen Sie mit dem Glaser-Diagramm die Lage des Taubereichs und die Werte $s_{d,c}$ und $s_{d,T}-s_{d,c}$.<br>
+      d) Berechnen Sie die Tauwassermasse $m_c$ in der Tauperiode und die Verdunstungsmasse $m_{ev}$ in der Verdunstungsperiode.<br>
+      e) Bewerten Sie das Ergebnis und nennen Sie eine bauliche Maßnahme zur Verbesserung.</p>`;
+
+    const loesung = `
+      <h4>a) Wärmedurchgangswiderstand und Temperaturverlauf</h4>
+      <p class="schritt">Für jede Schicht gilt $R = d/\\lambda$. Mit $R_{si}=0{,}25$ und $R_{se}=0{,}04$:</p>
+      ${d(`R_T=0{,}25+${layers.map((l) => f(l.R, 3)).join("+")}+0{,}04\\approx ${f(RT, 3)}\\ \\mathrm{\\frac{m^2K}{W}}`)}
+      <p class="schritt">Die Gesamttemperaturdifferenz $\\Delta\\vartheta=25\\ \\mathrm{K}$ verteilt sich proportional zu den Widerständen: $\\Delta\\vartheta_j = 25\\cdot R_j/R_T$. Die innere Oberflächentemperatur beträgt $\\vartheta_{si}=20-25\\cdot0{,}25/${f(RT, 3)}\\approx ${f(thetaSi, 1)}\\ ^\\circ\\mathrm{C}$.</p>
+      <table>
+        <thead><tr><th>Abschnitt / Schicht</th><th class="mid">$R$ [$\\mathrm{m^2K/W}$]</th><th class="mid">$\\Delta\\vartheta$ [K]</th><th class="mid">$\\vartheta$ nach Schicht [$^\\circ\\mathrm{C}$]</th><th class="mid">$p_{\\mathrm{sat}}$ [Pa]</th></tr></thead>
+        <tbody>${solRows}</tbody>
+      </table>
+      <h4>b) Äquivalente Luftschichtdicken</h4>
+      <p class="schritt">Mit $s_d = \\mu\\cdot d$:</p>
+      ${d(`s_{d,1}=10\\cdot${f(dIn, 3)}=${f(layers[0].sd, 2)}\\ \\mathrm{m},\\quad
+        s_{d,2}=30\\cdot${f(dIns, 3)}=${f(layers[1].sd, 2)}\\ \\mathrm{m}`)}
+      ${d(`s_{d,3}=130\\cdot${f(dCon, 3)}=${f(layers[2].sd, 2)}\\ \\mathrm{m},\\quad
+        s_{d,4}=35\\cdot${f(dOut, 3)}=${f(layers[3].sd, 2)}\\ \\mathrm{m}`)}
+      ${d(`s_{d,T}=\\sum s_{d,i}\\approx ${f(sdT, 2)}\\ \\mathrm{m}`)}
+      <h4>c) Lage des Taubereichs</h4>
+      <p class="schritt">Ohne Kondensation würde der Dampfteildruck linear von $p_i$ auf $p_e$ abfallen: $p_{\\mathrm{lin}}(s_d)=1168+(321-1168)\\cdot s_d/s_{d,T}$. An den Schichtgrenzen vergleicht man diesen Wert mit $p_{\\mathrm{sat}}$:</p>
+      <table>
+        <thead><tr><th>Grenzfläche nach</th><th class="mid">$s_d$ [m]</th><th class="mid">$p_{\\mathrm{lin}}$ [Pa]</th><th class="mid">$p_{\\mathrm{sat}}$ [Pa]</th><th class="mid">$p_{\\mathrm{lin}}-p_{\\mathrm{sat}}$ [Pa]</th></tr></thead>
+        <tbody>${checkRows}</tbody>
+      </table>
+      <p class="schritt">Am stärksten überschreitet $p_{\\mathrm{lin}}$ die Sättigungskurve an der Grenzfläche <strong>${tau.name}</strong> (bzw. in der Dämmung an deren kalter Seite). Dort liegt der Taubereich:</p>
+      ${d(`s_{d,c}\\approx ${f(sdc, 2)}\\ \\mathrm{m},\\qquad
+        s_{d,T}-s_{d,c}\\approx ${f(sdev, 2)}\\ \\mathrm{m},\\qquad
+        p_c\\approx ${pc}\\ \\mathrm{Pa}\\qquad(\\vartheta\\approx ${f(tau.theta, 1)}\\ ^\\circ\\mathrm{C})`)}
+      <h4>d) Tau- und Verdunstungswassermasse</h4>
+      <p class="schritt">Tauperiode (Winter): Gesamtdiffusionsstrom und Tauwassermasse:</p>
+      ${d(`g_c=\\delta_0\\left(\\frac{p_i-p_c}{s_{d,c}}-\\frac{p_c-p_e}{s_{d,T}-s_{d,c}}\\right)`)}
+      ${d(`g_c=2\\cdot10^{-10}\\left(\\frac{1168-${pc}}{${f(sdc, 2)}}-\\frac{${pc}-321}{${f(sdev, 2)}}\\right)\\approx ${gNet.toExponential(2).replace(".", ",")}\\ \\mathrm{\\frac{kg}{s\\,m^2}}`)}
+      ${d(`m_c=g_c\\cdot t\\approx ${gNet.toExponential(2).replace(".", ",")}\\cdot 7{,}776\\cdot10^6
+        \\approx ${f(mT, 3)}\\ \\mathrm{\\frac{kg}{m^2}}`)}
+      <p class="schritt">Verdunstungsperiode (Sommer) mit $p_i=p_e=1200\\ \\mathrm{Pa}$ und $p_c=1700\\ \\mathrm{Pa}$:</p>
+      ${d(`g_{ev}=\\delta_0\\left(\\frac{p_c-p_i}{s_{d,c}}+\\frac{p_c-p_e}{s_{d,T}-s_{d,c}}\\right)
+        =2\\cdot10^{-10}\\left(\\frac{500}{${f(sdc, 2)}}+\\frac{500}{${f(sdev, 2)}}\\right)\\approx ${gEv.toExponential(2).replace(".", ",")}\\ \\mathrm{\\frac{kg}{s\\,m^2}}`)}
+      ${d(`m_{ev}=g_{ev}\\cdot t\\approx ${gEv.toExponential(2).replace(".", ",")}\\cdot 7{,}776\\cdot10^6
+        \\approx ${f(mEv, 3)}\\ \\mathrm{\\frac{kg}{m^2}}`)}
+      <h4>e) Bewertung und Maßnahme</h4>
+      <p class="schritt">${unbedenklich
+        ? `Die Tauwassermasse $m_c\\approx ${f(mT, 3)}\\ \\mathrm{kg/m^2}$ liegt unter dem Grenzwert von $1{,}0\\ \\mathrm{kg/m^2}$; außerdem ist $m_{ev}\\ge m_c$, sodass das Wasser im Sommer wieder ausdiffundieren kann. Der Aufbau ist feuchteschutztechnisch <strong>unbedenklich</strong>.`
+        : `Die Tauwassermasse $m_c\\approx ${f(mT, 3)}\\ \\mathrm{kg/m^2}$ ${mOk ? "liegt zwar unter dem Grenzwert von $1{,}0\\ \\mathrm{kg/m^2}$" : "überschreitet den Grenzwert von $1{,}0\\ \\mathrm{kg/m^2}$"}, aber die Verdunstungsmenge $m_{ev}\\approx ${f(mEv, 3)}\\ \\mathrm{kg/m^2}$ ist ${evOk ? "mindestens so groß wie" : "kleiner als"} die Tauwassermenge. ${evOk ? "Der Aufbau ist damit unbedenklich." : "Das Wasser kann im Sommer nicht vollständig ausdiffundieren; es reichert sich langfristig an. Der Aufbau ist <strong>nicht unbedenklich</strong>."}`}</p>
+      <p class="schritt">Maßnahme: Eine <strong>Dampfbremse/Dampfsperre auf der warmen Innenseite</strong> der Dämmung vermindert den Dampfeintritt; noch günstiger ist die Verlagerung der Dämmung auf die <strong>Außenseite</strong> der Betonwand, sodass die Taufläche in den unkritischen Bereich außerhalb der tragenden Wand wandert. Zusätzlich müssen Wärmebrücken vermieden und regelmäßig gelüftet werden.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Statik: Einzellast + Streckenlast, Durchbiegung
+     ========================================================= */
+  function genStatikLastmix() {
+    const profiles = [
+      { name: "IPE 240", A: 39.1, I: 3892, W: 324 },
+      { name: "IPE 270", A: 45.9, I: 5790, W: 429 },
+      { name: "IPE 300", A: 53.8, I: 8356, W: 557 },
+      { name: "IPE 330", A: 62.6, I: 11770, W: 713 },
+      { name: "IPE 360", A: 72.7, I: 16270, W: 904 },
+    ];
+    const prof = pick(profiles);
+    const L = pick([4.5, 5.0, 5.5, 6.0, 6.5]);
+    const g2 = pick([1.5, 2.0, 2.5, 3.0]);
+    const q = pick([3.0, 4.0, 5.0, 6.0, 7.0]);
+    const Fk = pick([12, 15, 18, 20, 25, 30, 35]);
+    const gamma = 78.5; // Stahl kN/m³
+    const g1 = (gamma * prof.A) / 10000; // kN/m
+    const ed = 1.35 * (g1 + g2) + 1.5 * q;
+    const Fd = 1.5 * Fk;
+    const A = (ed * L) / 2 + Fd / 2;
+    const Qmax = A;
+    const Mmax = (ed * L * L) / 8 + (Fd * L) / 4;
+    const Re = 235, nu = pick([1.5, 1.8, 2.0]);
+    const sigZul = Re / nu;
+    const sig = (Mmax * 1000) / prof.W;
+    const sigOk = sig <= sigZul + 1e-9;
+    const qChar = g1 + g2 + q; // kN/m = N/mm
+    const Lmm = L * 1000, E = 210000, I = prof.I * 10000;
+    const fQ = (5 * qChar * Math.pow(Lmm, 4)) / (384 * E * I);
+    const fF = ((Fk * 1000) * Math.pow(Lmm, 3)) / (48 * E * I);
+    const fGes = fQ + fF;
+    const fZul = Lmm / 250;
+    const fOk = fGes <= fZul + 1e-9;
+    const profRows = profiles.map((p) => `<tr><td class="mid">${p.name}</td><td class="mid">${f(p.A, 1)}</td><td class="mid">${p.I}</td><td class="mid">${p.W}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Ein Einfeldträger aus Stahl (Baustahl S235JR, $R_e = 235\\ \\mathrm{N/mm^2}$, $E = 210\\,000\\ \\mathrm{N/mm^2}$) wird als <strong>${prof.name}</strong> ausgeführt. Die Stützweite beträgt $l = ${f(L, 1)}\\ \\mathrm{m}$; die Querschnittswerte sind im Anhang angegeben.</p>
+      <p>Einwirkungen:</p>
+      <ul>
+        <li>Eigengewicht des Profils aus spezifischem Gewicht $\\gamma = 78{,}5\\ \\mathrm{kN/m^3}$ und Querschnittsfläche $A$,</li>
+        <li>zusätzliche ständige Streckenlast $g_{k2} = ${f(g2, 1)}\\ \\mathrm{kN/m}$,</li>
+        <li>veränderliche Streckenlast $q_k = ${f(q, 1)}\\ \\mathrm{kN/m}$,</li>
+        <li>veränderliche Einzellast $F_k = ${f(Fk, 0)}\\ \\mathrm{kN}$ in Feldmitte.</li>
+      </ul>
+      <p>Es gelten $\\gamma_G = 1{,}35$, $\\gamma_Q = 1{,}50$ und die Sicherheitszahl $\\nu = ${f(nu, 1)}$ gegen Fließen. Für die Durchbiegung ist der Grenzwert $l/250$ einzuhalten.</p>
+      <p><strong>Anhang (Auszug Profiltabelle):</strong></p>
+      <table>
+        <thead><tr><th class="mid">Profil</th><th class="mid">$A$ [cm²]</th><th class="mid">$I_y$ [cm⁴]</th><th class="mid">$W_y$ [cm³]</th></tr></thead>
+        <tbody>${profRows}</tbody>
+      </table>
+      <p>a) Rechnen Sie das spezifische Gewicht in eine Streckenlast um und ermitteln Sie die Bemessungsstreckenlast $e_d$ sowie die Bemessungseinzellast $F_d$.<br>
+      b) Berechnen Sie die Auflagerkräfte $A=B$, die maximale Querkraft $Q_{\\max}$ und das maximale Biegemoment $M_{\\max}$. Beschreiben Sie den Verlauf von Querkraft- und Momentenlinie.<br>
+      c) Ermitteln Sie die zulässige Biegespannung $\\sigma_{\\mathrm{b,zul}}$ und die maximale Biegespannung $\\sigma_b$; prüfen Sie den Querschnitt.<br>
+      d) Berechnen Sie die Durchbiegung in Feldmitte unter den charakteristischen Lasten (ohne Teilsicherheiten) und prüfen Sie $f \\le l/250$.</p>`;
+
+    const loesung = `
+      <h4>a) Lasten</h4>
+      <p class="schritt">Eigengewicht je Laufmeter aus spezifischem Gewicht und Querschnittsfläche ($1\\ \\mathrm{cm^2}=10^{-4}\\ \\mathrm{m^2}$):</p>
+      ${d(`g_{k1}=\\gamma\\cdot A=78{,}5\\cdot ${f(prof.A, 1)}\\cdot10^{-4}\\approx ${f(g1, 3)}\\ \\mathrm{kN/m}`)}
+      ${d(`e_d=1{,}35\\cdot(g_{k1}+g_{k2})+1{,}50\\cdot q_k
+        =1{,}35\\cdot(${f(g1, 3)}+${f(g2, 1)})+1{,}50\\cdot ${f(q, 1)}\\approx ${f(ed, 2)}\\ \\mathrm{kN/m}`)}
+      ${d(`F_d=1{,}50\\cdot F_k=1{,}50\\cdot ${f(Fk, 0)}=${f(Fd, 1)}\\ \\mathrm{kN}`)}
+      <h4>b) Auflagerkräfte und Schnittgrößen</h4>
+      <p class="schritt">Wegen der symmetrischen Belastung (Einzellast in Feldmitte) sind beide Auflagerkräfte gleich groß:</p>
+      ${d(`A=B=\\frac{e_d\\cdot l}{2}+\\frac{F_d}{2}
+        =\\frac{${f(ed, 2)}\\cdot ${f(L, 1)}}{2}+\\frac{${f(Fd, 1)}}{2}\\approx ${f(A, 2)}\\ \\mathrm{kN}`)}
+      <p class="schritt">Maximale Querkraft (am Auflager) und maximales Biegemoment (in Feldmitte) durch Überlagerung von Strecken- und Einzellast:</p>
+      ${d(`Q_{\\max}=A=${f(Qmax, 2)}\\ \\mathrm{kN}`)}
+      ${d(`M_{\\max}=\\frac{e_d\\cdot l^2}{8}+\\frac{F_d\\cdot l}{4}
+        =\\frac{${f(ed, 2)}\\cdot ${f(L, 1)}^2}{8}+\\frac{${f(Fd, 1)}\\cdot ${f(L, 1)}}{4}\\approx ${f(Mmax, 2)}\\ \\mathrm{kNm}`)}
+      <p class="schritt">Die Querkraftlinie beginnt links mit $+${f(Qmax, 2)}\\ \\mathrm{kN}$, fällt linear um $e_d\\cdot l/2$ bis auf $+${f(Fd / 2, 2)}\\ \\mathrm{kN}$ vor der Einzellast, springt dort um $F_d$ auf $-${f(Fd / 2, 2)}\\ \\mathrm{kN}$ und verläuft dann linear bis $-${f(Qmax, 2)}\\ \\mathrm{kN}$ am rechten Auflager. Die Momentenlinie ist abschnittsweise eine nach unten geöffnete Parabel mit Knick in Feldmitte; dort liegt der Größtwert $M_{\\max}$.</p>
+      <h4>c) Biegespannung</h4>
+      ${d(`\\sigma_{\\mathrm{b,zul}}=\\frac{R_e}{\\nu}=\\frac{235}{${f(nu, 1)}}\\approx ${f(sigZul, 1)}\\ \\mathrm{N/mm^2}`)}
+      ${d(`\\sigma_b=\\frac{M_{\\max}\\cdot 1000}{W_y}
+        =\\frac{${f(Mmax, 2)}\\cdot 1000}{${prof.W}}\\approx ${f(sig, 1)}\\ \\mathrm{N/mm^2}`)}
+      <p class="schritt">${sigOk
+        ? `Wegen $\\sigma_b = ${f(sig, 1)}\\ \\mathrm{N/mm^2} \\le \\sigma_{\\mathrm{b,zul}} = ${f(sigZul, 1)}\\ \\mathrm{N/mm^2}$ ist der Querschnitt im Biegenachweis <strong>ausreichend</strong>.`
+        : `Wegen $\\sigma_b = ${f(sig, 1)}\\ \\mathrm{N/mm^2} &gt; \\sigma_{\\mathrm{b,zul}} = ${f(sigZul, 1)}\\ \\mathrm{N/mm^2}$ ist der Querschnitt im Biegenachweis <strong>nicht ausreichend</strong>; es ist ein größeres Profil zu wählen.`}</p>
+      <h4>d) Durchbiegung in Feldmitte</h4>
+      <p class="schritt">Für den Gebrauchstauglichkeitsnachweis werden die charakteristischen Lasten ohne Teilsicherheitsbeiwerte angesetzt. Mit $E=210\\,000\\ \\mathrm{N/mm^2}$, $I_y=${prof.I}\\ \\mathrm{cm^4}=${prof.I}\\cdot10^4\\ \\mathrm{mm^4}$, $l=${f(Lmm, 0)}\\ \\mathrm{mm}$ und $q_k^{\\mathrm{char}} = g_{k1}+g_{k2}+q_k = ${f(qChar, 2)}\\ \\mathrm{kN/m} = ${f(qChar, 2)}\\ \\mathrm{N/mm}$:</p>
+      ${d(`f_q=\\frac{5\\cdot q_k^{\\mathrm{char}}\\cdot l^4}{384\\cdot E\\cdot I_y}
+        =\\frac{5\\cdot ${f(qChar, 2)}\\cdot ${f(Lmm, 0)}^4}{384\\cdot 210000\\cdot ${prof.I}\\cdot10^4}\\approx ${f(fQ, 2)}\\ \\mathrm{mm}`)}
+      ${d(`f_F=\\frac{F_k\\cdot l^3}{48\\cdot E\\cdot I_y}
+        =\\frac{${f(Fk * 1000, 0)}\\cdot ${f(Lmm, 0)}^3}{48\\cdot 210000\\cdot ${prof.I}\\cdot10^4}\\approx ${f(fF, 2)}\\ \\mathrm{mm}`)}
+      ${d(`f=f_q+f_F\\approx ${f(fQ, 2)}+${f(fF, 2)}=${f(fGes, 2)}\\ \\mathrm{mm}
+        \\qquad f_{\\mathrm{zul}}=\\frac{l}{250}=\\frac{${f(Lmm, 0)}}{250}=${f(fZul, 1)}\\ \\mathrm{mm}`)}
+      <p class="schritt">${fOk
+        ? `Wegen $f = ${f(fGes, 2)}\\ \\mathrm{mm} \\le f_{\\mathrm{zul}} = ${f(fZul, 1)}\\ \\mathrm{mm}$ ist auch der Durchbiegungsnachweis <strong>eingehalten</strong>.`
+        : `Wegen $f = ${f(fGes, 2)}\\ \\mathrm{mm} &gt; f_{\\mathrm{zul}} = ${f(fZul, 1)}\\ \\mathrm{mm}$ ist der Durchbiegungsnachweis <strong>nicht eingehalten</strong>; das Profil muss größer gewählt oder die Last reduziert werden.`}</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Torsion einer Vollwelle
+     ========================================================= */
+  function genTorsion() {
+    const mats = [
+      { name: "S235JR", tg: 140 },
+      { name: "E295", tg: 180 },
+      { name: "C45", tg: 220 },
+    ];
+    const mat = pick(mats);
+    const nu = pick([1.5, 1.8, 2.0]);
+    const Mt = pick([80, 100, 120, 150, 180, 220, 260, 300, 350, 400]);
+    const dW = pick([25, 30, 35, 40, 45, 50, 55, 60]);
+    const tzul = mat.tg / nu;
+    const Wp = (Math.PI * Math.pow(dW, 3)) / 16;
+    const tau = (Mt * 1000) / Wp;
+    const ok = tau <= tzul + 1e-9;
+    const dReq = Math.cbrt((16 * Mt * 1000) / (Math.PI * tzul));
+    const dNorm = Math.ceil(dReq / 5) * 5;
+    const matRows = mats.map((m) => `<tr><td class="mid">${m.name}</td><td class="mid">${m.tg}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Eine Vollwelle aus ${mat.name} (Grenzspannung $\\tau_{\\mathrm{grenz}} = ${mat.tg}\\ \\mathrm{N/mm^2}$) hat den Durchmesser $d = ${f(dW, 0)}\\ \\mathrm{mm}$ und übertragt das Torsionsmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$. Die Sicherheitszahl gegen Fließen beträgt $\\nu = ${f(nu, 1)}$.</p>
+      <p><strong>Anhang (Grenzspannungen für Torsion):</strong></p>
+      <table><thead><tr><th class="mid">Werkstoff</th><th class="mid">$\\tau_{\\mathrm{grenz}}$ [N/mm²]</th></tr></thead><tbody>${matRows}</tbody></table>
+      <p>a) Berechnen Sie die zulässige Torsionsspannung $\\tau_{\\mathrm{zul}}$.<br>
+      b) Ermitteln Sie das polare Widerstandsmoment $W_p$ der Vollwelle.<br>
+      c) Berechnen Sie die vorhandene Torsionsspannung $\\tau_t$ und prüfen Sie, ob die Welle ausreicht.<br>
+      d) Bestimmen Sie den erforderlichen Mindestdurchmesser und wählen Sie einen Normdurchmesser in 5-mm-Stufung.</p>`;
+
+    const loesung = `
+      <h4>a) Zulässige Torsionsspannung</h4>
+      ${d(`\\tau_{\\mathrm{zul}}=\\frac{\\tau_{\\mathrm{grenz}}}{\\nu}=\\frac{${mat.tg}}{${f(nu, 1)}}\\approx ${f(tzul, 1)}\\ \\mathrm{N/mm^2}`)}
+      <h4>b) Polares Widerstandsmoment</h4>
+      <p class="schritt">Für eine Vollwelle mit Kreisquerschnitt gilt:</p>
+      ${d(`W_p=\\frac{\\pi\\cdot d^3}{16}=\\frac{\\pi\\cdot ${f(dW, 0)}^3}{16}\\approx ${f(Wp, 0)}\\ \\mathrm{mm^3}`)}
+      <h4>c) Torsionsspannung und Nachweis</h4>
+      <p class="schritt">Achtung Einheiten: $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm} = ${f(Mt * 1000, 0)}\\ \\mathrm{Nmm}$:</p>
+      ${d(`\\tau_t=\\frac{M_t}{W_p}=\\frac{${f(Mt * 1000, 0)}}{${f(Wp, 0)}}\\approx ${f(tau, 1)}\\ \\mathrm{N/mm^2}`)}
+      <p class="schritt">${ok
+        ? `Wegen $\\tau_t = ${f(tau, 1)}\\ \\mathrm{N/mm^2} \\le \\tau_{\\mathrm{zul}} = ${f(tzul, 1)}\\ \\mathrm{N/mm^2}$ ist die Welle mit $d = ${f(dW, 0)}\\ \\mathrm{mm}$ <strong>ausreichend</strong>.`
+        : `Wegen $\\tau_t = ${f(tau, 1)}\\ \\mathrm{N/mm^2} &gt; \\tau_{\\mathrm{zul}} = ${f(tzul, 1)}\\ \\mathrm{N/mm^2}$ ist die Welle mit $d = ${f(dW, 0)}\\ \\mathrm{mm}$ <strong>nicht ausreichend</strong>.`}</p>
+      <h4>d) Erforderlicher Durchmesser</h4>
+      <p class="schritt">Aus $\\tau_t=M_t/W_p\\le\\tau_{\\mathrm{zul}}$ folgt mit $W_p=\\pi d^3/16$:</p>
+      ${d(`d_{\\mathrm{erf}}\\ge\\sqrt[3]{\\frac{16\\cdot M_t}{\\pi\\cdot\\tau_{\\mathrm{zul}}}}
+        =\\sqrt[3]{\\frac{16\\cdot ${f(Mt * 1000, 0)}}{\\pi\\cdot ${f(tzul, 1)}}}\\approx ${f(dReq, 1)}\\ \\mathrm{mm}`)}
+      <p class="schritt">Nächstgrößerer Normdurchmesser in 5-mm-Stufung: $d = ${f(dNorm, 0)}\\ \\mathrm{mm}$. ${ok && dW >= dNorm ? `Die vorhandene Welle erfüllt den Nachweis bereits.` : `Mit diesem Durchmesser ist der Torsionsnachweis sicher erfüllt.`}</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     13.1 Wälzlager: Los-/Festlager und Baureihenauswahl
+     ========================================================= */
+  function genLagerauswahl() {
+    const faelle = [
+      {
+        text: "Antriebswelle eines Förderbands: überwiegend radiale Belastung, geringe Drehzahl, kleine Baugröße und kostengünstige Ausführung gefordert; eine nennenswerte Axialkraft tritt nicht auf.",
+        reihe: "6", art: "Rillenkugellager",
+        grund: "Rillenkugellager nehmen überwiegend Radialkräfte und kleine Axialkräfte auf, sind kostengünstig, laufen leichtgängig und eignen sich für niedrige bis hohe Drehzahlen.",
+      },
+      {
+        text: "Schrägverzahntes Stirnradgetriebe: hohe radiale und axiale Kräfte bei mittlerer Drehzahl; die Lagerung soll steif sein und die Axialkräfte sicher aufnehmen.",
+        reihe: "7", art: "Schrägkugellager",
+        grund: "Schrägkugellager übertragen aufgrund der schrägen Laufbahn sowohl radiale als auch axiale Kräfte; sie werden häufig paarweise (z. B. in X- oder O-Anordnung) eingebaut.",
+      },
+      {
+        text: "Laufradwelle eines Krans: sehr hohe, stoßartige radiale Belastung; durch Wellendurchbiegung sind Fluchtungsfehler zwischen den Lagerstellen möglich.",
+        reihe: "2", art: "Pendelrollenlager",
+        grund: "Pendelrollenlager haben eine sehr hohe radiale Tragfähigkeit und sind selbstausrichtend; sie gleichen Fluchtungsfehler und Wellendurchbiegung aus.",
+      },
+      {
+        text: "Vertikale Spindel einer Presse: überwiegend axiale Belastung, nur geringe radiale Führung; die Axialkraft soll direkt in das Gehäuse eingeleitet werden.",
+        reihe: "8", art: "Axial-Rillenkugellager",
+        grund: "Axial-Rillenkugellager nehmen ausschließlich Axialkräfte auf und eignen sich für Druck- und Spindellagerungen; radiale Kräfte müssen von einer separaten Führung aufgenommen werden.",
+      },
+    ];
+    const fCase = pick(faelle);
+    const auswahl = `Für die geschilderte Belastung ist aus den Baureihen 2, 6, 7 und 8 die <strong>Baureihe ${fCase.reihe} (${fCase.art})</strong> am besten geeignet: ${fCase.grund}`;
+    const aufgabe = `
+      <p>Eine Welle ist mit zwei Wälzlagern gelagert. Lager A soll die Axialkraft aufnehmen und die Welle axial festlegen; Lager B soll nur Radialkräfte aufnehmen und eine Längenänderung der Welle durch Wärmedehnung ermöglichen.</p>
+      <p>Für die Welle gilt folgende Anforderung:</p>
+      <p><em>${fCase.text}</em></p>
+      <p><strong>Anhang (Baureihen von Wälzlagern):</strong></p>
+      <table>
+        <thead><tr><th class="mid">Baureihe</th><th>Bauart</th><th>Typische Eignung</th></tr></thead>
+        <tbody>
+          <tr><td class="mid">2</td><td>Pendelrollenlager</td><td>sehr hohe radiale Belastung, selbstausrichtend</td></tr>
+          <tr><td class="mid">6</td><td>Rillenkugellager</td><td>radiale und kleine axiale Belastung, hohe Drehzahlen</td></tr>
+          <tr><td class="mid">7</td><td>Schrägkugellager</td><td>radiale und axiale Belastung, oft paarweise</td></tr>
+          <tr><td class="mid">8</td><td>Axial-Rillenkugellager</td><td>ausschließlich axiale Belastung</td></tr>
+        </tbody>
+      </table>
+      <p>a) Wählen Sie aus den Baureihen 2, 6, 7 und 8 eine geeignete Bauart aus und begründen Sie Ihre Wahl.<br>
+      b) Erläutern Sie die Aufgaben von Loslager und Festlager und ordnen Sie die Lager A und B zu.<br>
+      c) Vergleichen Sie Kugel- und Rollenlager hinsichtlich Wälzkörperkontakt, Tragfähigkeit und Drehzahleignung.</p>`;
+
+    const loesung = `
+      <h4>a) Auswahl der Baureihe</h4>
+      <p class="schritt">${auswahl}</p>
+      <h4>b) Loslager und Festlager</h4>
+      <p class="schritt">Das <strong>Festlager</strong> (Lager A) stützt die Welle radial und axial; es fixiert die Welle in axialer Richtung. Das <strong>Loslager</strong> (Lager B) stützt nur radial und lässt eine axiale Verschiebung zu, damit sich die Welle bei Erwärmung ohne Zwängung ausdehnen kann. Lager A ist also das Festlager, Lager B das Loslager. Typisch für Loslager sind z. B. Zylinderrollenlager Form N oder Rillenkugellager mit axialem Spiel in der Gehäusebohrung.</p>
+      <h4>c) Kugel- und Rollenlager</h4>
+      <p class="schritt"><strong>Kugellager</strong> haben Punktkontakt zwischen Kugeln und Laufbahnen; daraus ergeben sich geringe Reibung, hohe Drehzahlgrenzen, aber eine begrenztere Tragfähigkeit. <strong>Rollenlager</strong> haben Linienkontakt mit größerer tragender Fläche; sie übertragen höhere radiale (bzw. bei Kegel- und Schrägrollenlagern auch axiale) Lasten, sind aber für sehr hohe Drehzahlen weniger geeignet. Bei stoßartiger Belastung oder Fluchtungsfehlern sind Pendelrollenlager (Baureihe 2) wegen ihrer Selbstausrichtung vorteilhaft.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     13.1 Feuchteschutz: Schadensanalyse
+     ========================================================= */
+  function genSchadensanalyse() {
+    const faelle = [
+      {
+        text: "In einer im Winter beheizten Wohnung treten an der Innenecke einer außenliegenden Wand Schimmelflecken und feuchte Stellen auf. Die Wand wurde vor wenigen Jahren mit einer Innendämmung versehen; die Innenecke ist nicht gedämmt und die Raumluft wird nur selten gelüftet.",
+        ursache: "Wärmebrücke in der ungedämmten Innenecke in Verbindung mit erhöhter Raumluftfeuchte und zu geringem Luftwechsel.",
+        prozess: "An der kalten Wandoberfläche sinkt die Oberflächentemperatur unter die Taupunkttemperatur der Raumluft. Wasserdampf kondensiert dort zu Tauwasser; Feuchtigkeit und organische Stäube begünstigen Schimmelwachstum.",
+        massnahmen: "Ungedämmte Ecke und Laibungen kraftschlüssig mitdämmen, Wärmebrücke minimieren, ausreichend heizen und regelmäßig stoßlüften; bei Innendämmung zusätzlich eine diffusionsdichte Dampfbremse auf der warmen Seite vorsehen. Schimmel fachgerecht entfernen.",
+      },
+      {
+        text: "Im Erdgeschoss eines alten Hauses sind die unteren Bereiche der Außenwände feucht; der Putz blättert ab, es zeigen sich Salzausblühungen. Eine horizontale Sperrschicht im Mauerwerk ist nicht vorhanden, und der Sockel ist nur wenige Zentimeter über dem Gelände angeordnet.",
+        ursache: "Aufsteigende Feuchtigkeit (Kapillarwasser) aus dem Erdreich sowie Spritzwasser/Streetenfeuchte am zu niedrigen Sockel.",
+        prozess: "Wasser steigt kapillar im Mauerwerk nach oben, verdunstet an der Wandoberfläche und transportiert Salze mit sich. Die Salze kristallisieren im Putz aus, der Putz wird gesprengt und die Wärmedämmwirkung sinkt.",
+        massnahmen: "Nachträgliche Horizontalsperre (z. B. Mauersägeverfahren oder Injektion) einbauen, Sockelbereich abdichten und mit geeignetem Sockelputz versehen, Gelände absenken bzw. Entwässerung/Drainage herstellen.",
+      },
+      {
+        text: "An einer Außenwand mit Innendämmung wurden nach zwei Wintern feuchte Flecken und Schimmel an der Grenzfläche zwischen Dämmung und Wand beobachtet. Der Innenputz ist diffusionsoffen, eine Dampfbremse fehlt.",
+        ursache: "Wasserdampfdiffusion von innen in die Innendämmung; an der kalten Grenzfläche zur Außenwand ist die Sättigung überschritten.",
+        prozess: "Die warme Raumluft transportiert Wasserdampf durch die Dämmung. Weil die Temperatur zur kalten Außenwand hin stark abfällt, wird die Taupunkttemperatur unterschritten; es bildet sich Tauwasser im Inneren des Bauteils (Glaser-Fall), das im Sommer nicht vollständig verdunsten kann.",
+        massnahmen: "Dampfbremse/Dampfsperre auf der warmen Innenseite der Dämmung anordnen und luftdicht verkleben; alternativ die Dämmung auf die Außenseite verlagern. Feuchtegeschädigte Dämmung austauschen und für ausreichende Lüftung sorgen.",
+      },
+      {
+        text: "Rund um eine Fensterlaibung zeigt sich im Winter Feuchtigkeit und Schimmelbildung; besonders betroffen ist der Übergang vom Fensterrahmen zur Laibung. Die Außenwand selbst ist außen gedämmt.",
+        ursache: "Geometrische und stoffliche Wärmebrücke am Fensteranschluss; der Anschluss ist nicht ausreichend gedämmt und luftdicht ausgeführt.",
+        prozess: "Die Wandinnentemperatur fällt am Übergang stark ab. Warme Innenluft kühlt an der kalten Oberfläche ab, Wasserdampf kondensiert, und erste Schimmelpilze siedeln sich an. Falsche Montage/Dichtheit kann zusätzlich Zugluft und Feuchteeintrag verursachen.",
+        massnahmen: "Laibung, Fensterbankanschluss und Rahmenübergang mit Dämmung und sauberer Luftdichtheitsschicht ausbilden; Fenster fachgerecht einbauen und einstellen, regelmäßig lüften und heizen. Befallene Oberflächen reinigen und geeigneten Schimmelputz verwenden.",
+      },
+    ];
+    const fCase = pick(faelle);
+    const aufgabe = `
+      <p><strong>Schadensfall:</strong> ${fCase.text}</p>
+      <p>Analysieren Sie den Schadensfall:\n
+      a) Nennen Sie die wahrscheinliche Ursache.<br>
+      b) Erläutern Sie den Feuchte- bzw. Schadensmechanismus.<br>
+      c) Schlagen Sie zwei geeignete Sanierungsmaßnahmen vor.</p>`;
+    const loesung = `
+      <h4>a) Ursache</h4>
+      <p class="schritt">${fCase.ursache}</p>
+      <h4>b) Schadensmechanismus</h4>
+      <p class="schritt">${fCase.prozess}</p>
+      <h4>c) Sanierungsmaßnahmen</h4>
+      <p class="schritt">${fCase.massnahmen}</p>
+      <p class="schritt">Allgemein gilt: Ursache beseitigen (Feuchteeintrag stoppen), Bauteil austrocknen lassen, beschädigte Schichten erneuern und durch eine Verbesserung der Dämmung, Abdichtung und Lüftung dafür sorgen, dass die Oberflächentemperaturen dauerhaft über der Taupunkttemperatur bleiben.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
   const IW_TASKS = [
     { id: "iw-1", nr: "IW 1", teil: "IW", typ: "Projektaufgabe", thema: "Baustoff Beton", titel: "Stoffraumrechnung und Wasserzementwert", punkte: "20 Punkte", gen: genStoffraum },
     { id: "iw-2", nr: "IW 2", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstrom", titel: "Stern- und Dreieckschaltung mit Phasenausfall", punkte: "25 Punkte", gen: genDrehstrom },
@@ -634,9 +1219,16 @@
     { id: "iw-6", nr: "IW 6", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Zahnradgetriebe", titel: "Geradverzahntes Stirnradgetriebe", punkte: "25 Punkte", gen: genGetriebe },
     { id: "iw-7", nr: "IW 7", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Welle", titel: "Wellendurchmesser nach der GEH", punkte: "20 Punkte", gen: genWelle },
     { id: "iw-8", nr: "IW 8", teil: "IW", typ: "Analyseaufgabe", thema: "Wärmeschutz", titel: "R-Wert, U-Wert und Temperaturverlauf", punkte: "25 Punkte", gen: genWaermeschutz },
-    { id: "iw-9", nr: "IW 9", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Passfeder", titel: "Passfeder nach DIN 6885 Form A", punkte: "20 Punkte", gen: genPassfeder },
+    { id: "iw-9", nr: "IW 9", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Passfeder", titel: "Passfeder nach DIN 6892 Methode C", punkte: "25 Punkte", gen: genPassfeder },
     { id: "iw-10", nr: "IW 10", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Wälzlager", titel: "Lebensdauer eines Rillenkugellagers", punkte: "20 Punkte", gen: genWaelzlager },
     { id: "iw-11", nr: "IW 11", teil: "IW", typ: "Analyseaufgabe", thema: "Statik", titel: "Einfeldträger: Querkraft, Moment, Biegung", punkte: "25 Punkte", gen: genStatik },
+    { id: "iw-12", nr: "IW 12", teil: "IW", typ: "Analyseaufgabe", thema: "Beton", titel: "Siebversuch, Körnungsziffer und Größtkorn", punkte: "15 Punkte", gen: genSiebversuch },
+    { id: "iw-13", nr: "IW 13", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Beton", titel: "Betonrezeptur mit Eigenfeuchte und Stoffraumrechnung", punkte: "35 Punkte", gen: genBetonRezeptur },
+    { id: "iw-14", nr: "IW 14", teil: "IW", typ: "Analyseaufgabe", thema: "Feuchteschutz", titel: "Glaser-Verfahren: Tau- und Verdunstungswasser", punkte: "35 Punkte", gen: genGlaser },
+    { id: "iw-15", nr: "IW 15", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Statik", titel: "Einfeldträger mit Strecken- und Einzellast", punkte: "30 Punkte", gen: genStatikLastmix },
+    { id: "iw-16", nr: "IW 16", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Torsion", titel: "Vollwelle auf Torsion dimensionieren", punkte: "20 Punkte", gen: genTorsion },
+    { id: "iw-17", nr: "IW 17", teil: "IW", typ: "Analyseaufgabe", thema: "Wälzlager", titel: "Los-/Festlager und Baureihenauswahl", punkte: "20 Punkte", gen: genLagerauswahl },
+    { id: "iw-18", nr: "IW 18", teil: "IW", typ: "Analyseaufgabe", thema: "Feuchteschutz", titel: "Schadensanalyse an Außenwänden", punkte: "15 Punkte", gen: genSchadensanalyse },
   ];
 
   if (typeof module !== "undefined" && module.exports) module.exports = IW_TASKS;
