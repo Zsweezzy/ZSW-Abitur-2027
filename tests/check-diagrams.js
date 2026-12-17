@@ -46,7 +46,9 @@ assert.ok(/\\\\underset\{\\\\vee\}\{\\\\hat u\}/.test(wechselstrom), "Wechselstr
 assert.ok(/id: "phi"[^}]*min: -180, max: 180/.test(wechselstrom), "Wechselstrom: φ-Regler muss -180…180 erlauben");
 assert.ok(/onUpdate\(vals, fig\)/.test(wechselstrom) && /syncPhiLabel/.test(js), "Wechselstrom: dynamische φ-Beschriftung fehlt");
 assert.ok(/loadInfo/.test(js) && /coilV/.test(js) && /coilH/.test(js) && /capH/.test(js) && /info\.kind === "coil"/.test(wechselstrom) && /info\.kind === "cap"/.test(wechselstrom), "Wechselstrom: Spule/Kondensator/Widerstand je nach Winkel fehlt");
-assert.ok(/dgm-electron/.test(wechselstrom) && /dgm-wire/.test(wechselstrom) && /voltmeter\(562, gy, 34, Math\.sin\(wT\)\)/.test(wechselstrom), "Wechselstrom: Kabel mit Elektronen oder Voltmeter fehlt");
+assert.ok(/dgm-electron/.test(wechselstrom) && /dgm-wire/.test(wechselstrom) && /voltmeter\(562, gy, 34, Math\.sin\(wT \+ phi\)\)/.test(wechselstrom), "Wechselstrom: Kabel mit Elektronen oder Voltmeter fehlt");
+// Voltmeter und Spannung müssen mit φ phasenverschoben sein; der Strom bleibt die Zeitreferenz
+assert.ok(/const aU = wT \+ phi;/.test(wechselstrom) && /const aI = wT;/.test(wechselstrom) && /curve\(-phi\), "dgm-sin-u"/.test(wechselstrom) && /curve\(0\), "dgm-sin-i"/.test(wechselstrom) && /Math\.sin\(th0 \+ phi\)/.test(wechselstrom) && /const slosh = 18 \* Math\.sin\(wT\)/.test(wechselstrom) && /Math\.sin\(wT \+ phi\)/.test(wechselstrom), "Wechselstrom: Voltmeter/Spannung muss dem Strom um φ vorauseilen (bei φ > 0) und nicht starr bleiben");
 assert.ok(/Kabel mit Elektronen/.test(wechselstrom) && /Voltmeter/.test(wechselstrom), "Wechselstrom: Beschriftung Kabel/Voltmeter fehlt");
 assert.ok(/dgm-charge-ball/.test(wechselstrom) && /dgm-field-ball/.test(wechselstrom) && /nCap = Math\.round/.test(wechselstrom) && /curPhase \/ \(2 \* Math\.PI\)/.test(wechselstrom), "Wechselstrom: Kugeln sammeln sich am Kondensator / wandern von der Spule weg fehlt");
 // Doppelklick auf Schieberegler setzt auf Standardwert zurück
@@ -59,7 +61,7 @@ assert.ok(/labUhat/.test(drehstrom) && /labUeff/.test(drehstrom) && /labUss/.tes
 assert.ok(/Math\.sin/.test(drehstrom) && /dgm-sin-p1/.test(drehstrom) && /dgm-sin-p2/.test(drehstrom) && /dgm-sin-p3/.test(drehstrom), "Drehstrom: drei Sinuskurven fehlen");
 assert.ok(/T\(cx0 - 8, cyc \+ 3\.5, "0"/.test(drehstrom), "Drehstrom: 0 an der y-Achse fehlt");
 assert.ok(/U_SS/.test(drehstrom) && /Spitze-Tal/.test(drehstrom), "Drehstrom: Spitze-Tal-Wert fehlt");
-assert.ok(/generator\(gx2, gy2, gr2, beta, true, false\)/.test(drehstrom) && /Drehstrom-Generator/.test(drehstrom), "Drehstrom: rotierender Generator fehlt");
+assert.ok(/generator\(gx2, gy2, gr2, aU1, true, false\)/.test(drehstrom) && /Drehstrom-Generator/.test(drehstrom), "Drehstrom: rotierender Generator fehlt");
 assert.ok(/SSUB\("U", "eff"/.test(drehstrom) && !/`U_eff = /.test(drehstrom) && !/`U_SS = /.test(drehstrom) && /USYM/.test(drehstrom), "Drehstrom: Formelzeichen mit Unterstrich statt Index/Symbol");
 assert.ok(/SSUB\("U", "Str"/.test(drehstrom) && /SSUB\("I", "Str"/.test(drehstrom) && /\\\\underset\{\\\\vee\}\{\\\\hat u\}/.test(drehstrom), "Drehstrom: Str-Index oder Spitze-Tal-Formelzeichen fehlt");
 // Drehstrom: vorzeichenbehaftetes φ, cos φ, Lastsymbole, Kabel mit Elektronen, Voltmeter, U/√3 als gestapelter Bruch
@@ -68,11 +70,13 @@ assert.ok(/onUpdate\(vals, fig\)/.test(drehstrom) && /syncPhiLabel/.test(drehstr
 assert.ok(/Math\.cos\(phi\)/.test(drehstrom) && /cosPhi/.test(drehstrom) && /Qtot/.test(drehstrom) && /shifted/.test(drehstrom), "Drehstrom: cos φ/Phasenverschiebung in Strömen, Zeigern und Leistung fehlt");
 assert.ok(/svgFrac\(130, 267, "U", "√3"\)/.test(drehstrom) && !/U\/√3/.test(drehstrom), "Drehstrom: U_Str = U/√3 muss als gestapelter Bruch gezeichnet werden");
 assert.ok(/\\\\frac\{U\}\{\\\\sqrt\{3\}\}/.test(drehstrom) && /\\frac\{U\}\{\\sqrt3\}/.test(html) && !/U\/√3/.test(html), "Drehstrom: U/√3 muss auch in Text/Formel als Bruch erscheinen");
-assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(mx, my, 30, Math\.sin\(beta\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
+assert.ok(/coilH/.test(drehstrom) && /capH/.test(drehstrom) && /dgm-electron/.test(drehstrom) && /voltmeter\(mx, my, 30, Math\.sin\(beta \+ phi\)\)/.test(drehstrom), "Drehstrom: Lastsymbole, Kabel mit Elektronen oder Voltmeter fehlen");
+// Voltmeter, Kurven, U1-Zeiger und Generator eilen dem Strom um φ vor; der Strom bleibt die Zeitreferenz
+assert.ok(/phases\.forEach\(\(ph\) => \{ body \+= P\(curve\(ph\.shift - phi\), ph\.cls\); \}\)/.test(drehstrom) && /Math\.sin\(beta \+ phi - ph\.shift\)/.test(drehstrom) && /const aU1 = beta \+ phi;/.test(drehstrom) && /map\(\(off\) => beta \+ off\)/.test(drehstrom) && /const sl = 12 \* Math\.sin\(beta - shifts\[i\]\)/.test(drehstrom), "Drehstrom: Voltmeter/Spannung/U1/Generator müssen mit φ phasenverschoben sein, Ströme bleiben Referenz");
 assert.ok(/dgm-charge-ball/.test(drehstrom) && /dgm-field-ball/.test(drehstrom), "Drehstrom: Ladungs-/Feldkugeln an Kondensator/Spule fehlen");
 // Kurven und Zeigerbild nebeneinander und synchron rotierend (wie beim Einphasen-Diagramm)
 assert.ok(/const cx0 = 100, cx1 = 396, cyc = 452/.test(drehstrom) && /const pcx = 520, pcy = 452, pr = 66/.test(drehstrom), "Drehstrom: Kurven und Zeigerbild müssen nebeneinander stehen");
-assert.ok(/const aU1 = beta;/.test(drehstrom) && /beta - phi \+ off/.test(drehstrom) && /C\(xCur\.toFixed\(1\)/.test(drehstrom), "Drehstrom: Zeigerbild muss synchron mit den Kurven animiert rotieren");
+assert.ok(/const aU1 = beta \+ phi;/.test(drehstrom) && /map\(\(off\) => beta \+ off\)/.test(drehstrom) && /C\(xCur\.toFixed\(1\)/.test(drehstrom), "Drehstrom: Zeigerbild muss synchron mit den Kurven animiert rotieren");
 // Zeigerbild: farbige Strangstrom-Pfeile (blau/rot/gruen) und ruhig mitrotierende U1-Beschriftung
 assert.ok(/strokeCls = \["dgm-phasor-i1", "dgm-phasor-i2", "dgm-phasor-i3"\]/.test(drehstrom) && /headCls = \["dgm-head-p1", "dgm-head-p2", "dgm-head-p3"\]/.test(drehstrom) && /arrow\(pcx, pcy, tx\.toFixed\(1\), ty\.toFixed\(1\), strokeCls\[i\], headCls\[i\]/.test(drehstrom), "Drehstrom: farbige Pfeile im Zeigerbild fehlen");
 assert.ok(!/arrow\(pcx, pcy, tx\.toFixed\(1\), ty\.toFixed\(1\), "dgm-accent"/.test(drehstrom), "Drehstrom: Zeigerpfeile dürfen nicht mehr einfarbig accent sein");

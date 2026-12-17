@@ -884,8 +884,9 @@
         }
         return "M" + pts.join(" L");
       };
-      body += P(curve(0), "dgm-sin-u");
-      body += P(curve(phi), "dgm-sin-i");
+      // Der Strom ist die Zeitreferenz; die Spannung eilt ihm um φ vor (φ > 0: induktiv)
+      body += P(curve(-phi), "dgm-sin-u");
+      body += P(curve(0), "dgm-sin-i");
       body += L(x0, 30, x0 + 22, 30, "dgm-sin-u") + T(x0 + 27, 34, "u(t)", "dgm-num-u");
       body += L(x0 + 82, 30, x0 + 104, 30, "dgm-sin-i") + T(x0 + 109, 34, "i(t)", "dgm-num-i");
 
@@ -912,16 +913,16 @@
       // Zeitmarker auf beiden Kurven
       const xCur = xOf(th0);
       body += L(xCur, yc - amp - 6, xCur, yc + amp + 6, "dgm-guide");
-      body += C(xCur, yc - amp * Math.sin(th0), 4, "dgm-dot-u");
-      body += C(xCur, yc - amp * Math.sin(th0 - phi), 4, "dgm-dot-i");
+      body += C(xCur, yc - amp * Math.sin(th0 + phi), 4, "dgm-dot-u");
+      body += C(xCur, yc - amp * Math.sin(th0), 4, "dgm-dot-i");
 
       // Zeigerdiagramm
       const pcx = 512, pcy = 152, pr = 62;
       body += T(pcx, 30, "Zeigerdiagramm", "dgm-label", "middle");
       body += C(pcx, pcy, pr, "dgm-ref");
       body += L(pcx - pr - 10, pcy, pcx + pr + 10, pcy, "dgm-axis") + L(pcx, pcy - pr - 10, pcx, pcy + pr + 10, "dgm-axis");
-      const aU = wT;
-      const aI = wT - phi;
+      const aU = wT + phi;
+      const aI = wT;
       const ux = pcx + Math.cos(aU) * pr, uy = pcy - Math.sin(aU) * pr;
       const ri = pr * 0.74;
       const ix = pcx + Math.cos(aI) * ri, iy = pcy - Math.sin(aI) * ri;
@@ -941,7 +942,7 @@
       body += C(pcx, pcy, 3.2, "dgm-node");
       const phiRel = phiDeg === 0 ? "in Phase" : phiDeg > 0 ? "I eilt nach" : "I eilt vor";
       body += T(pcx, pcy + pr + 34, `φ = ${nfU(phiDeg, 0)}° (${phiRel})`, "dgm-num", "middle");
-      body += T(pcx, 274, `ωt = ${nf(((aU * 180) / Math.PI) % 360, 0)}°`, "dgm-small", "middle");
+      body += T(pcx, 274, `ωt = ${nf((((wT * 180) / Math.PI) % 360 + 360) % 360, 0)}°`, "dgm-small", "middle");
       body += T(x0, 274, `Δt = ${dtTxt} ms bei T = ${Ttxt} ms`, "dgm-small");
 
       // Ersatzschaltbild: Generator, Kabel mit Elektronen, Last (Spule/Kondensator/Widerstand) und Voltmeter
@@ -960,7 +961,7 @@
       if (info.kind === "coil") {
         body += L(lx, 386, lx, 421, "dgm-wire") + coilV(lx, 421, 469) + L(lx, 469, lx, 504, "dgm-wire");
         // Magnetfeld: Kugeln wandern mit dem Strom nach außen weg
-        const curPhase = wT - phi;
+        const curPhase = wT;
         for (let k = 0; k < 2; k++) {
           const ep = (((curPhase / (2 * Math.PI) + k * 0.5) % 1) + 1) % 1;
           const dx = 12 + 24 * ep, rr = (3.1 - 1.7 * ep).toFixed(2);
@@ -973,7 +974,7 @@
         body += L(lx, 386, lx, topY, "dgm-wire") + L(lx - 20, topY, lx + 20, topY, "dgm-load-sym") +
           L(lx - 20, botY, lx + 20, botY, "dgm-load-sym") + L(lx, botY, lx, 504, "dgm-wire");
         // Ladung folgt der Spannung: Elektronen sammeln sich auf der negativen Platte
-        const q = Math.sin(wT), nCap = Math.round(6 * Math.abs(q));
+        const q = Math.sin(wT + phi), nCap = Math.round(6 * Math.abs(q));
         const plateY = q > 0 ? botY - 4 : topY + 4;
         for (let j = 0; j < nCap; j++) {
           const bx = lx + (j - (nCap - 1) / 2) * 4.8;
@@ -985,15 +986,15 @@
       body += C(lx, 386, 3, "dgm-node") + C(lx, 504, 3, "dgm-node");
       // Voltmeter parallel zur Last
       body += L(562, 386, 562, gy - 34, "dgm-wire") + L(562, gy + 34, 562, 504, "dgm-wire");
-      body += voltmeter(562, gy, 34, Math.sin(wT));
-      // Elektronen im Kabel: schwingen mit i(t) = î sin(ωt − φ)
-      const slosh = 18 * Math.sin(wT - phi);
+      body += voltmeter(562, gy, 34, Math.sin(wT + phi));
+      // Elektronen im Kabel: schwingen mit dem Strom i(t) = î sin(ωt)
+      const slosh = 18 * Math.sin(wT);
       [145, 205, 265, 325, 385].forEach((bx) => {
         body += C((bx + slosh).toFixed(1), 386, 3.4, "dgm-electron");
         body += C((bx - slosh).toFixed(1), 504, 3.4, "dgm-electron");
       });
       body += T(274, 430, "Kabel mit Elektronen (bewegen sich mit i(t))", "dgm-small", "middle");
-      body += T(274, 452, `u(t) = ${nf(Uhat * Math.sin(wT), 1)} V`, "dgm-num-u", "middle");
+      body += T(274, 452, `u(t) = ${nf(Uhat * Math.sin(wT + phi), 1)} V`, "dgm-num-u", "middle");
       body += T(gx, 540, "Generator", "dgm-small", "middle");
       body += T(562, 540, "Voltmeter", "dgm-small", "middle");
 
@@ -1142,7 +1143,8 @@
         }
         return "M" + pts.join(" L");
       };
-      phases.forEach((ph) => { body += P(curve(ph.shift), ph.cls); });
+      // Strom ist die Zeitreferenz; die Spannungen eilen ihm um φ vor (φ > 0: induktiv)
+      phases.forEach((ph) => { body += P(curve(ph.shift - phi), ph.cls); });
 
       if (v.labUhat) {
         const y = cyc - camp;
@@ -1165,7 +1167,7 @@
       const xCur = xOf(beta);
       body += L(xCur, cyc - camp - 6, xCur, cyc + camp + 6, "dgm-guide");
       phases.forEach((ph) => {
-        body += C(xCur.toFixed(1), (cyc - camp * Math.sin(beta - ph.shift)).toFixed(1), 3.6, ph.dot);
+        body += C(xCur.toFixed(1), (cyc - camp * Math.sin(beta + phi - ph.shift)).toFixed(1), 3.6, ph.dot);
       });
       body += T(cx0, 556, `120° ≙ T/3 = ${nf(Tms / 3, 2)} ms bei f = ${nf(f, 0)} Hz`, "dgm-small");
 
@@ -1173,7 +1175,7 @@
       const pcx = 520, pcy = 452, pr = 66;
       body += T(pcx, 322, "Zeigerbild: Strangströme", "dgm-label", "middle");
       body += C(pcx, pcy, pr, "dgm-ref");
-      const aU1 = beta;
+      const aU1 = beta + phi;
       const uDx = Math.cos(aU1), uDy = -Math.sin(aU1);
       const uTipR = pr * 0.86;
       body += arrow(pcx, pcy, pcx + uDx * uTipR, pcy + uDy * uTipR, "dgm-phasor-u", "dgm-head-ink", 7);
@@ -1184,7 +1186,7 @@
       const strokeCls = ["dgm-phasor-i1", "dgm-phasor-i2", "dgm-phasor-i3"];
       const headCls = ["dgm-head-p1", "dgm-head-p2", "dgm-head-p3"];
       const numCls = ["dgm-num-u", "dgm-num-i", "dgm-num-p3"];
-      const shifted = [0, (-2 * Math.PI) / 3, (-4 * Math.PI) / 3].map((off) => beta - phi + off);
+      const shifted = [0, (-2 * Math.PI) / 3, (-4 * Math.PI) / 3].map((off) => beta + off);
       shifted.forEach((a, i) => {
         const tx = pcx + Math.cos(a) * pr, ty = pcy - Math.sin(a) * pr;
         body += arrow(pcx, pcy, tx.toFixed(1), ty.toFixed(1), strokeCls[i], headCls[i], 7);
@@ -1225,7 +1227,7 @@
       const wireCls = ["dgm-wire-c1", "dgm-wire-c2", "dgm-wire-c3"];
       const phaseLbl = ["L1", "L2", "L3"];
       body += T(100, 600, `Generator, Kabel mit Elektronen, Last (${info.name}) und Voltmeter`, "dgm-small");
-      body += generator(gx2, gy2, gr2, beta, true, false);
+      body += generator(gx2, gy2, gr2, aU1, true, false);
       wy.forEach((y, i) => {
         const dy = y - gy2;
         const sx = gx2 + Math.sqrt(gr2 * gr2 - dy * dy) + 2;
@@ -1235,7 +1237,7 @@
         if (info.kind === "coil") {
           body += coilH(wireX0, wireX1, y);
           // Feldkugeln wandern mit dem Strangstrom von der Spule weg
-          const curPhase = beta - shifts[i] - phi;
+          const curPhase = beta - shifts[i];
           for (let k = 0; k < 2; k++) {
             const ep = (((curPhase / (2 * Math.PI) + k * 0.5) % 1) + 1) % 1;
             const bx = mid + (k ? 9 : -9);
@@ -1244,7 +1246,7 @@
         } else if (info.kind === "cap") {
           body += capH(wireX0, wireX1, y);
           // Ladung folgt der Strangspannung: Elektronen sammeln sich auf der negativen Platte
-          const q = Math.sin(beta - shifts[i]);
+          const q = Math.sin(beta + phi - shifts[i]);
           const nCap = Math.round(3 * Math.abs(q));
           const px = mid + (q > 0 ? 2.5 : -2.5);
           for (let j = 0; j < nCap; j++) {
@@ -1253,7 +1255,7 @@
         } else {
           body += L(wireX0, y, wireX0 + 7, y, "dgm-load-sym") + R(wireX0 + 7, y - 8, 32, 16, "dgm-res") + L(wireX0 + 39, y, wireX1, y, "dgm-load-sym");
         }
-        const sl = 12 * Math.sin(beta - shifts[i] - phi);
+        const sl = 12 * Math.sin(beta - shifts[i]);
         [180, 214, 248, 282].forEach((bx) => {
           body += C((bx + sl).toFixed(1), y, 3.4, "dgm-electron");
         });
@@ -1264,7 +1266,7 @@
       const mx = 548, my = 678;
       const mxLead = mx - Math.sqrt(30 * 30 - (wy[0] - my) * (wy[0] - my));
       body += L(wireEnd, wy[0], mxLead.toFixed(1), wy[0], "dgm-wire") + L(wireEnd, wy[1], mxLead.toFixed(1), wy[1], "dgm-wire");
-      body += voltmeter(mx, my, 30, Math.sin(beta));
+      body += voltmeter(mx, my, 30, Math.sin(beta + phi));
       body += T(gx2, 760, "Drehstrom-Generator", "dgm-small", "middle");
       body += T((wireX0 + wireX1) / 2, 760, `Last: ${info.name}`, "dgm-small", "middle");
       body += T(mx, 760, "Voltmeter", "dgm-small", "middle");
