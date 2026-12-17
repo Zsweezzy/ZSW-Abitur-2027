@@ -22,6 +22,13 @@ for (const key of defined) {
   assert.ok(/controls\s*:\s*\[/.test(body), `${key}: controls fehlt`);
 }
 
+const glaser = js.slice(js.indexOf("DIAGRAMS.glaser = {"), js.indexOf("DIAGRAMS.statik = {"));
+assert.ok(/yP\(pi\).*dgm-dashed-accent/.test(glaser), "Glaser: Dampfdruckgerade muss gestrichelt sein");
+assert.ok(/L\(462, 158, 490, 158, "dgm-dashed-accent"\)/.test(glaser), "Glaser: Legendenstrich muss gestrichelt sein");
+assert.ok(/MAX_WALL_LAYERS = (\d+)/.test(js) && Number(js.match(/MAX_WALL_LAYERS = (\d+)/)[1]) > 4, "Mehr als 4 Wandschichten müssen möglich sein");
+assert.ok(/id: "schichten"/.test(js), "Schichtanzahl-Auswahl fehlt");
+assert.ok(/data-in-num=/.test(js) && /inputmode="decimal"/.test(js), "Textfeld für Schichtdicken fehlt");
+
 const scriptPos = html.indexOf("../assets/diagrams-iw.js");
 const appPos = html.indexOf("../assets/app.js");
 assert.ok(scriptPos > 0 && appPos > scriptPos, "diagrams-iw.js muss vor app.js geladen werden");

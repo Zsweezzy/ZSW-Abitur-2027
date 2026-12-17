@@ -77,26 +77,44 @@
     aussen_wdvs: { label: "Beton + WDVS außen", layers: [["gips", 1.5], ["beton", 20], ["eps", 12], ["aussenputz", 1.5]] },
     ziegel: { label: "Ziegel + Außenputz", layers: [["gips", 1.5], ["ziegel", 24], ["aussenputz", 1.5]] },
   };
-  const wallLayerControls = (presets, key, max = 4) => {
-    const out = [];
+  const MAX_WALL_LAYERS = 8;
+  const parseDim = (raw, fallback) => {
+    const n = typeof raw === "number" ? raw : Number(String(raw).trim().replace(",", "."));
+    // utopische Dicken erlaubt, aber auf endliche positive Werte begrenzt
+    return Number.isFinite(n) && n > 0 ? Math.min(1e6, Math.max(0.1, n)) : fallback;
+  };
+  const wallCount = (presets, vals) => {
+    const preset = presets[vals.aufbau] || presets[Object.keys(presets)[0]];
+    const n = Math.floor(Number(vals.schichten));
+    return Number.isFinite(n) && n >= 1 ? Math.min(MAX_WALL_LAYERS, n) : preset.layers.length;
+  };
+  const wallLayerControls = (presets, key, max = MAX_WALL_LAYERS) => {
+    const preset = presets[key];
+    const out = [{
+      id: "schichten", label: "Anzahl Schichten", typ: "select", value: preset.layers.length,
+      optionen: Array.from({ length: max }, (_, i) => [i + 1, `${i + 1} Schichten`]),
+    }];
     for (let i = 0; i < max; i++) {
-      const l = presets[key].layers[i];
+      const l = preset.layers[i];
       out.push({ id: `mat${i + 1}`, label: `Schicht ${i + 1} – Material`, typ: "select", value: l ? l[0] : "putz", optionen: MAT_OPTIONS, slot: i + 1 });
-      out.push({ id: `d${i + 1}`, label: `Schicht ${i + 1} – Dicke`, min: 0.5, max: 40, step: 0.5, value: l ? l[1] : 1, unit: " cm", slot: i + 1 });
+      out.push({ id: `d${i + 1}`, label: `Schicht ${i + 1} – Dicke (cm)`, min: 0.5, max: 40, step: 0.5, value: l ? l[1] : 1, text: true, slot: i + 1 });
     }
     return out;
   };
   const wallLayers = (presets, vals, opt = {}) => {
     const preset = presets[vals.aufbau] || presets[Object.keys(presets)[0]];
-    const layers = preset.layers.map((fallback, i) => {
+    const n = wallCount(presets, vals);
+    const layers = [];
+    for (let i = 0; i < n; i++) {
+      const fallback = preset.layers[i] || ["putz", 1];
       const key = WALL_MATS[vals[`mat${i + 1}`]] ? vals[`mat${i + 1}`] : fallback[0];
       const m = WALL_MATS[key];
-      const dcm = Math.max(0.1, Number(vals[`d${i + 1}`]) || fallback[1]);
+      const dcm = parseDim(vals[`d${i + 1}`], fallback[1]);
       const l = { key, name: m.name, short: m.short, d: dcm / 100, lam: m.lam, mu: m.mu, pat: m.pat, fill: `url(#${opt.prefix}-${key})` };
       l.R = l.d / l.lam;
       l.sd = l.mu * l.d;
-      return l;
-    });
+      layers.push(l);
+    }
     if (opt.bremse) layers.splice(1, 0, { key: "bremse", bremse: true, name: "Dampfbremse", short: "DB", d: 0.002, lam: 0.23, mu: 0, sdFixed: 2, R: 0.002 / 0.23, sd: 2, fill: "#5b5147" });
     return layers;
   };
@@ -104,16 +122,20 @@
     onInput(target, fig) {
       if (target.getAttribute("data-in") !== "aufbau") return;
       const p = presets[target.value] || presets[Object.keys(presets)[0]];
-      p.layers.forEach((l, i) => {
+      const count = fig.querySelector('[data-in="schichten"]');
+      if (count) count.value = String(p.layers.length);
+      for (let i = 0; i < MAX_WALL_LAYERS; i++) {
+        const l = p.layers[i] || ["putz", 1];
         const mat = fig.querySelector(`[data-in="mat${i + 1}"]`);
         const d = fig.querySelector(`[data-in="d${i + 1}"]`);
+        const num = fig.querySelector(`[data-in-num="d${i + 1}"]`);
         if (mat) mat.value = l[0];
         if (d) d.value = l[1];
-      });
+        if (num) num.value = String(l[1]).replace(".", ",");
+      }
     },
     onUpdate(vals, fig) {
-      const p = presets[vals.aufbau] || presets[Object.keys(presets)[0]];
-      const n = p.layers.length;
+      const n = wallCount(presets, vals);
       fig.querySelectorAll("[data-slot]").forEach((el) => { el.hidden = Number(el.getAttribute("data-slot")) > n; });
       const sum = fig.querySelector(".dgm-details summary");
       if (sum) sum.textContent = `Schichten anpassen (${n} Schichten)`;
@@ -152,7 +174,10 @@
 
       const x0 = 62, xs = 90, xe = 566, x1 = 596;
       const totalD = layers.reduce((s, l) => s + l.d, 0);
-      const widths = layers.map((l) => (l.d / totalD) * (xe - xs));
+      const minFrac = 0.04;
+      let widths = layers.map((l) => Math.max(minFrac, l.d / totalD) * (xe - xs));
+      const scaleW = (xe - xs) / widths.reduce((s, w) => s + w, 0);
+      widths = widths.map((w) => w * scaleW);
       const xsB = [xs];
       widths.forEach((w) => xsB.push(xsB[xsB.length - 1] + w));
 
@@ -286,7 +311,7 @@
       const x0 = 62, xs = 86, xe = 570, x1 = 596;
       const plotW = xe - xs;
       const rawW = layers.map((l) => l.d);
-      const minFrac = 0.035;
+      const minFrac = 0.04;
       const totalRaw = rawW.reduce((s, x) => s + x, 0);
       let widths = rawW.map((w) => Math.max(minFrac, w / totalRaw) * plotW);
       const scaleW = plotW / widths.reduce((s, w) => s + w, 0);
@@ -331,8 +356,8 @@
       layers.forEach((l, i) => satPts.push([xsB[i + 1], yP(bounds[i].psat)]));
       body += P("M" + satPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-ink");
 
-      // Dampfteildruck: durchgehende Gerade mit gleichbleibender Steigung von pi nach pe
-      body += P(`M${xs} ${yP(pi).toFixed(1)} L${xe} ${yP(pe).toFixed(1)}`, "dgm-accent");
+      // Dampfteildruck: gestrichelte Gerade mit gleichbleibender Steigung von pi nach pe
+      body += P(`M${xs} ${yP(pi).toFixed(1)} L${xe} ${yP(pe).toFixed(1)}`, "dgm-dashed-accent");
 
       if (tau) {
         const xt = xsB[tau.idx + 1];
@@ -346,7 +371,7 @@
       // Legende (freie Fläche oben rechts)
       body += L(462, 140, 490, 140, "dgm-ink");
       body += T(496, 143, "p_sat(ϑ)", "dgm-small");
-      body += L(462, 158, 490, 158, "dgm-accent");
+      body += L(462, 158, 490, 158, "dgm-dashed-accent");
       body += T(496, 161, "p ohne Tau", "dgm-small");
 
       let fazit;
@@ -1053,7 +1078,10 @@
       const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
       return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
     }
-    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}"><output data-out="${c.id}"></output></span></label>`;
+    const num = c.text
+      ? `<input type="text" inputmode="decimal" class="dgm-num-in" data-in-num="${c.id}" value="${String(c.value).replace(".", ",")}" aria-label="${esc(c.label)}">`
+      : `<output data-out="${c.id}"></output>`;
+    return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><span class="dgm-ctrl-row"><input type="range" data-in="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}" aria-label="${esc(c.label)}">${num}</span></label>`;
   }
 
   function flatControls(list) {
@@ -1081,15 +1109,34 @@
         ctrls.forEach((c) => {
           const inp = fig.querySelector(`[data-in="${c.id}"]`);
           if (!inp) return;
-          vals[c.id] = c.typ === "select" ? inp.value : Number(inp.value);
-          if (c.typ !== "select") {
+          if (c.typ === "select") {
+            vals[c.id] = inp.value;
+          } else if (c.text) {
+            const num = fig.querySelector(`[data-in-num="${c.id}"]`);
+            vals[c.id] = Number(String(num ? num.value : inp.value).trim().replace(",", "."));
+          } else {
+            vals[c.id] = Number(inp.value);
             const out = fig.querySelector(`[data-out="${c.id}"]`);
             if (out) out.textContent = String(inp.value).replace(".", ",") + (c.unit || "");
           }
         });
         return vals;
       };
+      const syncInputs = (t) => {
+        const id = t.getAttribute("data-in");
+        const numId = t.getAttribute("data-in-num");
+        if (id) {
+          const num = fig.querySelector(`[data-in-num="${id}"]`);
+          if (num) num.value = String(t.value).replace(".", ",");
+        }
+        if (numId) {
+          const rng = fig.querySelector(`[data-in="${numId}"]`);
+          const parsed = Number(String(t.value).trim().replace(",", "."));
+          if (rng && Number.isFinite(parsed)) rng.value = parsed;
+        }
+      };
       const update = (ev) => {
+        if (ev) syncInputs(ev.target);
         if (ev && d.onInput) d.onInput(ev.target, fig);
         const vals = readVals();
         const res = d.render(vals);
