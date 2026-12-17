@@ -36,6 +36,11 @@ assert.ok(/Spitze-Tal/.test(wechselstrom) && /U_SS/.test(wechselstrom), "Wechsel
 assert.ok(/T\(x0 - 8, yc \+ 3\.5, "0"/.test(wechselstrom), "Wechselstrom: 0 an der y-Achse fehlt");
 assert.ok(/dgm-sin-u/.test(wechselstrom) && /dgm-sin-i/.test(wechselstrom), "Wechselstrom: u- und i-Kurven nicht unterscheidbar");
 assert.ok(/c\.typ === "check"/.test(js) && /\.dgm-ctrl-check\b/.test(css), "Checkbox-Steuerung fehlt");
+assert.ok(/const USYM = "û\\u032D"/.test(js) && /const SSUB =/.test(js) && /const TR =/.test(js) && /const fmtHtml =/.test(js), "Formelzeichen U_eff/Spitze-Tal nicht als Index/Symbol umgesetzt");
+assert.ok(/const generator = \(cx, cy, r, angle, three\) =>/.test(js), "Generator-Helfer fehlt");
+assert.ok(/generator\(200, gy, 42, aU, false\)/.test(wechselstrom) && /Einphasen-Generator/.test(wechselstrom), "Wechselstrom: rotierender Generator fehlt");
+assert.ok(/SSUB\("U", "eff"/.test(wechselstrom) && !/`U_eff = /.test(wechselstrom) && !/`U_SS = /.test(wechselstrom) && /USYM/.test(wechselstrom), "Wechselstrom: Formelzeichen mit Unterstrich statt Index/Symbol");
+assert.ok(/\\\\underset\{\\\\vee\}\{\\\\hat u\}/.test(wechselstrom), "Wechselstrom: Spitze-Tal-Formelzeichen fehlt");
 // Dreiphasenwechselstrom: Sinuskurven mit U_eff, f, Abspielen und Beschriftungen
 const drehstrom = js.slice(js.indexOf("DIAGRAMS.drehstrom = {"), js.indexOf("DIAGRAMS.drehen = {"));
 assert.ok(/anim:\s*true/.test(drehstrom) && /id: "play", typ: "button"/.test(drehstrom), "Drehstrom: Abspielen fehlt");
@@ -44,15 +49,21 @@ assert.ok(/labUhat/.test(drehstrom) && /labUeff/.test(drehstrom) && /labUss/.tes
 assert.ok(/Math\.sin/.test(drehstrom) && /dgm-sin-p1/.test(drehstrom) && /dgm-sin-p2/.test(drehstrom) && /dgm-sin-p3/.test(drehstrom), "Drehstrom: drei Sinuskurven fehlen");
 assert.ok(/T\(cx0 - 8, cyc \+ 3\.5, "0"/.test(drehstrom), "Drehstrom: 0 an der y-Achse fehlt");
 assert.ok(/U_SS/.test(drehstrom) && /Spitze-Tal/.test(drehstrom), "Drehstrom: Spitze-Tal-Wert fehlt");
+assert.ok(/generator\(200, gy, 42, beta, true\)/.test(drehstrom) && /Drehstrom-Generator/.test(drehstrom), "Drehstrom: rotierender Generator fehlt");
+assert.ok(/SSUB\("U", "eff"/.test(drehstrom) && !/`U_eff = /.test(drehstrom) && !/`U_SS = /.test(drehstrom) && /USYM/.test(drehstrom), "Drehstrom: Formelzeichen mit Unterstrich statt Index/Symbol");
+assert.ok(/SSUB\("U", "Str"/.test(drehstrom) && /SSUB\("I", "Str"/.test(drehstrom) && /\\\\underset\{\\\\vee\}\{\\\\hat u\}/.test(drehstrom), "Drehstrom: Str-Index oder Spitze-Tal-Formelzeichen fehlt");
+assert.ok(/\.dgm-gen-ring\b/.test(css) && /\.dgm-gen-coil\b/.test(css) && /\.dgm-gen-n\b/.test(css), "CSS für Generator fehlt");
 const iwHtml = html;
 assert.ok(/<h2 id="wechselstrom">/.test(iwHtml) && /<h2 id="drehstrom">/.test(iwHtml), "Einphasen- und Dreiphasenwechselstrom müssen eigene Abschnitte haben");
 assert.ok(iwHtml.indexOf('id="wechselstrom"') < iwHtml.indexOf('id="drehstrom"'), "Einphasenwechselstrom muss vor Drehstrom stehen");
 
-// Getriebe-Nahansicht: direkt drehbar (Maus + Finger), markierte Auflagefläche
+// Getriebe-Nahansicht: direkt drehbar (Maus + Finger), fester Wälzpunkt
 const getriebeNah = js.slice(js.indexOf("DIAGRAMS.getriebe_nah = {"), js.indexOf("DIAGRAMS.bewehrung = {"));
 assert.ok(/interactive:\s*true/.test(getriebeNah), "Getriebe-Nahansicht: interaktiv-Schalter fehlt");
 assert.ok(/pointerdown/.test(getriebeNah) && /pointermove/.test(getriebeNah) && /setPointerCapture/.test(getriebeNah), "Getriebe-Nahansicht: Ziehen mit Maus/Finger fehlt");
-assert.ok(/dgm-contact/.test(getriebeNah) && /Auflagefläche/.test(getriebeNah), "Getriebe-Nahansicht: markierte Auflagefläche fehlt");
+assert.ok(/Wälzpunkt \(fest\)/.test(getriebeNah) && /Teilkreise berühren sich im festen Wälzpunkt/.test(getriebeNah), "Getriebe-Nahansicht: fester Wälzpunkt fehlt");
+assert.ok(!/dgm-contact|dgm-guide-warn|Auflagefläche|Eingriffslinie/.test(getriebeNah), "Getriebe-Nahansicht: irreführende Kontaktfläche/Linien noch vorhanden");
+assert.ok(!/\.dgm-contact\b/.test(css), "CSS für alte Kontaktfläche noch vorhanden");
 assert.ok(/z1 = 12, z2 = 16/.test(getriebeNah) && /z1 \/ z2/.test(getriebeNah), "Getriebe-Nahansicht: Zähnezahlen/Übersetzung fehlen");
 assert.ok(/if \(d\.setup\)/.test(js) && /api\.redrawSvg/.test(js), "Setup-Hook für interaktive Diagramme fehlt");
 
@@ -62,6 +73,8 @@ assert.deepStrictEqual(groups, ["Baustoffe &amp; Tragwerk", "Elektrotechnik", "M
 const tocBlock = html.slice(html.indexOf('<aside class="toc"'), html.indexOf("</aside>"));
 const tocTargets = [...tocBlock.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
 for (const id of tocTargets) assert.ok(new RegExp(`id="${id}"`).test(html), `TOC-Ziel #${id} fehlt`);
+assert.ok(/<li class="toc-gruppe">Aufgaben &amp; Prüfung<\/li>/.test(tocBlock), "TOC-Gruppe Aufgaben & Prüfung fehlt");
+assert.ok(/href="#aufgaben">13 Aufgaben</.test(tocBlock) && !/13 18 Aufgaben/.test(tocBlock), "Aufgaben-Zahl im TOC muss ohne 18 erscheinen");
 const sectionIds = [...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]);
 assert.deepStrictEqual(sectionIds, [
   "pruefung", "beton", "stahlbeton", "wechselstrom", "drehstrom", "motor",
@@ -160,7 +173,7 @@ for (const needle of ["6–8", "110–130", "6200", "6220", "IPE 80", "IPE 600",
   assert.ok(iwjs.includes(needle), `tasks-iw.js: vollständiger Anhang fehlt (${needle})`);
 }
 assert.ok(/"5", art: "Axial-Rillenkugellager"/.test(iwjs), "Axial-Rillenkugellager muss Baureihe 5 sein");
-for (const needle of ["Pendelkugellager", "Axial-Rillenkugellager", "Axial-Zylinderrollenlager", "Zylinderrollenlager", "18 Aufgaben", "Betonstählen (DIN 488)"]) {
+for (const needle of ["Pendelkugellager", "Axial-Rillenkugellager", "Axial-Zylinderrollenlager", "Zylinderrollenlager", "13 Aufgaben", "Betonstählen (DIN 488)"]) {
   assert.ok(html.includes(needle), `HTML: vollständiger Anhang/TOC fehlt (${needle})`);
 }
 assert.ok(/>8<\/td><td>Axial-Zylinderrollenlager/.test(html) && !/>8<\/td><td>Axial-Rillenkugellager/.test(html), "Baureihe 8 muss Axial-Zylinderrollenlager sein");
