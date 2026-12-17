@@ -701,6 +701,14 @@ body.fach-iw .masthead .eyebrow span:last-child { color: var(--accent); }
 body.zoom-offen { overflow: hidden; }
 
 /* SVG-Stile */
+.dgm-dim { stroke: var(--ink); stroke-width: .8; fill: none; }
+.dgm-dim-text { font-size: 9.5px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.dgm-halo { stroke: var(--paper); stroke-width: 5; fill: none; stroke-linecap: round; }
+.dgm-tag { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.dgm-zone-fill { fill: var(--mark); fill-opacity: .18; }
+.dgm-hatch-warn { stroke: var(--mark); stroke-width: 1; opacity: .7; }
+.dgm-tauarea { stroke: var(--mark); stroke-width: 1; stroke-dasharray: 4 3; }
+.dgm-tauzone { stroke: var(--mark); stroke-width: 1.2; }
 .dgm-axis { stroke: var(--rule-strong); stroke-width: 1; fill: none; }
 .dgm-grid { stroke: var(--rule); stroke-width: .8; stroke-dasharray: 2 4; fill: none; }
 .dgm-ink { stroke: var(--ink); stroke-width: 1.5; fill: none; }

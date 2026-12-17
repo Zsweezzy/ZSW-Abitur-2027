@@ -3,6 +3,7 @@
   "use strict";
 
   const nf = (x, d = 1) => (isFinite(x) ? x.toFixed(d).replace(".", ",") : "–");
+  const cmFmt = (v) => nf(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1);
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const T = (x, y, s, cls = "dgm-text", anchor = "start", extra = "") =>
     `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;
@@ -30,6 +31,51 @@
     const px = -uy * size * 0.5, py = ux * size * 0.5;
     return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${rad.toFixed(1)} ${rad.toFixed(1)} 0 0 ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}" class="${cls}"/>` +
       `<polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" class="${head}"/>`;
+  };
+  /* Architektur-Maßkette: dünne Maßlinie, 45°-Schrägstriche, Zahl darüber. */
+  const dimH = (x1, x2, y, label, opt = {}) => {
+    if (x1 > x2) [x1, x2] = [x2, x1];
+    const cls = opt.cls || "dgm-dim";
+    const tick = opt.tick || 4;
+    let s = L(x1, y, x2, y, cls);
+    [x1, x2].forEach((x) => {
+      s += L(x - tick, y + tick, x + tick, y - tick, cls);
+      if (opt.ext) s += L(x, y - opt.ext, x, y + 2, cls);
+    });
+    if (label) s += T((x1 + x2) / 2 + (opt.dx || 0), opt.below ? y + 11 : y - 4, label, "dgm-dim-text", "middle");
+    return s;
+  };
+  const dimChain = (xs, labels, y, opt = {}) => {
+    const cls = opt.cls || "dgm-dim";
+    const tick = opt.tick || 3.5;
+    let s = L(xs[0], y, xs[xs.length - 1], y, cls);
+    xs.forEach((x) => {
+      s += L(x - tick, y + tick, x + tick, y - tick, cls);
+      if (opt.ext) s += L(x, y - opt.ext, x, y + 2, cls);
+    });
+    labels.forEach((lab, i) => {
+      if (!lab) return;
+      const mid = (xs[i] + xs[i + 1]) / 2;
+      s += T(mid, y - 4, lab, "dgm-dim-text", "middle");
+    });
+    return s;
+  };
+  const dimV = (x, y1, y2, label, opt = {}) => {
+    if (y1 > y2) [y1, y2] = [y2, y1];
+    const cls = opt.cls || "dgm-dim";
+    const tick = opt.tick || 4;
+    let s = L(x, y1, x, y2, cls);
+    [y1, y2].forEach((y) => {
+      s += L(x - tick, y + tick, x + tick, y - tick, cls);
+      if (opt.ext) s += L(x - opt.ext, y, x + 2, y, cls);
+    });
+    if (label) {
+      const my = (y1 + y2) / 2;
+      const side = opt.side === "left" ? -1 : 1;
+      const lx = x + side * (opt.offset || 11);
+      s += T(lx, my, label, "dgm-dim-text", "middle", `transform="rotate(-90 ${lx} ${my})"`);
+    }
+    return s;
   };
   const svg = (w, h, body, label) =>
     `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${body}</svg>`;
@@ -264,13 +310,24 @@
       const thCold = bounds[idxCold].th;
       const xCold = xsB[idxCold + 1];
       body += L(xCold, yOf(thCold), xCold, yB, "dgm-guide-warn");
-      body += T(xCold + 6, yB - 8, `${nf(thCold, 1)} °C`, "dgm-num-warn");
+      const coldRight = xCold < 470;
+      body += T(xCold + (coldRight ? 6 : -6), yB - 8, `${nf(thCold, 1)} °C`, "dgm-num-warn", coldRight ? "start" : "end");
+
+      // Architektur-Maßkette unten: Schichtdicken und Gesamtdicke
+      const yD1 = yB + 28, yD2 = yB + 48;
+      xsB.forEach((x, i) => {
+        if (i > 0 && i < xsB.length - 1) body += L(x, yB, x, yD1 - 5, "dgm-dim");
+      });
+      body += L(xsB[0], yB, xsB[0], yD2 - 5, "dgm-dim");
+      body += L(xsB[xsB.length - 1], yB, xsB[xsB.length - 1], yD2 - 5, "dgm-dim");
+      body += dimChain(xsB, layers.map((l) => cmFmt(l.d * 100)), yD1, { ext: 4 });
+      body += dimH(xs, xe, yD2, `gesamt ${cmFmt(totalD * 100)} cm`, { ext: 4 });
 
       const uOk = U <= 0.24;
       const surfaceOk = thSi >= 12.6;
       const fazit = `${uOk ? "GEG-Höchstwert" : "<strong>GEG-Höchstwert nicht erreicht</strong>"}: $U = ${nf(U, 3)}\\ \\mathrm{W/(m^2K)}$ ${uOk ? "$\\le 0{,}24$ – eingehalten." : "$&gt; 0{,}24$ – Dämmung verstärken."} Die innere Oberfläche bleibt mit $\\vartheta_{si} = ${nf(thSi, 1)}\\ ^\\circ\\mathrm{C}$ ${surfaceOk ? "oberhalb der Schimmelgrenze (ca. 12,6 °C bei 20 °C / 50 %)." : "<strong>unter der Schimmelgrenze (ca. 12,6 °C bei 20 °C / 50 %)</strong> – Tauwassergefahr."}`;
       return {
-        svg: svg(640, 292, body, "Temperaturverlauf durch eine Außenwand"),
+        svg: svg(640, 344, body, "Temperaturverlauf durch eine Außenwand"),
         werte: [
           ["R_T", `${nf(RT, 3)} m²K/W`],
           ["U-Wert", `${nf(U, 3)} W/(m²K)`],
@@ -285,7 +342,7 @@
   /* ================= 2. Glaser ================= */
   DIAGRAMS.glaser = {
     titel: "Glaser-Diagramm: Dampfdruck, Sättigung und Tauwasser",
-    beschreibung: "Wandaufbau und Dampfbremse wählen – Tauwassermenge, Verdunstung und Taufläche reagieren sofort.",
+    beschreibung: "Wandaufbau und Dampfbremse wählen – Tauwassermenge, Verdunstung und Tauwasserzone reagieren sofort.",
     controls: [
       { id: "aufbau", label: "Wandaufbau", typ: "select", value: "innen_beton", optionen: Object.entries(GL_PRESETS).map(([k, p]) => [k, p.label]) },
       { id: "te", label: "Außentemperatur", min: -10, max: 0, step: 1, value: -5, unit: " °C" },
@@ -346,12 +403,81 @@
       const yT = 112, yB = 278;
       const pMax = 2600;
       const yP = (p) => yB - (Math.min(p, pMax) / pMax) * (yB - yT);
+      const bandTop = 36, bandH = 52;
+
+      // Randdrücke an den Schichtgrenzen (Dampfteildruck linear in s_d)
+      const pB = [pi];
+      bounds.forEach((b) => pB.push(pi + ((pe - pi) * b.sd) / sdT));
+      pB.push(pe);
+      const layerAt = (x) => {
+        let i = 0;
+        while (i < layers.length - 1 && x > xsB[i + 1]) i++;
+        return i;
+      };
+      const thAtX = (x) => {
+        const i = layerAt(x);
+        const f = Math.max(0, Math.min(1, (x - xsB[i]) / widths[i]));
+        const th0 = i === 0 ? thSi : bounds[i - 1].th;
+        return th0 + (bounds[i].th - th0) * f;
+      };
+      const pAtX = (x) => {
+        const i = layerAt(x);
+        const f = Math.max(0, Math.min(1, (x - xsB[i]) / widths[i]));
+        return pB[i] + (pB[i + 1] - pB[i]) * f;
+      };
+
+      // Tauwasserzonen: Abschnitte, in denen p ohne Tau über p_sat(ϑ) liegt
+      const cond = [];
+      if (tau) {
+        layers.forEach((l, i) => {
+          const xA = xsB[i], xB = xsB[i + 1];
+          const N = 60;
+          const dif = (f) => {
+            const x = xA + (xB - xA) * f;
+            return pAtX(x) - psat(thAtX(x));
+          };
+          let open = null;
+          for (let k = 0; k <= N; k++) {
+            const f = k / N;
+            const dval = dif(f);
+            if (dval > 0 && open === null) {
+              let f0 = f;
+              if (k > 0) {
+                const dp = dif((k - 1) / N);
+                f0 = dp > 0 ? (k - 1) / N : ((k - 1) / N) + ((k / N) - (k - 1) / N) * (0 - dp) / (dval - dp);
+              }
+              open = xA + (xB - xA) * f0;
+            } else if (dval <= 0 && open !== null) {
+              const fp = dif((k - 1) / N);
+              const f1 = fp <= 0 ? (k - 1) / N : ((k - 1) / N) + ((k / N) - (k - 1) / N) * (0 - fp) / (dval - fp);
+              const xEnd = xA + (xB - xA) * f1;
+              if (xEnd > open + 0.5) cond.push([open, xEnd]);
+              open = null;
+            }
+          }
+          if (open !== null) cond.push([open, xB]);
+        });
+      }
+      const zones = [];
+      cond.forEach((iv) => {
+        const last = zones[zones.length - 1];
+        if (last && iv[0] <= last[1] + 0.5) last[1] = Math.max(last[1], iv[1]);
+        else zones.push([iv[0], iv[1]]);
+      });
 
       let body = wallDefs("gl", layers);
-      const bandTop = 36, bandH = 52;
+      body += `<defs><pattern id="gl-tau" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="dgm-zone-fill"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-warn"/></pattern></defs>`;
       layers.forEach((l, i) => {
         body += R(xsB[i], bandTop, widths[i], bandH, "dgm-layer", `fill="${l.fill}"`);
         body += L(xsB[i], bandTop, xsB[i], yB, "dgm-guide");
+      });
+      // Tauwasserzone im Wandquerschnitt deutlich markieren
+      zones.forEach(([xa, xb]) => {
+        body += R(xa, bandTop, Math.max(1, xb - xa), bandH, "dgm-tauzone", `fill="url(#gl-tau)"`);
+        body += L(xa, bandTop, xa, bandTop + bandH, "dgm-guide-warn");
+        body += L(xb, bandTop, xb, bandTop + bandH, "dgm-guide-warn");
+      });
+      layers.forEach((l, i) => {
         const w = widths[i];
         if (w >= 62) {
           body += T((xsB[i] + xsB[i + 1]) / 2, bandTop - 7, l.name, "dgm-small", "middle");
@@ -375,20 +501,45 @@
       body += L(x0, yT, x0, yB, "dgm-axis");
       body += L(x0, yB, x1, yB, "dgm-axis");
 
-      // Sättigungsdruckkurve p_sat(theta)
-      const satPts = [[xs, yP(psat(thSi))]];
-      layers.forEach((l, i) => satPts.push([xsB[i + 1], yP(bounds[i].psat)]));
+      // Sättigungsdruckkurve p_sat(theta), dicht abgetastet je Schicht
+      const satPts = [];
+      layers.forEach((l, i) => {
+        const M = 12;
+        for (let k = i === 0 ? 0 : 1; k <= M; k++) {
+          const x = xsB[i] + widths[i] * (k / M);
+          satPts.push([x, yP(psat(thAtX(x)))]);
+        }
+      });
       body += P("M" + satPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-ink");
 
-      // Dampfteildruck: gestrichelte Gerade mit gleichbleibender Steigung von pi nach pe
-      body += P(`M${xs} ${yP(pi).toFixed(1)} L${xe} ${yP(pe).toFixed(1)}`, "dgm-dashed-accent");
+      // Dampfteildruck ohne Tau: stückweise linear in s_d (Knicke an Schichtgrenzen)
+      const pPts = [[xs, yP(pi)]];
+      bounds.forEach((b, i) => pPts.push([xsB[i + 1], yP(pB[i + 1])]));
+      body += P("M" + pPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-dashed-accent");
+
+      // Überschussfläche zwischen Dampfdruck und Sättigung schraffieren
+      zones.forEach(([xa, xb]) => {
+        const N = 36;
+        const top = [], bot = [];
+        for (let k = 0; k <= N; k++) {
+          const x = xa + (xb - xa) * (k / N);
+          top.push([x, yP(pAtX(x))]);
+          bot.push([x, yP(psat(thAtX(x)))]);
+        }
+        const poly = top.concat(bot.reverse());
+        body += P("M" + poly.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L") + " Z", "dgm-tauarea", `fill="url(#gl-tau)"`);
+      });
 
       if (tau) {
         const xt = xsB[tau.idx + 1];
-        body += R(xt - 16, bandTop, 32, bandH, "dgm-zone");
         body += L(xt, bandTop, xt, yB, "dgm-guide-warn");
         body += C(xt, yP(tau.psat), 3.6, "dgm-dot-warn");
-        body += T(xt, bandTop + bandH + 14, "Taufläche", "dgm-num-warn", "middle");
+        const tauRight = xt < 500;
+        body += T(xt + (tauRight ? 6 : -6), yP(tau.psat) - 7, "Tauebene", "dgm-tiny", tauRight ? "start" : "end");
+        if (zones.length) {
+          const zMid = (zones[0][0] + zones[zones.length - 1][1]) / 2;
+          body += T(Math.max(xs + 42, Math.min(xe - 42, zMid)), bandTop + bandH + 14, "Tauwasserzone", "dgm-num-warn", "middle");
+        }
       }
       body += T(xs, yP(pi) - 7, `${pi} Pa`, "dgm-num");
       body += T(xe, yP(pe) - 7, `${pe} Pa`, "dgm-num", "end");
@@ -397,6 +548,21 @@
       body += T(496, 143, "p_sat(ϑ)", "dgm-small");
       body += L(462, 158, 490, 158, "dgm-dashed-accent");
       body += T(496, 161, "p ohne Tau", "dgm-small");
+      if (tau) {
+        body += R(462, 172, 28, 10, "dgm-tauarea", `fill="url(#gl-tau)"`);
+        body += T(496, 181, "Tauwasserzone", "dgm-small");
+      }
+
+      // Architektur-Maßkette unten: Schichtdicken und Gesamtdicke
+      const totalD = layers.reduce((s, l) => s + l.d, 0);
+      const yD1 = yB + 28, yD2 = yB + 48;
+      xsB.forEach((x, i) => {
+        if (i > 0 && i < xsB.length - 1) body += L(x, yB, x, yD1 - 5, "dgm-dim");
+      });
+      body += L(xsB[0], yB, xsB[0], yD2 - 5, "dgm-dim");
+      body += L(xsB[xsB.length - 1], yB, xsB[xsB.length - 1], yD2 - 5, "dgm-dim");
+      body += dimChain(xsB, layers.map((l) => cmFmt(l.d * 100)), yD1, { ext: 4 });
+      body += dimH(xs, xe, yD2, `gesamt ${cmFmt(totalD * 100)} cm`, { ext: 4 });
 
       let fazit;
       if (!tau) {
@@ -407,7 +573,7 @@
         fazit = `Tauwasser $m_c = ${nf(mc, 3)}\\ \\mathrm{kg/m^2}$ ${mOk ? "(unter 1,0)" : "(&gt; 1,0 – Grenzwert überschritten)"}, aber die Verdunstung $m_{ev} = ${nf(mev, 3)}\\ \\mathrm{kg/m^2}$ ist ${evOk ? "ausreichend" : "kleiner als $m_c$"}. ${evOk ? "" : "Das Wasser reichert sich langfristig an – <strong>nicht unbedenklich</strong>."}`;
       }
       return {
-        svg: svg(640, 292, body, "Glaser-Diagramm mit Sättigungs- und Dampfdruckkurve"),
+        svg: svg(640, 350, body, "Glaser-Diagramm mit Sättigungs- und Dampfdruckkurve"),
         werte: [
           ["R_T", `${nf(RT, 3)} m²K/W`],
           ["s_d,T", `${nf(sdT, 2)} m`],
@@ -463,7 +629,7 @@
         body += L(x0 + 4, 34, x1 - 4, 34, "dgm-accent");
         for (let i = 0; i <= 12; i++) {
           const x = x0 + 4 + ((W - 8) * i) / 12;
-          body += arrow(x, 34, x, yBeam - 4, "dgm-accent", "dgm-head-accent", 5);
+          body += arrow(x, 34, x, yBeam - 4, "dgm-accent", "dgm-head-accent", 6);
         }
         body += T(x0 + 4, 25, `q_d = ${nf(q, 0)} kN/m`, "dgm-num");
       }
@@ -514,9 +680,15 @@
       if (Mmax > 1e-9) body += T(mid + 8, yM0 - Mmax * scaleM - 4, `M_max = ${nf(Mmax, 1)} kNm`, "dgm-num");
       body += L(x0, yM0, x0, yMTop, "dgm-axis");
 
+      // Architektur-Maß unten: Stützweite l
+      const yDim = yM0 + 28;
+      body += L(x0, yM0 + 2, x0, yDim + 4, "dgm-dim");
+      body += L(x1, yM0 + 2, x1, yDim + 4, "dgm-dim");
+      body += dimH(x0, x1, yDim, `l = ${nf(l, 1)} m`);
+
       const fazit = `Auflagerkräfte je ${nf(A, 1)} kN, Größtwerte $Q_{\\max} = ${nf(Qmax, 1)}\\ \\mathrm{kN}$ und $M_{\\max} = ${nf(Mmax, 1)}\\ \\mathrm{kNm}$. Durchbiegung (Näherung mit $q_k=q_d/1{,}5$, $F_k=F_d/1{,}5$, Profil ${profName}): $f = ${nf(fGes, 2)}\\ \\mathrm{mm}$ gegenüber $f_{\\mathrm{zul}} = l/250 = ${nf(fZul, 1)}\\ \\mathrm{mm}$ – ${fOk ? "eingehalten." : "<strong>überschritten</strong>: größeres Profil wählen oder Stützweite verringern."}`;
       return {
-        svg: svg(640, 334, body, "Einfeldträger mit Querkraft- und Momentenlinie"),
+        svg: svg(640, 362, body, "Einfeldträger mit Querkraft- und Momentenlinie"),
         werte: [
           ["Auflagerkräfte A = B", `${nf(A, 1)} kN`],
           ["Q_max", `${nf(Qmax, 1)} kN`],
@@ -564,7 +736,7 @@
       let body = "";
       if (stern) {
         const A = { x: 96, y: 74 }, B = { x: 188, y: 74 }, Cc = { x: 280, y: 74 }, N = { x: 188, y: 206 };
-        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 5);
+        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
         body += T(142, 34, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
         body += res(A.x, A.y, N.x, N.y, "R");
         body += res(B.x, B.y, N.x, N.y, "R");
@@ -574,7 +746,7 @@
         body += T(142, 272, "U_Str = U/√3 ≈ 231 V", "dgm-small", "middle");
       } else {
         const A = { x: 96, y: 74 }, B = { x: 280, y: 74 }, Cc = { x: 188, y: 198 };
-        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 5) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 5);
+        body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
         body += T(188, 34, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
         body += res(A.x, A.y, B.x, B.y, "R");
         body += res(B.x, B.y, Cc.x, Cc.y, "R");
@@ -642,30 +814,32 @@
       body += R(80, cy - rD, xRawEnd - 80, 2 * rD, "dgm-piece");
       body += R(xRawEnd, cy - r1, xEnd - xRawEnd, 2 * r1, "dgm-piece");
       body += L(88, cy, 590, cy, "dgm-centerline");
-      // Durchmesser D und d1
-      body += arrow(70, cy - rD, 70, cy + rD, "dgm-ink", "dgm-head-ink", 5) + arrow(70, cy + rD, 70, cy - rD, "dgm-ink", "dgm-head-ink", 5);
-      body += T(62, cy + 4, `D = ${nf(D, 0)}`, "dgm-num", "end");
-      body += arrow(450, cy - r1, 450, cy + r1, "dgm-ink", "dgm-head-ink", 5) + arrow(450, cy + r1, 450, cy - r1, "dgm-ink", "dgm-head-ink", 5);
-      body += T(450, cy + r1 + 16, `d₁ = ${nf(d1, 0)} mm`, "dgm-num", "middle");
-      // Schnitttiefe ap
-      body += arrow(xRawEnd - 16, cy - rD, xRawEnd - 16, cy - r1, "dgm-warn", "dgm-head-warn", 4);
-      body += arrow(xRawEnd - 16, cy - r1, xRawEnd - 16, cy - rD, "dgm-warn", "dgm-head-warn", 4);
+      // Schnitttiefe ap (architektonische Maßlinie mit Schrägstrichen)
+      body += L(xRawEnd - 20, cy - rD, xRawEnd - 6, cy - rD, "dgm-dim");
+      body += L(xRawEnd - 20, cy - r1, xRawEnd - 6, cy - r1, "dgm-dim");
+      body += dimV(xRawEnd - 14, cy - rD, cy - r1, "", { tick: 3 });
       body += T(xRawEnd - 24, cy - rD - 8, `a_p = ${nf(v.ap, 1)} mm`, "dgm-num-warn", "end");
       // Werkzeug
       body += `<polygon points="${xRawEnd},${cy - r1} ${xRawEnd + 14},${cy - r1 - 30} ${xRawEnd + 44},${cy - r1 - 22} ${xRawEnd + 28},${cy - r1}" class="dgm-tool"/>`;
       body += T(xRawEnd + 50, cy - r1 - 26, "Drehmeißel", "dgm-small");
       // Vorschub f
-      body += arrow(xRawEnd + 60, cy - r1 - 8, xRawEnd + 28, cy - r1 - 8, "dgm-accent", "dgm-head-accent", 5);
+      body += arrow(xRawEnd + 60, cy - r1 - 8, xRawEnd + 28, cy - r1 - 8, "dgm-accent", "dgm-head-accent", 7);
       body += T(xRawEnd + 64, cy - r1 - 4, `f = ${nf(v.f, 2)} mm/U`, "dgm-num");
       // Drehrichtung / vc
       const arcY = cy - rD - 12;
       body += P(`M150 ${arcY} A34 16 0 0 1 214 ${arcY}`, "dgm-accent");
-      body += arrow(206, arcY + 5, 216, arcY + 1, "dgm-accent", "dgm-head-accent", 5);
+      body += arrow(204, arcY + 6, 216, arcY + 1, "dgm-accent", "dgm-head-accent", 7);
       body += T(120, arcY + 4, `n = ${nf(v.n, 0)} min⁻¹`, "dgm-num", "end");
       body += T(576, 44, `v_c = ${nf(vc, 0)} m/min`, "dgm-num", "end");
       body += T(576, 60, `v_f = ${nf(vf, 0)} mm/min`, "dgm-num", "end");
       body += T(80, 36, "Spanungsquerschnitt A = a_p · f", "dgm-small");
       body += T(80, 52, `A = ${nf(A, 3)} mm²`, "dgm-num");
+      // Architektur-Maßkette unten: Durchmesser Rohteil und Fertigmaß
+      const yDim = cy + rD + 26;
+      body += L(80, cy + rD + 2, 80, yDim + 4, "dgm-dim");
+      body += L(xRawEnd, cy + rD + 2, xRawEnd, yDim + 4, "dgm-dim");
+      body += L(xEnd, cy + r1 + 2, xEnd, yDim + 4, "dgm-dim");
+      body += dimChain([80, xRawEnd, xEnd], [`⌀ D = ${nf(D, 0)} mm`, `⌀ d₁ = ${nf(d1, 0)} mm`], yDim, { ext: 4 });
       const fazit = `Schnittgeschwindigkeit $v_c = \\pi D n / 1000 = ${nf(vc, 1)}\\ \\mathrm{m/min}$, Vorschubgeschwindigkeit $v_f = f n = ${nf(vf, 0)}\\ \\mathrm{mm/min}$. Die Zustellung $a_p$ halbiert den Durchmesserabtrag: $d_1 = D - 2a_p = ${nf(d1, 1)}\\ \\mathrm{mm}$.`;
       return {
         svg: svg(640, 292, body, "Drehen: Werkstück, Werkzeug und Schnittgrößen"),
@@ -798,12 +972,19 @@
       // Beschriftung
       body += T(cx, 46, "Nabe", "dgm-label", "middle");
       body += T(cx, cy + 4, "Welle", "dgm-label", "middle");
-      body += T(cx, fusTop - 7, `b = ${row.b} mm`, "dgm-num", "middle");
+      body += L(fx, fusTop, fx, fusTop - 10, "dgm-dim");
+      body += L(fx + fusW, fusTop, fx + fusW, fusTop - 10, "dgm-dim");
+      body += dimH(fx, fx + fusW, fusTop - 8, `b = ${row.b} mm`);
       body += L(fx + fusW + 2, fusTop + 4, 258, 86, "dgm-guide");
       body += T(262, 89, `h = ${nf(row.h, 0)} mm`, "dgm-num");
       body += L(fx + fusW + 2, fusBottom - 4, 258, 110, "dgm-guide");
       body += T(262, 113, `t₁ = ${nf(row.t1, 1)} mm`, "dgm-num");
-      body += T(cx, 272, `h_tr = h − t₁ = ${nf(htr, 1)} mm`, "dgm-small", "middle");
+      // Architektur-Maß unten: Wellendurchmesser
+      const yDdim = cy + rHub + 30;
+      body += L(cx - rShaft, cy, cx - rShaft, yDdim + 4, "dgm-dim");
+      body += L(cx + rShaft, cy, cx + rShaft, yDdim + 4, "dgm-dim");
+      body += dimH(cx - rShaft, cx + rShaft, yDdim, `d = ${row.d} mm`);
+      body += T(cx, yDdim + 26, `h_tr = h − t₁ = ${nf(htr, 1)} mm`, "dgm-small", "middle");
 
       // Balken rechts
       const bx = 350, bw = 220;
@@ -826,7 +1007,7 @@
 
       const fazit = `Maßgebend ist der schwächere Werkstoff: $p_{\\mathrm{zul}} = ${nf(pzul, 1)}\\ \\mathrm{N/mm^2}$ (${gov}). Die vorhandene Pressung beträgt $p = ${nf(p, 1)}\\ \\mathrm{N/mm^2}$ und liegt ${ok ? "unter" : "<strong>über</strong>"} $p_{\\mathrm{zul}}$; erforderliche tragende Länge $l_{\\mathrm{tr,erf}} = ${nf(lreq, 1)}\\ \\mathrm{mm}$ (Form B: $l_{\\mathrm{tr}} = l$). ${ok ? "Die Passfeder hält." : "Passfeder länger wählen, zwei Passfedern ($\\varphi=0{,}75$) oder größeren Querschnitt vorsehen."}`;
       return {
-        svg: svg(640, 292, body, "Passfeder im Querschnitt mit Pressungsvergleich"),
+        svg: svg(640, 326, body, "Passfeder im Querschnitt mit Pressungsvergleich"),
         werte: [
           ["Passfeder b × h", `${row.b} × ${nf(row.h, 0)} mm`],
           ["p / p_zul", `${nf(p, 1)} / ${nf(pzul, 1)} N/mm²`],
@@ -879,13 +1060,13 @@
       body += T(lx, y + 58, "Loslager", "dgm-label", "middle");
       body += T(lx, y + 73, "stützt radial, verschiebbar", "dgm-small", "middle");
       // Loslager: Verschiebepfeile neben der Welle
-      body += arrow(lx + 28, y + 32, lx + 62, y + 32, "dgm-accent", "dgm-head-accent", 5);
-      body += arrow(lx + 62, y + 44, lx + 28, y + 44, "dgm-accent", "dgm-head-accent", 5);
+      body += arrow(lx + 28, y + 32, lx + 64, y + 32, "dgm-accent", "dgm-head-accent", 7);
+      body += arrow(lx + 64, y + 44, lx + 28, y + 44, "dgm-accent", "dgm-head-accent", 7);
       body += T(lx + 68, y + 42, "Wärmedehnung", "dgm-small");
       // Kräfte
-      body += arrow(325, 36, 325, y - 22, "dgm-ink", "dgm-head-ink", 8);
+      body += arrow(325, 36, 325, y - 22, "dgm-ink", "dgm-head-ink", 10);
       body += T(335, 46, "F_r", "dgm-label");
-      body += arrow(112, y, 52, y, "dgm-ink", "dgm-head-ink", 7);
+      body += arrow(112, y, 50, y, "dgm-ink", "dgm-head-ink", 10);
       body += T(74, y - 10, "F_a", "dgm-label", "middle");
 
       // Lebensdauer-Skala (log10 von 100 h bis 1 Mio. h)
@@ -947,18 +1128,18 @@
       const start = 330 - totalW / 2;
       const c1 = start + r1 + modPx, c2 = c1 + dPx;
       let body = "";
-      // Zahnkränze mit Zahnprofil (Flanken als Geraden angenähert, Rad 2 um halbe Teilung versetzt)
+      // Zahnkränze: Zahnfuß breiter als Zahnkopf, Rad 2 mit Lücke auf der Wirkungslinie
       const gearPath = (cx, r, z, phase) => {
-        const ra = r + modPx, rf = Math.max(3, r - 1.2 * modPx);
+        const ra = r + modPx, rf = Math.max(3, r - 1.25 * modPx);
         const pitch = (2 * Math.PI) / z;
         const pt = (ang, rad) => `${(cx + Math.cos(ang) * rad).toFixed(1)} ${(cy + Math.sin(ang) * rad).toFixed(1)}`;
         const pts = [];
         for (let k = 0; k < z; k++) {
           const a0 = phase + k * pitch;
-          pts.push(pt(a0 - 0.31 * pitch, rf));
-          pts.push(pt(a0 - 0.18 * pitch, ra));
-          pts.push(pt(a0 + 0.18 * pitch, ra));
-          pts.push(pt(a0 + 0.31 * pitch, rf));
+          pts.push(pt(a0 - 0.30 * pitch, rf));
+          pts.push(pt(a0 - 0.15 * pitch, ra));
+          pts.push(pt(a0 + 0.15 * pitch, ra));
+          pts.push(pt(a0 + 0.30 * pitch, rf));
           pts.push(pt(a0 + 0.5 * pitch, rf));
         }
         return "M" + pts.join(" L") + " Z";
@@ -969,30 +1150,31 @@
       body += L(c1, cy, c2, cy, "dgm-centerline");
       body += C(c1, cy, 4, "dgm-node") + C(c2, cy, 4, "dgm-node");
       body += T(c1 - r1 - 10, cy - 5, `z₁ = ${z1}`, "dgm-label", "end");
-      body += T(c1 - r1 - 10, cy + 12, `d₁ = ${nf(d1, 0)} mm`, "dgm-small", "end");
       body += T(c2, cy - 10, `z₂ = ${z2}`, "dgm-label", "middle");
-      body += T(c2, cy + 20, `d₂ = ${nf(d2, 0)} mm`, "dgm-small", "middle");
       // Drehrichtungspfeile: Ritzel im Uhrzeigersinn, Rad gegenläufig
-      body += arcArrow(c1, cy, r1 + modPx + 14, -112, -68, 1, "dgm-accent", "dgm-head-accent", 10);
-      body += arcArrow(c2, cy, r2 + modPx + 14, -68, -112, 0, "dgm-accent", "dgm-head-accent", 10);
-      // Kräfte im Eingriffspunkt
+      body += arcArrow(c1, cy, r1 + modPx + 12, -120, -60, 1, "dgm-accent", "dgm-head-accent", 11);
+      body += arcArrow(c2, cy, r2 + modPx + 12, -60, -120, 0, "dgm-accent", "dgm-head-accent", 11);
+      // Kräfte im Eingriffspunkt – kräftige Pfeile mit Halo, damit sie auf den Zähnen lesbar bleiben
       const px = c1 + r1;
-      body += C(px, cy, 3.5, "dgm-dot-warn");
-      body += arrow(px, cy - 6, px, cy - 42, "dgm-warn", "dgm-head-warn", 6);
-      body += T(px, cy - 49, "F_t", "dgm-num-warn", "middle");
-      body += arrow(px + 6, cy, px + 42, cy, "dgm-ink", "dgm-head-ink", 6);
-      body += T(px + 24, cy - 9, "F_r", "dgm-num", "middle");
-      // Achsabstand
-      const yA = 272;
-      body += L(c1, cy + r1 + modPx + 8, c1, yA + 5, "dgm-guide");
-      body += L(c2, cy + r2 + modPx + 8, c2, yA + 5, "dgm-guide");
-      body += arrow(c1, yA, c2, yA, "dgm-ink", "dgm-head-ink", 5) + arrow(c2, yA, c1, yA, "dgm-ink", "dgm-head-ink", 5);
-      body += T((c1 + c2) / 2, yA - 7, `a = ${nf(a, 1)} mm`, "dgm-num", "middle");
+      body += C(px, cy, 3.8, "dgm-dot-warn");
+      const ftTop = cy - 46, frRight = px + 58;
+      body += L(px, cy - 4, px, ftTop, "dgm-halo");
+      body += arrow(px, cy - 5, px, ftTop, "dgm-warn", "dgm-head-warn", 10);
+      body += T(px + 7, ftTop + 5, "F_t", "dgm-num-warn dgm-tag", "start");
+      body += L(px + 4, cy, frRight, cy, "dgm-halo");
+      body += arrow(px + 4, cy, frRight, cy, "dgm-ink", "dgm-head-ink", 10);
+      body += T(px + 30, cy - 9, "F_r", "dgm-num dgm-tag", "middle");
+      // Architektur-Maßkette unten: d₁, d₂ und Achsabstand a
+      const yD1 = 284, yD2 = 306;
+      body += dimChain([c1 - r1, c1 + r1, c2 + r2], [`d₁ = ${nf(d1, 0)} mm`, `d₂ = ${nf(d2, 0)} mm`], yD1, { ext: 5 });
+      body += L(c1, yD1, c1, yD2 + 4, "dgm-dim");
+      body += L(c2, yD1, c2, yD2 + 4, "dgm-dim");
+      body += dimH(c1, c2, yD2, `a = ${nf(a, 1)} mm`);
 
       const eta = 0.97;
       const fazit = `Übersetzung $i = z_2/z_1 = ${nf(i, 2)}$, Abtriebsdrehzahl $n_2 = ${nf(n2, 0)}\\ \\mathrm{min^{-1}}$, Achsabstand $a = ${nf(a, 1)}\\ \\mathrm{mm}$. Bei $P_1 = ${nf(v.P1, 1)}\\ \\mathrm{kW}$ gilt $M_1 = ${nf(M1, 1)}\\ \\mathrm{Nm}$, $M_2 = M_1\\,i\\,\\eta \\approx ${nf(M2, 1)}\\ \\mathrm{Nm}$ (mit $\\eta=${nf(eta, 2)}$), $F_t = ${nf(Ft, 0)}\\ \\mathrm{N}$ und $F_r = F_t\\tan 20^\\circ \\approx ${nf(Fr, 0)}\\ \\mathrm{N}$.`;
       return {
-        svg: svg(640, 302, body, "Stirnradgetriebe mit zwei kämmenden Zahnrädern"),
+        svg: svg(640, 334, body, "Stirnradgetriebe mit zwei kämmenden Zahnrädern"),
         werte: [
           ["Übersetzung i", nf(i, 2)],
           ["n₂", `${nf(n2, 0)} min⁻¹`],
@@ -1050,23 +1232,19 @@
         const xStart = edge;
         return xStart + (k * (b - 2 * edge)) / (n - 1);
       }
-      // Bemaßung b
-      body += L(xL, yB + 8, xL, yB + 30, "dgm-guide");
-      body += L(xR, yB + 8, xR, yB + 30, "dgm-guide");
-      body += arrow(xL, yB + 22, xR, yB + 22, "dgm-ink", "dgm-head-ink", 5) + arrow(xR, yB + 22, xL, yB + 22, "dgm-ink", "dgm-head-ink", 5);
-      body += T(cx, yB + 40, `b = ${nf(b, 0)} cm`, "dgm-num", "middle");
-      // Bemaßung h
-      body += L(xR + 8, yT, xR + 28, yT, "dgm-guide");
-      body += L(xR + 8, yB, xR + 28, yB, "dgm-guide");
-      body += arrow(xR + 20, yT, xR + 20, yB, "dgm-ink", "dgm-head-ink", 5) + arrow(xR + 20, yB, xR + 20, yT, "dgm-ink", "dgm-head-ink", 5);
-      body += T(xR + 8, yT - 8, `h = ${nf(h, 0)} cm`, "dgm-num");
-      // Wirksame Höhe d
-      body += L(xL - 8, yT, xL - 26, yT, "dgm-guide");
-      body += L(xL - 8, yBar, xL - 26, yBar, "dgm-guide");
-      body += arrow(xL - 18, yT, xL - 18, yBar, "dgm-accent", "dgm-head-accent", 5) + arrow(xL - 18, yBar, xL - 18, yT, "dgm-accent", "dgm-head-accent", 5);
-      const dy = (yT + yBar) / 2 + 30;
-      body += T(xL - 26, (yT + yBar) / 2, `d = ${nf(dEff, 1)} cm`, "dgm-num", "middle",
-        `transform="rotate(-90 ${xL - 26} ${(yT + yBar) / 2})"`);
+      // Architektur-Maße: b unten, h rechts, wirksame Höhe d links
+      const yDb = yB + 26;
+      body += L(xL, yB + 4, xL, yDb + 5, "dgm-dim");
+      body += L(xR, yB + 4, xR, yDb + 5, "dgm-dim");
+      body += dimH(xL, xR, yDb, `b = ${nf(b, 0)} cm`, { ext: 4 });
+      const xDh = xR + 22;
+      body += L(xR + 4, yT, xDh + 5, yT, "dgm-dim");
+      body += L(xR + 4, yB, xDh + 5, yB, "dgm-dim");
+      body += dimV(xDh, yT, yB, `h = ${nf(h, 0)} cm`, { ext: 4, side: "right", offset: 11 });
+      const xDd = xL - 20;
+      body += L(xL - 4, yT, xDd - 5, yT, "dgm-dim");
+      body += L(xL - 4, yBar, xDd - 5, yBar, "dgm-dim");
+      body += dimV(xDd, yT, yBar, `d = ${nf(dEff, 1)} cm`, { ext: 4, side: "left", offset: 11 });
       // Beschriftung rechts
       body += T(372, 86, "As,vorh", "dgm-label");
       body += T(372, 112, `${nf(As, 2)} cm²`, "dgm-big");
@@ -1114,8 +1292,22 @@
     return list.flatMap((c) => (c.typ === "details" || c.typ === "layer" ? flatControls(c.children) : [c]));
   }
 
-  /* Vergrößerungs-Overlay: ein Dialog für alle Diagramme, SVG-Klon mit eigenen Pattern-IDs. */
+  /* Vergrößerungs-Overlay: ein Dialog für alle Diagramme, Zoomstand je Grafik getrennt. */
   let zoomUi = null;
+  const ZOOM_STORE = "zsw-iw-zoom";
+  const zoomByDiagram = (() => {
+    try {
+      const raw = localStorage.getItem(ZOOM_STORE);
+      const o = raw ? JSON.parse(raw) : {};
+      return o && typeof o === "object" ? o : {};
+    } catch (e) { return {}; }
+  })();
+  const clampZoom = (z) => Math.min(3.5, Math.max(1, Number.isFinite(Number(z)) ? Number(z) : 1));
+  const saveZoom = (key, val) => {
+    if (!key) return;
+    zoomByDiagram[key] = val;
+    try { localStorage.setItem(ZOOM_STORE, JSON.stringify(zoomByDiagram)); } catch (e) { /* privater Modus */ }
+  };
   function ensureZoom() {
     if (zoomUi) return zoomUi;
     const wrap = document.createElement("div");
@@ -1128,7 +1320,7 @@
       `<div class="diagramm-zoom-panel">` +
         `<div class="diagramm-zoom-bar">` +
           `<span class="diagramm-zoom-title"></span>` +
-          `<span class="diagramm-zoom-pct" aria-live="polite">160 %</span>` +
+          `<span class="diagramm-zoom-pct" aria-live="polite">100 %</span>` +
           `<div class="diagramm-zoom-tools">` +
             `<button type="button" data-zoom="out" aria-label="Verkleinern">−</button>` +
             `<button type="button" data-zoom="reset" aria-label="Originalgröße">1:1</button>` +
@@ -1145,7 +1337,8 @@
       pct: wrap.querySelector(".diagramm-zoom-pct"),
       viewport: wrap.querySelector(".diagramm-zoom-viewport"),
       stage: wrap.querySelector(".diagramm-zoom-stage"),
-      zoom: 1.6,
+      zoom: 1,
+      key: null,
       baseW: 640,
       svg: null,
       trigger: null,
@@ -1179,14 +1372,17 @@
     wrap.querySelector('[data-zoom="close"]').addEventListener("click", close);
     wrap.querySelector('[data-zoom="out"]').addEventListener("click", () => {
       zoomUi.zoom = Math.max(1, zoomUi.zoom - 0.5);
+      saveZoom(zoomUi.key, zoomUi.zoom);
       applyZoom(true);
     });
     wrap.querySelector('[data-zoom="in"]').addEventListener("click", () => {
       zoomUi.zoom = Math.min(3.5, zoomUi.zoom + 0.5);
+      saveZoom(zoomUi.key, zoomUi.zoom);
       applyZoom(true);
     });
     wrap.querySelector('[data-zoom="reset"]').addEventListener("click", () => {
       zoomUi.zoom = 1;
+      saveZoom(zoomUi.key, zoomUi.zoom);
       applyZoom(true);
     });
     document.addEventListener("keydown", (e) => {
@@ -1202,9 +1398,10 @@
     return zoomUi;
   }
 
-  function openZoom(srcSvg, title, trigger) {
+  function openZoom(srcSvg, title, trigger, key, defaultZoom) {
     if (!srcSvg) return;
     const ui = ensureZoom();
+    ui.key = key || null;
     const clone = srcSvg.cloneNode(true);
     const ids = new Map();
     clone.querySelectorAll("[id]").forEach((el) => {
@@ -1229,7 +1426,7 @@
     ui.wrap.hidden = false;
     document.body.classList.add("zoom-offen");
     ui.baseW = Math.max(280, ui.viewport.clientWidth - 32);
-    ui.zoom = 1.6;
+    ui.zoom = clampZoom(zoomByDiagram[ui.key] !== undefined ? zoomByDiagram[ui.key] : defaultZoom);
     ui.applyZoom(false);
     const vp = ui.viewport;
     vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2);
@@ -1302,7 +1499,7 @@
         if (d.onUpdate) d.onUpdate(vals, fig);
       };
       fig.querySelector(".diagramm-zoom-btn").addEventListener("click", (e) => {
-        openZoom(svgBox.querySelector("svg"), d.titel, e.currentTarget);
+        openZoom(svgBox.querySelector("svg"), d.titel, e.currentTarget, key, d.zoom);
       });
       fig.addEventListener("input", update);
       update();
