@@ -1420,6 +1420,10 @@
     };
     vp.addEventListener("pointerup", endTouch);
     vp.addEventListener("pointercancel", endTouch);
+    // Textauswahl beim Ziehen in jedem Browser verhindern
+    vp.addEventListener("mousedown", (e) => { if (e.button === 0) e.preventDefault(); });
+    vp.addEventListener("selectstart", (e) => e.preventDefault());
+    vp.addEventListener("dragstart", (e) => e.preventDefault());
     zoomUi.resetPan = () => { pointers.clear(); pinch = null; pan = null; vp.classList.remove("is-panning"); };
     const close = () => {
       if (wrap.hidden) return;
