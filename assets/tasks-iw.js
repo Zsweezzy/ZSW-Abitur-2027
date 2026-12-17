@@ -1,0 +1,644 @@
+/* Aufgaben-Generatoren: Ingenieurwissenschaften (PbLK Technik, Abitur NRW 2027).
+   Jede Aufgabe liefert { aufgabe, loesung } als HTML mit $...$-Formeln. */
+(function (root) {
+  "use strict";
+  const { pick } = root.MLib;
+
+  const d = (latex) => `<div class="formelblock">$$${latex}$$</div>`;
+  const f = (x, n) => {
+    const p = Math.pow(10, n === undefined ? 2 : n);
+    const r = Math.round(x * p) / p;
+    return String(Object.is(r, -0) ? 0 : r).replace(".", ",");
+  };
+  const par = (x) => (x < 0 ? `(${x})` : `${x}`);
+
+  /* =========================================================
+     12.1 Baustoff Beton: Stoffraumrechnung
+     ========================================================= */
+  function genStoffraum() {
+    const z = pick([280, 300, 320, 340, 360]);
+    const w = pick([160, 170, 175, 180, 185, 190]);
+    const rhoZ = pick([3.0, 3.1]);
+    const rhoG = 2.6;
+    const p = 15; // 1,5 Vol.-% Luftporen = 15 dm³/m³
+    const wz = w / z;
+    const wzOk = wz <= 0.6 + 1e-9;
+    const gExact = (1000 - p - z / rhoZ - w / 1.0) * rhoG;
+
+    const aufgabe = `
+      <p>Für einen Stahlbeton der Expositionsklasse XC4/XF1 (zulässiger Höchstwert $w/z = 0{,}60$) wird Frischbeton je Kubikmeter hergestellt:</p>
+      <ul>
+        <li>Zementgehalt $z = ${z}\\ \\mathrm{kg/m^3}$, Dichte des Zements $\\rho_z = ${f(rhoZ, 1)}\\ \\mathrm{kg/dm^3}$,</li>
+        <li>Wassergehalt $w = ${w}\\ \\mathrm{kg/m^3}$,</li>
+        <li>Gesteinskörnung mit Rohdichte $\\rho_g = 2{,}6\\ \\mathrm{kg/dm^3}$,</li>
+        <li>Luftporengehalt $p = 1{,}5\\ \\mathrm{Vol.\\text{-}\\%}$; Zusatzstoffe werden nicht verwendet.</li>
+      </ul>
+      <p>a) Berechnen Sie den Wasserzementwert und prüfen Sie, ob er zulässig ist.<br>
+      b) Ermitteln Sie rechnerisch den Gehalt an Gesteinskörnung $g$ für $1\\ \\mathrm{m^3}$ Frischbeton.<br>
+      c) Erläutern Sie den Einfluss eines höheren $w/z$-Wertes auf die Betoneigenschaften.</p>`;
+
+    const loesung = `
+      <h4>a) Wasserzementwert</h4>
+      ${d(`\\frac{w}{z}=\\frac{${w}}{${z}}\\approx ${f(wz, 3)}`)}
+      <p class="schritt">Zulässig ist höchstens $0{,}60$. ${wzOk
+        ? `Wegen $${f(wz, 3)} \\le 0{,}60$ ist der $w/z$-Wert <strong>zulässig</strong>.`
+        : `Wegen $${f(wz, 3)} &gt; 0{,}60$ ist der $w/z$-Wert <strong>nicht zulässig</strong>; es müsste mehr Zement oder weniger Wasser gewählt werden.`}</p>
+      <h4>b) Stoffraumrechnung</h4>
+      <p class="schritt">Das Frischbetonvolumen von $1\\ \\mathrm{m^3} = 1000\\ \\mathrm{dm^3}$ verteilt sich auf Zement, Wasser, Gesteinskörnung und Poren (alle Dichten in $\\mathrm{kg/dm^3}$, Massen in $\\mathrm{kg/m^3}$):</p>
+      ${d(`1000=\\frac{z}{\\rho_z}+\\frac{w}{\\rho_w}+\\frac{g}{\\rho_g}+p`)}
+      ${d(`1000=\\frac{${z}}{${f(rhoZ, 1)}}+\\frac{${w}}{1{,}0}+\\frac{g}{2{,}6}+${p}`)}
+      <p class="schritt">Nach $g$ umstellen:</p>
+      ${d(`g=\\left(1000-${p}-\\frac{${z}}{${f(rhoZ, 1)}}-${w}\\right)\\cdot 2{,}6
+        =\\left(1000-${p}-${f(z / rhoZ, 1)}-${w}\\right)\\cdot 2{,}6\\approx ${f(gExact, 1)}\\ \\mathrm{kg/m^3}`)}
+      <p class="schritt">Der Gehalt an Gesteinskörnung beträgt rund $${Math.round(gExact)}\\ \\mathrm{kg/m^3}$.</p>
+      <h4>c) Einfluss des w/z-Wertes</h4>
+      <p class="schritt">Ein höherer $w/z$-Wert bedeutet mehr Überschusswasser. Beim Abbinden und Austrocknen bleiben dadurch mehr Kapillarporen zurück: Die <strong>Druckfestigkeit sinkt</strong>, die <strong>Porosität und Durchlässigkeit steigen</strong>. Damit verschlechtern sich der Frost- und Tausalzwiderstand sowie der Widerstand gegen chemische Angriffe (z. B. Karbonatisierung, Chloride). Ein niedriger $w/z$-Wert liefert einen dichteren und dauerhafteren Beton, lässt sich aber schlechter verarbeiten.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.1 Drehstrom: Stern-/Dreieckschaltung und Phasenausfall
+     ========================================================= */
+  function genDrehstrom() {
+    const R = pick([20, 25, 32, 40, 50, 64, 80, 100]);
+    const U = 400;
+    const Us = U / Math.sqrt(3);
+    const Is = Us / R;
+    const Ps = 3 * Us * Is; // = U²/R
+    const IdStr = U / R;
+    const IdL = Math.sqrt(3) * IdStr;
+    const Pd = 3 * U * IdStr; // = 3 U²/R
+    const Pf = Ps / 2;
+
+    const aufgabe = `
+      <p>Ein symmetrischer ohmscher Verbraucher besteht aus drei gleichen Heizwiderständen mit $R = ${R}\\ \\Omega$. Er wird an ein Drehstromnetz mit der Außenleiterspannung $U = 400\\ \\mathrm{V}$ angeschlossen.</p>
+      <p>a) Berechnen Sie Strangspannung, Strangstrom, Außenleiterstrom und die aufgenommene Wirkleistung in <strong>Sternschaltung</strong>.<br>
+      b) Berechnen Sie dieselben Größen in <strong>Dreieckschaltung</strong>.<br>
+      c) Der Außenleiter L3 fällt aus (Leiterunterbrechung). Zeigen Sie für beide Schaltungen, dass die umgesetzte Leistung auf die Hälfte absinkt.<br>
+      d) Erläutern Sie, warum bei symmetrischer Last kein Neutralleiter benötigt wird.</p>`;
+
+    const loesung = `
+      <h4>a) Sternschaltung</h4>
+      <p class="schritt">In der Sternschaltung sind Strang- und Außenleiterstrom gleich; die Strangspannung ist um $\\sqrt3$ kleiner als die Außenleiterspannung:</p>
+      ${d(`U_{\\mathrm{Str}}=\\frac{U}{\\sqrt3}=\\frac{400}{\\sqrt3}\\approx ${f(Us)}\\ \\mathrm{V}
+        \\qquad I_{\\mathrm{Str}}=I_{\\mathrm{L}}=\\frac{U_{\\mathrm{Str}}}{R}=\\frac{${f(Us)}}{${R}}\\approx ${f(Is)}\\ \\mathrm{A}`)}
+      ${d(`P_{\\mathrm{S}}=3\\cdot U_{\\mathrm{Str}}\\cdot I_{\\mathrm{Str}}=3\\cdot ${f(Us)}\\cdot ${f(Is)}\\approx ${f(Ps)}\\ \\mathrm{W}\\approx ${f(Ps / 1000)}\\ \\mathrm{kW}`)}
+      <h4>b) Dreieckschaltung</h4>
+      <p class="schritt">In der Dreieckschaltung liegt an jedem Strang die volle Außenleiterspannung; der Außenleiterstrom ist um $\\sqrt3$ größer als der Strangstrom:</p>
+      ${d(`U_{\\mathrm{Str}}=U=${U}\\ \\mathrm{V}
+        \\qquad I_{\\mathrm{Str}}=\\frac{U}{R}=\\frac{${U}}{${R}}=${f(IdStr)}\\ \\mathrm{A}`)}
+      ${d(`I_{\\mathrm{L}}=\\sqrt3\\cdot I_{\\mathrm{Str}}=\\sqrt3\\cdot ${f(IdStr)}\\approx ${f(IdL)}\\ \\mathrm{A}`)}
+      ${d(`P_{\\mathrm{D}}=3\\cdot U\\cdot I_{\\mathrm{Str}}=3\\cdot ${U}\\cdot ${f(IdStr)}=${f(Pd)}\\ \\mathrm{W}\\approx ${f(Pd / 1000)}\\ \\mathrm{kW}`)}
+      <p class="schritt">Allgemein gilt für symmetrische Last: $P=\\sqrt3\\,U\\,I_{\\mathrm{L}}\\cos\\varphi$; hier ist $\\cos\\varphi=1$. Die Dreieckschaltung nimmt wegen $U_{\\mathrm{Str}}=U$ die dreifache Leistung der Sternschaltung auf.</p>
+      <h4>c) Ausfall einer Phase (L3 unterbrochen)</h4>
+      <p class="schritt"><strong>Stern:</strong> Die beiden verbleibenden Widerstände liegen in Reihe an der Außenleiterspannung $400\\ \\mathrm{V}$:</p>
+      ${d(`P_{\\mathrm{S}}'=\\frac{U^2}{2R}=\\frac{${U}^2}{2\\cdot ${R}}=${f(Pf)}\\ \\mathrm{W}=\\frac{P_{\\mathrm{S}}}{2}`)}
+      <p class="schritt"><strong>Dreieck:</strong> Der Widerstand zwischen L1 und L2 liegt parallel zur Reihenschaltung der beiden übrigen Widerstände:</p>
+      ${d(`R_{\\mathrm{ers}}=R\\parallel 2R=\\frac{2R}{3}\\qquad
+        P_{\\mathrm{D}}'=\\frac{U^2}{R_{\\mathrm{ers}}}=\\frac{3U^2}{2R}=${f(Pd / 2)}\\ \\mathrm{W}=\\frac{P_{\\mathrm{D}}}{2}`)}
+      <p class="schritt">In beiden Schaltungen sinkt die Leistung auf die Hälfte der Ausgangsleistung ab.</p>
+      <h4>d) Neutralleiter</h4>
+      <p class="schritt">Bei symmetrischer Last sind die drei Strangströme gleich groß und um $120^\\circ$ phasenverschoben. Ihre vektorielle Summe ist stets 0, sodass im Neutralleiter kein Strom fließt und auf ihn verzichtet werden kann. Bei unsymmetrischer Last wird er zur Führung des Differenzstroms benötigt.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.1 Drehen: Schnittdaten und Leistung
+     ========================================================= */
+  function genDrehen() {
+    const D = pick([60, 70, 80, 90, 100, 110, 120]);
+    const ap = pick([1.5, 2, 2.5, 3, 3.5, 4]);
+    const d1 = D - 2 * ap;
+    const vc = pick([150, 160, 180, 200, 220, 250]);
+    const vfFeed = pick([0.2, 0.25, 0.3, 0.35, 0.4]);
+    const kc = pick([1600, 1800, 2000, 2200, 2400]);
+    const C2 = pick([1.0, 1.15, 1.3]);
+    const eta = pick([0.8, 0.81, 0.85]);
+    const n = (vc * 1000) / (Math.PI * D);
+    const vf = vfFeed * n;
+    const A = ap * vfFeed;
+    const Fc = A * kc * 1.0 * C2;
+    const Pc = (Fc * vc) / 60000;
+    const P1 = Pc / eta;
+
+    const aufgabe = `
+      <p>Beim Längs-Außendrehen einer Welle aus S235JR mit Durchmesser $D = ${D}\\ \\mathrm{mm}$ auf $d_1 = ${d1}\\ \\mathrm{mm}$ wird eine HM-Wendeschneidplatte eingesetzt. Gewählt sind:</p>
+      <ul>
+        <li>Schnittgeschwindigkeit $v_c = ${vc}\\ \\mathrm{m/min}$,</li>
+        <li>Vorschub $f = ${f(vfFeed, 2)}\\ \\mathrm{mm/U}$,</li>
+        <li>spezifische Schnittkraft $k_c = ${kc}\\ \\mathrm{N/mm^2}$,</li>
+        <li>Korrekturfaktoren $C_1 = 1{,}0$ und $C_2 = ${f(C2, 2)}$,</li>
+        <li>Wirkungsgrad der Drehmaschine $\\eta = ${f(eta, 2)}$.</li>
+      </ul>
+      <p>Ermitteln Sie:<br>
+      a) die Schnitttiefe $a_p$,<br>
+      b) die Drehzahl $n$,<br>
+      c) die Vorschubgeschwindigkeit $v_f$,<br>
+      d) den Spanungsquerschnitt $A$ und die Schnittkraft $F_c$,<br>
+      e) die Schnittleistung $P_c$ und die erforderliche Antriebsleistung $P_1$.</p>`;
+
+    const loesung = `
+      <h4>a) Schnitttiefe</h4>
+      ${d(`a_p=\\frac{D-d_1}{2}=\\frac{${D}-${d1}}{2}=${f(ap, 1)}\\ \\mathrm{mm}`)}
+      <h4>b) Drehzahl</h4>
+      <p class="schritt">Aus $v_c=\\dfrac{\\pi\\cdot D\\cdot n}{1000}$ (mit $D$ in mm, $n$ in $\\mathrm{min^{-1}}$) folgt:</p>
+      ${d(`n=\\frac{v_c\\cdot 1000}{\\pi\\cdot D}=\\frac{${vc}\\cdot 1000}{\\pi\\cdot ${D}}\\approx ${f(n, 1)}\\ \\mathrm{min^{-1}}`)}
+      <h4>c) Vorschubgeschwindigkeit</h4>
+      ${d(`v_f=f\\cdot n=${f(vfFeed, 2)}\\cdot ${f(n, 1)}\\approx ${f(vf, 0)}\\ \\mathrm{mm/min}`)}
+      <h4>d) Spanungsquerschnitt und Schnittkraft</h4>
+      ${d(`A=a_p\\cdot f=${f(ap, 1)}\\cdot ${f(vfFeed, 2)}=${f(A, 3)}\\ \\mathrm{mm^2}`)}
+      ${d(`F_c=A\\cdot k_c\\cdot C_1\\cdot C_2=${f(A, 3)}\\cdot ${kc}\\cdot 1{,}0\\cdot ${f(C2, 2)}\\approx ${f(Fc, 0)}\\ \\mathrm{N}`)}
+      <h4>e) Leistung</h4>
+      <p class="schritt">Achtung Einheiten: $F_c$ in N und $v_c$ in m/min liefern durch $60000$ geteilt die Leistung in kW.</p>
+      ${d(`P_c=\\frac{F_c\\cdot v_c}{60000}=\\frac{${f(Fc, 0)}\\cdot ${vc}}{60000}\\approx ${f(Pc, 2)}\\ \\mathrm{kW}`)}
+      ${d(`P_1=\\frac{P_c}{\\eta}=\\frac{${f(Pc, 2)}}{${f(eta, 2)}}\\approx ${f(P1, 2)}\\ \\mathrm{kW}`)}
+      <p class="schritt">Die Maschine muss mindestens eine Antriebsleistung von etwa $${f(P1, 1)}\\ \\mathrm{kW}$ bereitstellen.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Drehstromasynchronmotor: Typenschild und Kenndaten
+     ========================================================= */
+  function genMotor() {
+    const Pmech = pick([4, 5.5, 7.5, 11, 15, 18.5, 22]);
+    const nN = pick([1440, 1450, 1460, 1470]);
+    const eta = pick([0.85, 0.87, 0.88, 0.9]);
+    const cosPhi = pick([0.82, 0.84, 0.86, 0.88]);
+    const U = 400, fHz = 50, poles = 4;
+    const nSyn = (fHz * 60) / (poles / 2); // 1500 min^-1
+    const Pel = Pmech / eta;
+    const IN = (Pel * 1000) / (Math.sqrt(3) * U * cosPhi);
+    const M = (9550 * Pmech) / nN;
+    const s = ((nSyn - nN) / nSyn) * 100;
+
+    const aufgabe = `
+      <p>Ein Drehstromasynchronmotor ist auf seinem Typenschild wie folgt gekennzeichnet:</p>
+      <ul>
+        <li>Bemessungsleistung (abgegeben an der Welle) $P_{\\mathrm{mech}} = ${f(Pmech, 1)}\\ \\mathrm{kW}$,</li>
+        <li>Bemessungsspannung $U_{\\mathrm{N}} = ${U}\\ \\mathrm{V}$, Frequenz $f = ${fHz}\\ \\mathrm{Hz}$, Polzahl $2p = ${poles}$,</li>
+        <li>Bemessungsdrehzahl $n_{\\mathrm{N}} = ${nN}\\ \\mathrm{min^{-1}}$,</li>
+        <li>Wirkungsgrad $\\eta = ${f(eta, 2)}$, Leistungsfaktor $\\cos\\varphi = ${f(cosPhi, 2)}$.</li>
+      </ul>
+      <p>Berechnen Sie:<br>
+      a) die elektrisch aufgenommene Leistung $P_{\\mathrm{el}}$,<br>
+      b) den Bemessungsstrom $I_{\\mathrm{N}}$,<br>
+      c) das Bemessungsdrehmoment $M_{\\mathrm{N}}$,<br>
+      d) die synchrone Drehzahl $n_{\\mathrm{s}}$ und den Schlupf $s$,<br>
+      e) erläutern Sie, warum der Leistungsfaktor $\\cos\\varphi$ kleiner als 1 ist und welche Folge das für das Netz hat.</p>`;
+
+    const loesung = `
+      <h4>a) Aufgenommene elektrische Leistung</h4>
+      ${d(`P_{\\mathrm{el}}=\\frac{P_{\\mathrm{mech}}}{\\eta}=\\frac{${f(Pmech, 1)}}{${f(eta, 2)}}\\approx ${f(Pel, 2)}\\ \\mathrm{kW}`)}
+      <h4>b) Bemessungsstrom</h4>
+      ${d(`I_{\\mathrm{N}}=\\frac{P_{\\mathrm{el}}}{\\sqrt3\\cdot U_{\\mathrm{N}}\\cdot\\cos\\varphi}
+        =\\frac{${f(Pel, 2)}\\cdot 1000}{\\sqrt3\\cdot ${U}\\cdot ${f(cosPhi, 2)}}\\approx ${f(IN, 1)}\\ \\mathrm{A}`)}
+      <h4>c) Bemessungsdrehmoment</h4>
+      <p class="schritt">Mit $n$ in $\\mathrm{min^{-1}}$ und $P$ in kW gilt $M=9550\\cdot\\dfrac{P}{n}$:</p>
+      ${d(`M_{\\mathrm{N}}=9550\\cdot\\frac{P_{\\mathrm{mech}}}{n_{\\mathrm{N}}}=9550\\cdot\\frac{${f(Pmech, 1)}}{${nN}}\\approx ${f(M, 1)}\\ \\mathrm{Nm}`)}
+      <h4>d) Synchrone Drehzahl und Schlupf</h4>
+      ${d(`n_{\\mathrm{s}}=\\frac{f\\cdot 60}{p}=\\frac{${fHz}\\cdot 60}{${poles / 2}}=${nSyn}\\ \\mathrm{min^{-1}}`)}
+      ${d(`s=\\frac{n_{\\mathrm{s}}-n_{\\mathrm{N}}}{n_{\\mathrm{s}}}\\cdot 100\\,\\%=\\frac{${nSyn}-${nN}}{${nSyn}}\\cdot 100\\,\\%\\approx ${f(s, 2)}\\,\\%`)}
+      <p class="schritt">Der Läufer dreht sich also etwas langsamer als das Drehfeld; diese Schlupfdrehzahl ist für die Induktion im Läufer notwendig.</p>
+      <h4>e) Leistungsfaktor</h4>
+      <p class="schritt">Der Motor benötigt ein Magnetfeld zum Aufbau des Drehfelds. Dieses wird über eine induktive <strong>Blindleistung</strong> aufgebracht, die zwischen Netz und Motor pendelt und nicht in mechanische Arbeit umgesetzt wird. Deshalb ist $\\cos\\varphi&lt;1$; der Netzstrom steigt für dieselbe Wirkleistung an ($S=\\sqrt3\\,U\\,I_{\\mathrm{N}}=P/\\cos\\varphi$). Blindleistungskompensation mit Kondensatoren verringert den Strom und die Leitungsverluste.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Stahlbeton: kd-Verfahren
+     ========================================================= */
+  const KDT = {
+    classes: ["C 16/20", "C 20/25", "C 25/30", "C 30/37", "C 35/45", "C 40/50", "C 45/55", "C 50/60"],
+    rows: [
+      [12.44, 11.13, 9.95, 9.09, 8.41, 7.87, 7.42, 7.04, 2.32],
+      [6.84, 6.12, 5.47, 5.0, 4.63, 4.33, 4.08, 3.87, 2.34],
+      [5.08, 4.55, 4.07, 3.71, 3.44, 3.22, 3.03, 2.88, 2.36],
+      [4.27, 3.82, 3.42, 3.12, 2.89, 2.7, 2.55, 2.42, 2.38],
+      [3.8, 3.4, 3.04, 2.77, 2.57, 2.4, 2.26, 2.15, 2.4],
+      [3.47, 3.1, 2.78, 2.53, 2.35, 2.2, 2.07, 1.96, 2.42],
+      [3.14, 2.81, 2.51, 2.29, 2.12, 1.99, 1.87, 1.78, 2.45],
+      [2.9, 2.6, 2.32, 2.12, 1.96, 1.84, 1.73, 1.64, 2.48],
+      [2.72, 2.43, 2.18, 1.99, 1.84, 1.72, 1.62, 1.54, 2.51],
+      [2.57, 2.3, 2.06, 1.88, 1.74, 1.63, 1.53, 1.46, 2.54],
+      [2.47, 2.21, 1.97, 1.8, 1.67, 1.56, 1.47, 1.4, 2.57],
+      [2.36, 2.11, 1.89, 1.72, 1.59, 1.49, 1.41, 1.33, 2.6],
+      [2.27, 2.03, 1.82, 1.66, 1.54, 1.44, 1.36, 1.29, 2.63],
+      [2.2, 1.97, 1.76, 1.61, 1.49, 1.39, 1.31, 1.24, 2.66],
+      [2.14, 1.91, 1.71, 1.56, 1.44, 1.35, 1.27, 1.21, 2.69],
+    ],
+  };
+
+  function genKd() {
+    const lens = [4.0, 4.8, 5.0, 5.6, 6.0, 6.4, 7.0, 7.2];
+    const gk2s = [12, 15, 18, 20, 22];
+    const qs = [3, 3.5, 4, 5, 6, 8];
+    let ci, lEff, h, b, gk2, qk, ds, dBu, gk1, ed, MEd, dStat, kd, row;
+    do {
+      ci = pick([1, 2, 3]);
+      lEff = pick(lens);
+      h = Math.round(lEff * 10); // h ≈ l/10 in cm
+      b = h / 2; // b ≈ h/2 in cm
+      gk2 = pick(gk2s);
+      qk = pick(qs);
+      ds = pick([16, 20, 25]);
+      dBu = pick([10, 12]);
+      gk1 = 25 * (b / 100) * (h / 100);
+      ed = 1.35 * (gk1 + gk2) + 1.5 * qk;
+      MEd = (ed * lEff * lEff) / 8;
+      dStat = h - 3.5 - dBu / 10 - ds / 20;
+      kd = dStat / Math.sqrt(MEd / (b / 100));
+      row = null;
+      for (const r of KDT.rows) {
+        if (r[ci] <= kd + 1e-9) { row = r; break; }
+      }
+    } while (!row || kd < KDT.rows[KDT.rows.length - 1][ci] - 1e-9);
+
+    const ks = row[8];
+    const kdTab = row[ci];
+    const AsErf = (ks * MEd) / dStat;
+    const A1 = (Math.PI * (ds / 10) * (ds / 10)) / 4;
+    const nBar = Math.ceil(AsErf / A1);
+    const AsVor = nBar * A1;
+    const cls = KDT.classes[ci];
+
+    const aufgabe = `
+      <p>Ein Stahlbetonbalken als Einfeldträger (Rechteckquerschnitt, $l_{\\mathrm{eff}} = ${f(lEff, 2)}\\ \\mathrm{m}$, Breite $b = ${f(b, 0)}\\ \\mathrm{cm}$, Höhe $h = ${f(h, 0)}\\ \\mathrm{cm}$) wird aus Beton der Festigkeitsklasse ${cls} hergestellt. Der Beton hat eine Nennbetondeckung $c_{\\mathrm{nom}} = 3{,}5\\ \\mathrm{cm}$; geplant sind Längsstäbe $\\varnothing\\,${ds}\\ \\mathrm{mm}$ und Bügel $\\varnothing\\,${dBu}\\ \\mathrm{mm}$.</p>
+      <p>Ständige charakteristische Einwirkungen: Eigengewicht des Stahlbetons ($25\\ \\mathrm{kN/m^3}$) sowie weitere $g_{k2} = ${f(gk2, 1)}\\ \\mathrm{kN/m}$. Veränderliche charakteristische Einwirkung: $q_k = ${f(qk, 1)}\\ \\mathrm{kN/m}$. Teilsicherheitsbeiwerte: $\\gamma_G = 1{,}35$, $\\gamma_Q = 1{,}50$.</p>
+      <p>a) Ermitteln Sie das Eigengewicht des Balkens, die Bemessungslast $e_d$ und das maximale Bemessungsmoment $M_{\\mathrm{Ed}}$.<br>
+      b) Berechnen Sie die statische Höhe $d$.<br>
+      c) Bestimmen Sie den $k_d$-Wert und den erforderlichen Betonstahlquerschnitt $A_{s,\\mathrm{erf}}$ mit dem $k_d$-Verfahren (Betonstahl B 500).<br>
+      d) Schlagen Sie eine sinnvolle Bewehrung aus Stäben mit $\\varnothing\\,${ds}\\ \\mathrm{mm}$ vor.</p>`;
+
+    const loesung = `
+      <h4>a) Lasten und Bemessungsmoment</h4>
+      <p class="schritt">Eigengewicht des Stahlbetonbalkens je laufendem Meter:</p>
+      ${d(`g_{k1}=25\\ \\mathrm{\\frac{kN}{m^3}}\\cdot ${f(b / 100, 2)}\\ \\mathrm{m}\\cdot ${f(h / 100, 2)}\\ \\mathrm{m}\\cdot 1{,}0\\ \\mathrm{m}
+        =${f(gk1, 2)}\\ \\mathrm{\\frac{kN}{m}}`)}
+      ${d(`e_d=\\gamma_G\\cdot(g_{k1}+g_{k2})+\\gamma_Q\\cdot q_k
+        =1{,}35\\cdot(${f(gk1, 1)}+${f(gk2, 1)})+1{,}50\\cdot ${f(qk, 1)}
+        =${f(ed, 2)}\\ \\mathrm{\\frac{kN}{m}}`)}
+      <p class="schritt">Maximales Biegemoment des Einfeldträgers in Feldmitte:</p>
+      ${d(`M_{\\mathrm{Ed}}=\\frac{e_d\\cdot l_{\\mathrm{eff}}^2}{8}
+        =\\frac{${f(ed, 2)}\\cdot ${f(lEff, 2)}^2}{8}\\approx ${f(MEd, 2)}\\ \\mathrm{kNm}`)}
+      <h4>b) Statische Höhe</h4>
+      <p class="schritt">Abstand vom gedrückten Rand zum Schwerpunkt der Längsbewehrung:</p>
+      ${d(`a=c_{\\mathrm{nom}}+\\varnothing_{\\mathrm{B\\ddot u}gel}+\\tfrac12\\varnothing_{\\mathrm{Stab}}
+        =3{,}5+${f(dBu / 10, 1)}+\\tfrac12\\cdot ${f(ds / 10, 1)}=${f(h - dStat, 2)}\\ \\mathrm{cm}`)}
+      ${d(`d=h-a=${f(h, 0)}-${f(h - dStat, 2)}=${f(dStat, 2)}\\ \\mathrm{cm}`)}
+      <h4>c) kd-Wert, ks-Wert und erforderliche Bewehrung</h4>
+      <p class="schritt">Mit $d$ in cm, $M_{\\mathrm{Ed}}$ in kNm und $b$ in m:</p>
+      ${d(`k_d=\\frac{d}{\\sqrt{M_{\\mathrm{Ed}}/b}}
+        =\\frac{${f(dStat, 2)}}{\\sqrt{${f(MEd, 2)}/${f(b / 100, 2)}}}
+        \\approx ${f(kd, 2)}`)}
+      <p class="schritt">In der $k_d$-Tabelle für ${cls} sucht man den <strong>nächstkleineren</strong> Tabellenwert (er liefert den größeren, also auf der sicheren Seite liegenden $k_s$-Wert): $k_{d,\\mathrm{Tab}} = ${f(kdTab, 2)}$ liefert $k_s = ${f(ks, 2)}$. Damit:</p>
+      ${d(`A_{s,\\mathrm{erf}}=k_s\\cdot\\frac{M_{\\mathrm{Ed}}}{d}
+        =${f(ks, 2)}\\cdot\\frac{${f(MEd, 2)}}{${f(dStat, 2)}}\\approx ${f(AsErf, 2)}\\ \\mathrm{cm^2}`)}
+      <h4>d) Bewehrungsvorschlag</h4>
+      <p class="schritt">Querschnitt eines Stabs $\\varnothing\\,${ds}\\ \\mathrm{mm}$: $A_1 = \\pi\\cdot(${f(ds / 10, 1)}\\ \\mathrm{cm})^2/4 \\approx ${f(A1, 2)}\\ \\mathrm{cm^2}$. Erforderliche Anzahl:</p>
+      ${d(`n=\\frac{A_{s,\\mathrm{erf}}}{A_1}=\\frac{${f(AsErf, 2)}}{${f(A1, 2)}}\\approx ${f(AsErf / A1, 2)}\\ \\Longrightarrow\\ n=${nBar}\\ \\text{St\\"abe}`)}
+      <p class="schritt">Gewählt: $${nBar}\\ \\varnothing\\,${ds}\\ \\mathrm{mm}$ mit $A_{s,\\mathrm{vorh}} = ${f(AsVor, 2)}\\ \\mathrm{cm^2} &gt; A_{s,\\mathrm{erf}} = ${f(AsErf, 2)}\\ \\mathrm{cm^2}$. Die Stäbe müssen in einer Lage mit ausreichendem lichten Abstand (mindestens Stabdurchmesser) und der geforderten Betondeckung angeordnet werden.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Geradverzahntes Stirnradgetriebe
+     ========================================================= */
+  function genGetriebe() {
+    const z1 = pick([17, 18, 19, 20, 21, 22]);
+    const z2 = pick([34, 36, 38, 40, 42, 45, 48, 50, 55, 60]);
+    const m = pick([2, 2.5, 3, 4, 5]);
+    const P1 = pick([3, 4, 5.5, 7.5, 11, 15]);
+    const n1 = pick([750, 1000, 1450, 1500]);
+    const eta = pick([0.95, 0.96, 0.97, 0.98]);
+    const alpha = 20;
+    const i = z2 / z1;
+    const n2 = n1 / i;
+    const d1 = m * z1, d2 = m * z2;
+    const da1 = d1 + 2 * m;
+    const a = (m * (z1 + z2)) / 2;
+    const M1 = (9550 * P1) / n1;
+    const M2 = M1 * i * eta;
+    const Ft = (2000 * M1) / d1;
+    const Fr = Ft * Math.tan((alpha * Math.PI) / 180);
+    const P2 = P1 * eta;
+
+    const aufgabe = `
+      <p>Ein einstufiges geradverzahntes Stirnradgetriebe (Eingriffswinkel $\\alpha = 20^\\circ$, Wirkungsgrad $\\eta = ${f(eta, 2)}$) soll bei einer Antriebsleistung $P_1 = ${f(P1, 1)}\\ \\mathrm{kW}$ und einer Antriebsdrehzahl $n_1 = ${n1}\\ \\mathrm{min^{-1}}$ betrieben werden. Das Ritzel hat $z_1 = ${z1}$ Zähne, das Abtriebsrad $z_2 = ${z2}$ Zähne; der Modul beträgt $m = ${f(m, 1)}\\ \\mathrm{mm}$.</p>
+      <p>Berechnen Sie:<br>
+      a) das Übersetzungsverhältnis $i$ und die Abtriebsdrehzahl $n_2$,<br>
+      b) die Teilkreisdurchmesser $d_1$, $d_2$, den Kopfkreisdurchmesser $d_{a1}$ und den Achsabstand $a$,<br>
+      c) das Antriebsdrehmoment $M_1$ und das Abtriebsdrehmoment $M_2$,<br>
+      d) die Tangentialkraft $F_t$ und die Radialkraft $F_r$ am Ritzel,<br>
+      e) die Abtriebsleistung $P_2$.</p>`;
+
+    const loesung = `
+      <h4>a) Übersetzung und Abtriebsdrehzahl</h4>
+      ${d(`i=\\frac{n_1}{n_2}=\\frac{z_2}{z_1}=\\frac{${z2}}{${z1}}\\approx ${f(i, 2)}`)}
+      ${d(`n_2=\\frac{n_1}{i}=\\frac{${n1}}{${f(i, 3)}}\\approx ${f(n2, 1)}\\ \\mathrm{min^{-1}}`)}
+      <h4>b) Zahnradmaße</h4>
+      <p class="schritt">Teilkreis: $d=m\\cdot z$; Kopfkreis: $d_a=d+2m=m(z+2)$; Achsabstand: $a=\\dfrac{m(z_1+z_2)}{2}$.</p>
+      ${d(`d_1=m\\cdot z_1=${f(m, 1)}\\cdot ${z1}=${f(d1, 1)}\\ \\mathrm{mm}
+        \\qquad d_2=m\\cdot z_2=${f(m, 1)}\\cdot ${z2}=${f(d2, 1)}\\ \\mathrm{mm}`)}
+      ${d(`d_{a1}=d_1+2m=${f(d1, 1)}+2\\cdot ${f(m, 1)}=${f(da1, 1)}\\ \\mathrm{mm}
+        \\qquad a=\\frac{d_1+d_2}{2}=\\frac{${f(d1, 1)}+${f(d2, 1)}}{2}=${f(a, 1)}\\ \\mathrm{mm}`)}
+      <h4>c) Drehmomente</h4>
+      ${d(`M_1=9550\\cdot\\frac{P_1}{n_1}=9550\\cdot\\frac{${f(P1, 1)}}{${n1}}\\approx ${f(M1, 1)}\\ \\mathrm{Nm}`)}
+      ${d(`M_2=M_1\\cdot i\\cdot\\eta=${f(M1, 1)}\\cdot ${f(i, 2)}\\cdot ${f(eta, 2)}\\approx ${f(M2, 1)}\\ \\mathrm{Nm}`)}
+      <h4>d) Kräfte am Ritzel</h4>
+      <p class="schritt">Die Tangentialkraft greift am Teilkreis an ($d_1$ in m einsetzen):</p>
+      ${d(`F_t=\\frac{2\\cdot M_1}{d_1}=\\frac{2\\cdot ${f(M1, 1)}}{${f(d1 / 1000, 3)}\\ \\mathrm{m}}\\approx ${f(Ft, 0)}\\ \\mathrm{N}`)}
+      <p class="schritt">Die Radialkraft drückt die Zahnräder auseinander:</p>
+      ${d(`F_r=F_t\\cdot\\tan\\alpha=${f(Ft, 0)}\\cdot\\tan 20^\\circ\\approx ${f(Fr, 0)}\\ \\mathrm{N}`)}
+      <h4>e) Abtriebsleistung</h4>
+      ${d(`P_2=P_1\\cdot\\eta=${f(P1, 1)}\\cdot ${f(eta, 2)}\\approx ${f(P2, 2)}\\ \\mathrm{kW}`)}`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Welle: Biegung + Torsion (GEH)
+     ========================================================= */
+  function genWelle() {
+    const mats = [{ name: "E295", R: 295 }, { name: "S235JR", R: 235 }];
+    const mat = pick(mats);
+    const nu = pick([1.5, 1.8, 2.0]);
+    const alphaPick = pick([[0.7, "Biegung wechselnd, Torsion schwellend"], [1.0, "Biegung und Torsion im gleichen Lastfall"]]);
+    const alpha = alphaPick[0], alphaText = alphaPick[1];
+    const Mb = pick([80, 110, 120, 150, 180, 220, 260, 320]) * 1000;
+    const Mt = pick([60, 80, 90, 110, 130, 160, 200]) * 1000;
+    const sigZul = mat.R / nu;
+    const Mv = Math.sqrt(Mb * Mb + 0.75 * Math.pow(alpha * Mt, 2));
+    const dMin = Math.cbrt((32 * Mv) / (Math.PI * sigZul));
+    const dNorm = Math.ceil(dMin / 5) * 5;
+
+    const aufgabe = `
+      <p>Auf eine Vollwelle aus ${mat.name} (Grenzspannung $\\sigma_{\\mathrm{grenz}} = ${mat.R}\\ \\mathrm{N/mm^2}$) wirkt in einem Querschnitt das maximale Biegemoment $M_b = ${f(Mb / 1000, 0)}\\ \\mathrm{Nm}$ und das Torsionsmoment $M_t = ${f(Mt / 1000, 0)}\\ \\mathrm{Nm}$. Es gilt: ${alphaText} ($\\alpha_0 = ${f(alpha, 1)}$). Die Sicherheitszahl beträgt $\\nu = ${f(nu, 1)}$.</p>
+      <p>a) Berechnen Sie die zulässige Biegespannung $\\sigma_{\\mathrm{zul}}$.<br>
+      b) Ermitteln Sie das Vergleichsmoment $M_v$ nach der Gestaltänderungsenergiehypothese.<br>
+      c) Berechnen Sie den erforderlichen Wellendurchmesser $d$ und wählen Sie einen Normdurchmesser in 5-mm-Stufung.</p>`;
+
+    const loesung = `
+      <h4>a) Zulässige Biegespannung</h4>
+      ${d(`\\sigma_{\\mathrm{zul}}=\\frac{\\sigma_{\\mathrm{grenz}}}{\\nu}=\\frac{${mat.R}}{${f(nu, 1)}}=${f(sigZul, 1)}\\ \\mathrm{N/mm^2}`)}
+      <h4>b) Vergleichsmoment</h4>
+      <p class="schritt">Für die Umrechnung in Nmm gilt $M_b = ${f(Mb, 0)}\\ \\mathrm{Nmm}$ und $M_t = ${f(Mt, 0)}\\ \\mathrm{Nmm}$. Mit dem Anstrengungsverhältnis $\\alpha_0 = ${f(alpha, 1)}$:</p>
+      ${d(`M_v=\\sqrt{M_b^2+0{,}75\\cdot(\\alpha_0\\cdot M_t)^2}`)}
+      ${d(`M_v=\\sqrt{${f(Mb, 0)}^2+0{,}75\\cdot(${f(alpha, 1)}\\cdot ${f(Mt, 0)})^2}\\approx ${f(Mv, 0)}\\ \\mathrm{Nmm}`)}
+      <h4>c) Erforderlicher Durchmesser</h4>
+      ${d(`d\\ge\\sqrt[3]{\\frac{32\\cdot M_v}{\\pi\\cdot\\sigma_{\\mathrm{zul}}}}
+        =\\sqrt[3]{\\frac{32\\cdot ${f(Mv, 0)}}{\\pi\\cdot ${f(sigZul, 1)}}}\\approx ${f(dMin, 1)}\\ \\mathrm{mm}`)}
+      <p class="schritt">Gewählter Normdurchmesser: $d = ${dNorm}\\ \\mathrm{mm}$ (nächstgrößere 5-mm-Stufe).</p>
+      <p class="schritt">Hinweis: Die Gestaltänderungsenergiehypothese (GEH) berücksichtigt, dass Biegung und Torsion gleichzeitig im Querschnitt wirken; $\\alpha_0$ passt die wechselnde bzw. statische Beanspruchung an.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     13.1 Wärmeschutz: R, U, Temperaturverlauf
+     ========================================================= */
+  function genWaermeschutz() {
+    const dKS = pick([0.175, 0.2, 0.24]);
+    const dD = pick([0.12, 0.14, 0.16]);
+    const thetaI = 20;
+    const thetaE = pick([-5, -10, 0]);
+    const Rsi = 0.13, Rse = 0.04;
+    const layers = [
+      { name: "Innenputz (Kalk-Zement)", d: 0.015, lam: 0.87 },
+      { name: "Kalksandstein", d: dKS, lam: 1.1 },
+      { name: "Wärmedämmung (WLG 035)", d: dD, lam: 0.035 },
+      { name: "Außenputz (Kalk-Zement)", d: 0.015, lam: 0.87 },
+    ];
+    layers.forEach((l) => { l.R = l.d / l.lam; });
+    const Rsum = layers.reduce((s, l) => s + l.R, 0);
+    const RT = Rsi + Rsum + Rse;
+    const U = 1 / RT;
+    const dTheta = thetaI - thetaE;
+    const temps = [thetaI];
+    temps.push(thetaI - (dTheta * Rsi) / RT);
+    layers.forEach((l) => temps.push(temps[temps.length - 1] - (dTheta * l.R) / RT));
+    temps.push(temps[temps.length - 1] - (dTheta * Rse) / RT);
+
+    const rows = layers.map((l) => `<tr><td>${l.name}</td><td class="mid">${f(l.d * 100, 1)}</td><td class="mid">${f(l.lam, 2)}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Eine Außenwand hat folgenden Schichtenaufbau von innen nach außen:</p>
+      <table>
+        <thead><tr><th>Schicht</th><th class="mid">Dicke $d$ [cm]</th><th class="mid">$\\lambda$ [W/(m·K)]</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <p>Es gelten die Wärmeübergangswiderstände $R_{si} = 0{,}13\\ \\mathrm{\\frac{m^2K}{W}}$ und $R_{se} = 0{,}04\\ \\mathrm{\\frac{m^2K}{W}}$. Die Innenlufttemperatur beträgt $\\vartheta_i = ${thetaI}\\ ^\\circ\\mathrm{C}$, die Außenlufttemperatur $\\vartheta_e = ${thetaE}\\ ^\\circ\\mathrm{C}$.</p>
+      <p>a) Berechnen Sie die Wärmedurchlasswiderstände der Schichten und den Wärmedurchgangswiderstand $R_T$.<br>
+      b) Ermitteln Sie den Wärmedurchgangskoeffizienten $U$ und prüfen Sie, ob der GEG-Höchstwert $U \\le 0{,}24\\ \\mathrm{W/(m^2K)}$ eingehalten wird.<br>
+      c) Berechnen Sie die Temperatur an der inneren Wandoberfläche und an der Grenzfläche zwischen Kalksandstein und Dämmung.<br>
+      d) Begründen Sie, warum Feuchtigkeit in der Dämmung den $U$-Wert verschlechtert.</p>`;
+
+    const loesung = `
+      <h4>a) Widerstände</h4>
+      <p class="schritt">Für jede Schicht gilt $R=\\dfrac{d}{\\lambda}$ (Dicke $d$ in m):</p>
+      ${d(`R_{\\mathrm{Putz,i}}=\\frac{0{,}015}{0{,}87}\\approx ${f(layers[0].R, 3)}
+        \\qquad R_{\\mathrm{KS}}=\\frac{${f(dKS, 3)}}{1{,}10}\\approx ${f(layers[1].R, 3)}`)}
+      ${d(`R_{\\mathrm{D\\"amm}}=\\frac{${f(dD, 3)}}{0{,}035}\\approx ${f(layers[2].R, 3)}
+        \\qquad R_{\\mathrm{Putz,a}}=\\frac{0{,}015}{0{,}87}\\approx ${f(layers[3].R, 3)}`)}
+      ${d(`R_T=R_{si}+\\sum R+R_{se}=0{,}13+${f(Rsum, 3)}+0{,}04=${f(RT, 3)}\\ \\mathrm{\\frac{m^2K}{W}}`)}
+      <h4>b) U-Wert und Nachweis</h4>
+      ${d(`U=\\frac{1}{R_T}=\\frac{1}{${f(RT, 3)}}\\approx ${f(U, 3)}\\ \\mathrm{\\frac{W}{m^2K}}`)}
+      <p class="schritt">${U <= 0.24
+        ? `Wegen $U = ${f(U, 3)} \\le 0{,}24$ wird der GEG-Höchstwert <strong>eingehalten</strong>.`
+        : `Wegen $U = ${f(U, 3)} &gt; 0{,}24$ wird der GEG-Höchstwert <strong>nicht eingehalten</strong>; die Dämmung müsste verstärkt werden.`}
+        Der Wärmedurchlasswiderstand $R=\\sum R=${f(Rsum, 3)}\\ \\mathrm{\\frac{m^2K}{W}}$ liegt zudem weit über dem Mindestwert $1{,}20\\ \\mathrm{\\frac{m^2K}{W}}$ der DIN 4108.</p>
+      <h4>c) Temperaturverlauf</h4>
+      <p class="schritt">Die Temperaturdifferenz $\\Delta\\vartheta = ${thetaI}-${par(thetaE)}=${f(dTheta, 1)}\\ \\mathrm{K}$ verteilt sich proportional zu den Widerständen:</p>
+      ${d(`\\Delta\\vartheta_j=\\Delta\\vartheta\\cdot\\frac{R_j}{R_T}`)}
+      <p class="schritt">Innere Wandoberfläche (nach $R_{si}$):</p>
+      ${d(`\\vartheta_{si}=${thetaI}-${f(dTheta, 1)}\\cdot\\frac{0{,}13}{${f(RT, 3)}}\\approx ${f(temps[1], 2)}\\ ^\\circ\\mathrm{C}`)}
+      <p class="schritt">Grenzfläche Kalksandstein/Dämmung (nach Innenputz und Kalksandstein):</p>
+      ${d(`\\vartheta_{\\mathrm{KS/D}}=${thetaI}-${f(dTheta, 1)}\\cdot\\frac{0{,}13+${f(layers[0].R, 3)}+${f(layers[1].R, 3)}}{${f(RT, 3)}}\\approx ${f(temps[3], 2)}\\ ^\\circ\\mathrm{C}`)}
+      <p class="schritt">Die Dämmung übernimmt den größten Teil des Temperaturgefälles (rund ${f((dTheta * layers[2].R) / RT, 1)}\\ K); dadurch bleibt die tragende Wand innen warm und trocken.</p>
+      <h4>d) Feuchtigkeit</h4>
+      <p class="schritt">Wasser hat eine deutlich höhere Wärmeleitfähigkeit als Luft bzw. Dämmstoff (ruhende Luft ca. $0{,}026\\ \\mathrm{W/(mK)}$). Feuchtigkeit in den Poren verdrängt die Luft und erhöht damit die Wärmeleitfähigkeit $\\lambda$, also sinkt der Wärmedurchlasswiderstand $R$ und der $U$-Wert steigt. Der Wärmeverlust nimmt zu, und die kälteren Bauteilschichten erhöhen die Gefahr von Tauwasser und Schimmel.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     13.1 Passfeder nach DIN 6885
+     ========================================================= */
+  const PASSFEDERN = [
+    { d: 35, b: 10, h: 8, t1: 5.0, range: "30–38" },
+    { d: 41, b: 12, h: 8, t1: 5.0, range: "38–44" },
+    { d: 47, b: 14, h: 9, t1: 5.5, range: "44–50" },
+    { d: 54, b: 16, h: 10, t1: 6.0, range: "50–58" },
+    { d: 62, b: 18, h: 11, t1: 7.0, range: "58–65" },
+    { d: 70, b: 20, h: 12, t1: 7.5, range: "65–75" },
+    { d: 80, b: 22, h: 14, t1: 9.0, range: "75–85" },
+    { d: 90, b: 25, h: 14, t1: 9.0, range: "85–95" },
+    { d: 100, b: 28, h: 16, t1: 10.0, range: "95–110" },
+  ];
+  const NENNLAENGEN = [40, 45, 50, 56, 63, 70, 80, 90, 100, 110, 125, 140, 160, 180, 200, 220, 250, 280, 320, 360, 400];
+
+  function genPassfeder() {
+    let pf, Mt, pzul, ltrErf, lErf, lStd, ltrVor, pVor, okLen;
+    do {
+      pf = pick(PASSFEDERN);
+      Mt = pick([300, 400, 500, 650, 800, 1000, 1300, 1600]);
+      pzul = pick([70, 80, 90, 100]);
+      ltrErf = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * pzul);
+      lErf = ltrErf + pf.b;
+      lStd = NENNLAENGEN.find((l) => l >= lErf) || 0;
+      okLen = lStd > 0;
+    } while (!okLen);
+    ltrVor = lStd - pf.b;
+    pVor = (2 * Mt * 1000) / (pf.d * (pf.h - pf.t1) * ltrVor);
+
+    const tableRows = PASSFEDERN.map((p) => `<tr><td class="mid">${p.range}</td><td class="mid">${p.b}</td><td class="mid">${f(p.h, 0)}</td><td class="mid">${f(p.t1, 1)}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Das Drehmoment $M_t = ${f(Mt, 0)}\\ \\mathrm{Nm}$ soll an einer Welle mit Durchmesser $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ über eine Passfeder nach DIN 6885 (Form A, hoch) auf eine Nabe übertragen werden. Maßgebend ist die zulässige Flächenpressung der Nabe mit $p_{\\mathrm{zul}} = ${f(pzul, 0)}\\ \\mathrm{N/mm^2}$. Es wird eine Passfeder ($i=1$, $\\varphi=1$) vorgesehen.</p>
+      <p><strong>Anhang (Auszug DIN 6885, hohe Form):</strong></p>
+      <table>
+        <thead><tr><th class="mid">Wellendurchmesser $d$ [mm]</th><th class="mid">$b$ [mm]</th><th class="mid">$h$ [mm]</th><th class="mid">$t_1$ [mm]</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+      <p>a) Ermitteln Sie die Passfedermaße $b$, $h$ und $t_1$.<br>
+      b) Berechnen Sie die erforderliche tragende Länge $l_{\\mathrm{tr}}$ und wählen Sie eine genormte Passfederlänge $l$ (Form A: $l_{\\mathrm{tr}} = l - b$).<br>
+      c) Prüfen Sie rechnerisch die vorhandene Flächenpressung.</p>`;
+
+    const loesung = `
+      <h4>a) Passfedermaße</h4>
+      <p class="schritt">Für $d = ${f(pf.d, 0)}\\ \\mathrm{mm}$ (Bereich ${pf.range}\\ \\mathrm{mm}) liefert die Tabelle:</p>
+      ${d(`b=${f(pf.b, 0)}\\ \\mathrm{mm},\\qquad h=${f(pf.h, 0)}\\ \\mathrm{mm},\\qquad t_1=${f(pf.t1, 1)}\\ \\mathrm{mm}`)}
+      <h4>b) Erforderliche Länge</h4>
+      <p class="schritt">Die tragende Höhe in der Nabe ist $h_{\\mathrm{tr}} = h - t_1 = ${f(pf.h, 0)}-${f(pf.t1, 1)} = ${f(pf.h - pf.t1, 1)}\\ \\mathrm{mm}$. Aus $p=\\dfrac{2M_t}{d\\cdot h_{\\mathrm{tr}}\\cdot l_{\\mathrm{tr}}\\cdot i\\cdot\\varphi}\\le p_{\\mathrm{zul}}$ folgt:</p>
+      ${d(`l_{\\mathrm{tr,erf}}=\\frac{2\\cdot M_t\\cdot 1000}{d\\cdot(h-t_1)\\cdot i\\cdot\\varphi\\cdot p_{\\mathrm{zul}}}
+        =\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot 1\\cdot 1\\cdot ${f(pzul, 0)}}\\approx ${f(ltrErf, 1)}\\ \\mathrm{mm}`)}
+      <p class="schritt">Für Form A gilt $l_{\\mathrm{tr}} = l - b$, also $l_{\\mathrm{erf}} = l_{\\mathrm{tr,erf}} + b \\approx ${f(lErf, 1)}\\ \\mathrm{mm}$. Nächstgrößere Normlänge:</p>
+      ${d(`l=${lStd}\\ \\mathrm{mm}\\qquad\\Longrightarrow\\qquad l_{\\mathrm{tr,vorh}}=l-b=${lStd}-${f(pf.b, 0)}=${f(ltrVor, 0)}\\ \\mathrm{mm}`)}
+      <h4>c) Nachweis der Flächenpressung</h4>
+      ${d(`p=\\frac{2\\cdot M_t\\cdot 1000}{d\\cdot(h-t_1)\\cdot l_{\\mathrm{tr,vorh}}\\cdot i\\cdot\\varphi}
+        =\\frac{2\\cdot ${f(Mt, 0)}\\cdot 1000}{${f(pf.d, 0)}\\cdot ${f(pf.h - pf.t1, 1)}\\cdot ${f(ltrVor, 0)}\\cdot 1\\cdot 1}\\approx ${f(pVor, 1)}\\ \\mathrm{N/mm^2}`)}
+      <p class="schritt">Wegen $p = ${f(pVor, 1)}\\ \\mathrm{N/mm^2} \\le p_{\\mathrm{zul}} = ${f(pzul, 0)}\\ \\mathrm{N/mm^2}$ ist die gewählte Passfeder <strong>ausreichend</strong>.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     13.1 Wälzlager: äquivalente Belastung und Lebensdauer
+     ========================================================= */
+  const LAGER = [
+    { typ: "6205", d: 25, C: 14.0 },
+    { typ: "6206", d: 30, C: 19.3 },
+    { typ: "6207", d: 35, C: 25.5 },
+    { typ: "6208", d: 40, C: 30.7 },
+  ];
+
+  function genWaelzlager() {
+    const lag = pick(LAGER);
+    const Fr = pick([1.2, 1.5, 1.8, 2.0, 2.5, 2.8, 3.2, 3.5]);
+    const n = pick([20, 50, 100, 250, 500, 750, 1000, 1450, 1500]);
+    const P = Fr; // Fa = 0 → X = 1, Y = 0
+    const L10 = Math.pow(lag.C / P, 3) * 1e6;
+    const L10h = L10 / (60 * n);
+    const ok = L10h >= 20000;
+    const tableRows = LAGER.map((l) => `<tr><td class="mid">${l.typ}</td><td class="mid">${l.d}</td><td class="mid">${f(l.C, 1)}</td></tr>`).join("");
+
+    const aufgabe = `
+      <p>Die Welle einer Seilwinde ($n = ${n}\\ \\mathrm{min^{-1}}$) ist in zwei Rillenkugellagern gelagert. Am höher belasteten Lager wirkt eine rein radiale Kraft $F_r = ${f(Fr, 1)}\\ \\mathrm{kN}$; eine Axialkraft tritt nicht auf ($F_a = 0$). Eingebaut werden Rillenkugellager der Baureihe <strong>${lag.typ}</strong> ($d = ${lag.d}\\ \\mathrm{mm}$). Der Hersteller garantiert eine nominelle Lebensdauer von $L_{10h} = 20\\,000\\ \\mathrm{h}$.</p>
+      <p><strong>Anhang (Auszug Rillenkugellager):</strong></p>
+      <table>
+        <thead><tr><th class="mid">Baureihe</th><th class="mid">$d$ [mm]</th><th class="mid">$C$ [kN]</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+      <p>a) Ermitteln Sie die dynamisch äquivalente Belastung $P$.<br>
+      b) Berechnen Sie die Lebensdauer $L_{10}$ in Millionen Umdrehungen.<br>
+      c) Berechnen Sie die Lebensdauer $L_{10h}$ in Stunden.<br>
+      d) Beurteilen Sie, ob das Lager die Forderung des Herstellers erfüllt.</p>`;
+
+    const loesung = `
+      <h4>a) Dynamisch äquivalente Belastung</h4>
+      <p class="schritt">Allgemein $P=X\\cdot F_r+Y\\cdot F_a$. Da keine Axialkraft wirkt, gilt $P=F_r$ (Radialfaktor $X=1$, Axialfaktor $Y=0$):</p>
+      ${d(`P=F_r=${f(Fr, 1)}\\ \\mathrm{kN}`)}
+      <h4>b) Lebensdauer in Umdrehungen</h4>
+      <p class="schritt">Für Kugellager ist der Lebensdauerexponent $p=3$; die dynamische Tragzahl $C$ wird der Tabelle entnommen ($C = ${f(lag.C, 1)}\\ \\mathrm{kN}$ für ${lag.typ}):</p>
+      ${d(`L_{10}=\\left(\\frac{C}{P}\\right)^p\\cdot 10^6
+        =\\left(\\frac{${f(lag.C, 1)}}{${f(P, 1)}}\\right)^3\\cdot 10^6\\approx ${f(L10 / 1e6, 1)}\\cdot 10^6\\ \\text{Umdrehungen}`)}
+      <h4>c) Lebensdauer in Stunden</h4>
+      ${d(`L_{10h}=\\frac{L_{10}}{60\\cdot n}
+        =\\frac{${f(L10 / 1e6, 1)}\\cdot 10^6}{60\\cdot ${n}}\\approx ${f(L10h, 0)}\\ \\mathrm{h}`)}
+      <h4>d) Beurteilung</h4>
+      <p class="schritt">${ok
+        ? `Wegen $L_{10h} \\approx ${f(L10h, 0)}\\ \\mathrm{h} \\ge 20\\,000\\ \\mathrm{h}$ <strong>erfüllt</strong> das Lager die Forderung des Herstellers.`
+        : `Wegen $L_{10h} \\approx ${f(L10h, 0)}\\ \\mathrm{h} &lt; 20\\,000\\ \\mathrm{h}$ <strong>erfüllt</strong> das Lager die Forderung des Herstellers <strong>nicht</strong>; es müsste ein Lager mit größerer Tragzahl gewählt werden.`}</p>
+      <p class="schritt">Hinweis: $L_{10}$ ist die nominelle Lebensdauer, die von 90 % der Lager erreicht oder überschritten wird.</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  /* =========================================================
+     12.2 Statik: Einfeldträger, Querkraft, Moment, Biegung
+     ========================================================= */
+  function genStatik() {
+    const l = pick([4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0]);
+    const sec = pick([{ b: 20, h: 40 }, { b: 24, h: 40 }, { b: 24, h: 50 }, { b: 30, h: 50 }, { b: 30, h: 60 }, { b: 35, h: 70 }]);
+    const g = pick([8, 10, 12, 15, 18, 20]);
+    const q = pick([3, 4, 5, 6, 8, 10]);
+    const sigZul = pick([140, 160, 180, 200]);
+    const ed = 1.35 * g + 1.5 * q;
+    const A = (ed * l) / 2;
+    const Mmax = (ed * l * l) / 8;
+    const Qmax = A;
+    const W = (sec.b * sec.h * sec.h) / 6;
+    const sigma = (Mmax * 1000) / W; // kNm -> Nmm geteilt durch cm³ -> N/mm²
+    const ok = sigma <= sigZul;
+
+    const aufgabe = `
+      <p>Ein Einfeldträger auf zwei Stützen (Stützweite $l_{\\mathrm{eff}} = ${f(l, 1)}\\ \\mathrm{m}$, Rechteckquerschnitt $b \\times h = ${sec.b}\\ \\mathrm{cm} \\times ${sec.h}\\ \\mathrm{cm}$) trägt eine ständige Streckenlast $g_k = ${f(g, 0)}\\ \\mathrm{kN/m}$ und eine veränderliche Streckenlast $q_k = ${f(q, 0)}\\ \\mathrm{kN/m}$. Es gelten $\\gamma_G = 1{,}35$ und $\\gamma_Q = 1{,}50$; die zulässige Biegespannung beträgt $\\sigma_{\\mathrm{b,zul}} = ${sigZul}\\ \\mathrm{N/mm^2}$.</p>
+      <p>a) Ermitteln Sie die Bemessungsstreckenlast $e_d$.<br>
+      b) Berechnen Sie die Auflagerkräfte $A = B$.<br>
+      c) Bestimmen Sie das maximale Biegemoment $M_{\\max}$ und die maximale Querkraft $Q_{\\max}$ und beschreiben Sie den Verlauf der Querkraft- und Momentenlinie.<br>
+      d) Berechnen Sie das axiale Widerstandsmoment $W$ und die maximale Biegespannung $\\sigma_b$.<br>
+      e) Prüfen Sie, ob der Querschnitt ausreichend ist.</p>`;
+
+    const loesung = `
+      <h4>a) Bemessungslast</h4>
+      ${d(`e_d=\\gamma_G\\cdot g_k+\\gamma_Q\\cdot q_k=1{,}35\\cdot ${f(g, 0)}+1{,}50\\cdot ${f(q, 0)}=${f(ed, 2)}\\ \\mathrm{\\frac{kN}{m}}`)}
+      <h4>b) Auflagerkräfte</h4>
+      <p class="schritt">Aus Symmetrie tragen beide Auflager die Hälfte der Gesamtlast:</p>
+      ${d(`A=B=\\frac{e_d\\cdot l}{2}=\\frac{${f(ed, 2)}\\cdot ${f(l, 1)}}{2}\\approx ${f(A, 2)}\\ \\mathrm{kN}`)}
+      <h4>c) Schnittgrößen</h4>
+      ${d(`M_{\\max}=\\frac{e_d\\cdot l^2}{8}=\\frac{${f(ed, 2)}\\cdot ${f(l, 1)}^2}{8}\\approx ${f(Mmax, 2)}\\ \\mathrm{kNm}
+        \\qquad Q_{\\max}=\\frac{e_d\\cdot l}{2}\\approx ${f(Qmax, 2)}\\ \\mathrm{kN}`)}
+      <p class="schritt">Die Querkraftlinie verläuft konstant: auf der linken Trägerhälfte $+${f(Qmax, 2)}\\ \\mathrm{kN}$, auf der rechten $-${f(Qmax, 2)}\\ \\mathrm{kN}$ mit Nulldurchgang in Feldmitte. Die Momentenlinie ist eine nach unten geöffnete Parabel, die an den Auflagern 0 ist und in Trägermitte ihren Größtwert $M_{\\max}$ erreicht.</p>
+      <h4>d) Widerstandsmoment und Biegespannung</h4>
+      ${d(`W=\\frac{b\\cdot h^2}{6}=\\frac{${sec.b}\\cdot ${sec.h}^2}{6}=${f(W, 0)}\\ \\mathrm{cm^3}`)}
+      <p class="schritt">Achtung Einheiten: $1\\ \\mathrm{kNm}=10^6\\ \\mathrm{Nmm}$ und $1\\ \\mathrm{cm^3}=10^3\\ \\mathrm{mm^3}$, also $\\sigma_b=\\dfrac{M_{\\max}\\cdot 1000}{W}$ mit $M$ in kNm und $W$ in cm³:</p>
+      ${d(`\\sigma_b=\\frac{M_{\\max}\\cdot 1000}{W}=\\frac{${f(Mmax, 2)}\\cdot 1000}{${f(W, 0)}}\\approx ${f(sigma, 2)}\\ \\mathrm{N/mm^2}`)}
+      <h4>e) Nachweis</h4>
+      <p class="schritt">${ok
+        ? `Wegen $\\sigma_b = ${f(sigma, 2)}\\ \\mathrm{N/mm^2} \\le \\sigma_{\\mathrm{b,zul}} = ${sigZul}\\ \\mathrm{N/mm^2}$ ist der Querschnitt <strong>ausreichend</strong> (Ausnutzung ${f((sigma / sigZul) * 100, 0)} %).`
+        : `Wegen $\\sigma_b = ${f(sigma, 2)}\\ \\mathrm{N/mm^2} &gt; \\sigma_{\\mathrm{b,zul}} = ${sigZul}\\ \\mathrm{N/mm^2}$ ist der Querschnitt <strong>nicht ausreichend</strong>; er muss vergrößert werden.`}</p>`;
+
+    return { aufgabe, loesung };
+  }
+
+  const IW_TASKS = [
+    { id: "iw-1", nr: "IW 1", teil: "IW", typ: "Projektaufgabe", thema: "Baustoff Beton", titel: "Stoffraumrechnung und Wasserzementwert", punkte: "20 Punkte", gen: genStoffraum },
+    { id: "iw-2", nr: "IW 2", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstrom", titel: "Stern- und Dreieckschaltung mit Phasenausfall", punkte: "25 Punkte", gen: genDrehstrom },
+    { id: "iw-3", nr: "IW 3", teil: "IW", typ: "Fertigungsaufgabe", thema: "Drehen", titel: "Schnittdaten und Antriebsleistung beim Drehen", punkte: "25 Punkte", gen: genDrehen },
+    { id: "iw-4", nr: "IW 4", teil: "IW", typ: "Analyseaufgabe", thema: "Drehstromasynchronmotor", titel: "Kenndaten eines Drehstromasynchronmotors", punkte: "20 Punkte", gen: genMotor },
+    { id: "iw-5", nr: "IW 5", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Stahlbeton", titel: "Biegezugbewehrung nach dem kd-Verfahren", punkte: "30 Punkte", gen: genKd },
+    { id: "iw-6", nr: "IW 6", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Zahnradgetriebe", titel: "Geradverzahntes Stirnradgetriebe", punkte: "25 Punkte", gen: genGetriebe },
+    { id: "iw-7", nr: "IW 7", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Welle", titel: "Wellendurchmesser nach der GEH", punkte: "20 Punkte", gen: genWelle },
+    { id: "iw-8", nr: "IW 8", teil: "IW", typ: "Analyseaufgabe", thema: "Wärmeschutz", titel: "R-Wert, U-Wert und Temperaturverlauf", punkte: "25 Punkte", gen: genWaermeschutz },
+    { id: "iw-9", nr: "IW 9", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Passfeder", titel: "Passfeder nach DIN 6885 Form A", punkte: "20 Punkte", gen: genPassfeder },
+    { id: "iw-10", nr: "IW 10", teil: "IW", typ: "Dimensionierungsaufgabe", thema: "Wälzlager", titel: "Lebensdauer eines Rillenkugellagers", punkte: "20 Punkte", gen: genWaelzlager },
+    { id: "iw-11", nr: "IW 11", teil: "IW", typ: "Analyseaufgabe", thema: "Statik", titel: "Einfeldträger: Querkraft, Moment, Biegung", punkte: "25 Punkte", gen: genStatik },
+  ];
+
+  if (typeof module !== "undefined" && module.exports) module.exports = IW_TASKS;
+  root.IW_TASKS = IW_TASKS;
+})(typeof window !== "undefined" ? window : global);

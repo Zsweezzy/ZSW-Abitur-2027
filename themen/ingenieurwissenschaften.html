@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingenieurwissenschaften · Abitur 2027 · PbLK Technik</title>
+  <meta name="description" content="Ingenieurwissenschaften für das Abitur NRW 2027 im Profil bildenden Leistungskurs Technik: Beton, Drehstrom, Drehen, Motor, Stahlbeton, Welle, Getriebe, Wärmeschutz, Feuchteschutz, Passfeder, Wälzlager.">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="eyebrow">
+    <span>Zentrale Abiturprüfung 2027 · Berufliches Gymnasium</span>
+    <span>Profil bildendes Leistungskursfach Ingenieurwissenschaften · Fachbereich Technik</span>
+  </div>
+  <h1>Ingenieurwissenschaften</h1>
+  <p class="subtitle">Beton, Elektrotechnik, Fertigung, Maschinenbau und Bauphysik – Theorie, Formeln und Aufgaben mit Lösungsweg.</p>
+  <div class="rule-double"></div>
+</header>
+
+<nav class="topnav" aria-label="Fächer">
+  <ul>
+    <li><a href="../index.html">Start</a></li>
+    <li><a href="matrizen.html">Matrizen</a></li>
+    <li><a href="analysis.html">Analysis</a></li>
+    <li><a href="vektoren.html">Vektoren &amp; Geometrie</a></li>
+    <li><a href="stochastik.html">Stochastik</a></li>
+    <li><a href="ingenieurwissenschaften.html" aria-current="page">Ingenieurwissenschaften</a></li>
+  </ul>
+</nav>
+
+<div class="shell">
+
+  <aside class="toc" aria-label="Inhalt">
+    <p>Inhalt</p>
+    <ol>
+      <li><a href="#pruefung">1 Prüfungsaufbau</a></li>
+      <li><a href="#beton">2 Beton (12.1)</a></li>
+      <li><a href="#drehstrom">3 Drehstrom (12.1)</a></li>
+      <li><a href="#drehen">4 Drehen (12.1)</a></li>
+      <li><a href="#motor">5 Asynchronmotor (12.2)</a></li>
+      <li><a href="#stahlbeton">6 Stahlbeton (12.2)</a></li>
+      <li><a href="#welle">7 Biegung, Torsion, Welle</a></li>
+      <li><a href="#getriebe">8 Getriebe (12.2)</a></li>
+      <li><a href="#waermeschutz">9 Wärmeschutz (13.1)</a></li>
+      <li><a href="#feuchteschutz">10 Feuchteschutz (13.1)</a></li>
+      <li><a href="#passfeder-lager">11 Passfeder &amp; Wälzlager</a></li>
+      <li><a href="#aufgaben">12 Aufgaben</a></li>
+      <li><a href="#tipps">13 Prüfungstipps</a></li>
+    </ol>
+  </aside>
+
+  <main>
+
+    <!-- ================= 1 PRUEFUNG ================= -->
+    <h2 id="pruefung"><span class="num">Abschnitt 1</span>Prüfungsaufbau und Arbeitsweise</h2>
+
+    <p>Das Fach Ingenieurwissenschaften wird im Beruflichen Gymnasium (Anlage D 15a) ausschließlich als <strong>Profil bildendes Leistungskursfach</strong> unterrichtet. Die zentrale schriftliche Abiturprüfung ist <strong>materialgebunden</strong> und wird als Projekt-, Entwurfs-, Analyse-, Dimensionierungs- oder Konstruktionsaufgabe gestellt.</p>
+
+    <table>
+      <thead><tr><th>Merkmal</th><th>Vorgabe 2027</th></tr></thead>
+      <tbody>
+        <tr><td>Arbeitszeit</td><td><strong>270 Minuten</strong></td></tr>
+        <tr><td>Hilfsmittel</td><td>MMS (GeoGebra CAS), Formelsammlung Ingenieurwissenschaften, Zeichengeräte, Wörterbuch; Tabellen und Richtwerte stehen im Anhang der Klausur</td></tr>
+        <tr><td>Aufgaben</td><td>höchstens drei Aufgaben mit Teilaufgaben; Inhalte aus mindestens zwei Kurshalbjahren; erster Teil nicht aus AFB III</td></tr>
+        <tr><td>Anforderungsbereiche</td><td>Schwerpunkt AFB II (Anwenden), AFB I stärker als AFB III (Problemlösen und Werten)</td></tr>
+        <tr><td>Bewertung</td><td>Darstellungsleistung mit maximal 10 % der Gesamtpunktzahl; Lösungsweg, Skizzen und Fachsprache zählen mit</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.1 Inhaltliche Schwerpunkte nach Halbjahren</h3>
+    <table>
+      <thead><tr><th>Halbjahr</th><th>Themen</th></tr></thead>
+      <tbody>
+        <tr><td><strong>12.1</strong></td><td>Beton und seine Bestandteile (Zement, Gesteinskörnung, Sieblinie, w/z-Wert, Expositionsklassen, Stoffraumrechnung); Drehstrom (Stern/Dreieck, Leistung, Phasenausfall); Drehen (Arbeitsplan, Schnittdaten, HM)</td></tr>
+        <tr><td><strong>12.2</strong></td><td>Drehstromasynchronmotor; Stahlbeton und kd-Verfahren; Lasten, Querkraft- und Momentenlinien; Biegung, Torsion, Welle (GEH); Stirnradgetriebe</td></tr>
+        <tr><td><strong>13.1</strong></td><td>Wärmeschutz (R, U, Temperaturverlauf); Feuchteschutz und Glaser-Diagramm; Passfeder nach DIN 6882/6885; Wälzlager (Lageranordnung, äquivalente Belastung, Lebensdauer)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="merk">
+      <h4>Formale Hinweise (Vorgaben 2027)</h4>
+      <ul>
+        <li>Bei mehrstufigen Rechnungen mit exakten Werten weiterrechnen, <strong>Zwischenergebnisse gerundet dokumentieren</strong>.</li>
+        <li>Ergebnisse sinnvoll runden und mit Einheit angeben; ohne Einheit gilt das Ergebnis als unvollständig.</li>
+        <li>Technische Darstellungen (Skizzen, Diagramme, Bewehrungsplan) normgerecht und übersichtlich anfertigen.</li>
+        <li>Jede Teilaufgabe wird mit <strong>genau einem Operator</strong> formuliert (z. B. berechnen, ermitteln, dimensionieren, erläutern, bewerten, analysieren).</li>
+      </ul>
+    </div>
+
+    <!-- ================= 2 BETON ================= -->
+    <h2 id="beton"><span class="num">Abschnitt 2</span>Baustoff Beton (12.1)</h2>
+
+    <h3>2.1 Bestandteile und Zement</h3>
+    <p>Beton besteht aus <strong>Zement</strong> (Bindemittel), <strong>Gesteinskörnung</strong> (Zuschlag), <strong>Zugabewasser</strong> und ggf. Zusatzmitteln bzw. Zusatzstoffen. Zement härtet <em>hydraulisch</em>, also auch unter Wasser, durch die Reaktion von Zementklinker mit Wasser.</p>
+    <ul>
+      <li><strong>Zementarten:</strong> CEM I (Portlandzement), CEM II (Portlandkompositzement), CEM III (Hochofenzement) usw.</li>
+      <li><strong>Festigkeitsklassen:</strong> z. B. 32,5 N, 42,5 N, 42,5 R, 52,5 N. Die Zahl ist die Normfestigkeit in N/mm² nach 28 Tagen; <strong>R</strong> = Rapid (schnelles Erhärten), <strong>N</strong> = Normal.</li>
+      <li>Die Festigkeit des Betons wird über die Druckfestigkeit an Würfeln ($150\ \mathrm{mm}$) bestimmt.</li>
+    </ul>
+
+    <h3>2.2 Gesteinskörnung und Sieblinie</h3>
+    <p>Die <strong>Sieblinie</strong> zeigt die Kornzusammensetzung der Gesteinskörnung: Für jede Siebgröße wird der Rückstand bestimmt und die Summe der Rückstände in Prozent aufgetragen. Die <strong>Körnungsziffer</strong> $k$ ist ein Maß für die Feinheit:</p>
+    $$k=\frac{\sum\text{aller Rückstände ab }0{,}25\ \mathrm{mm}}{100}.$$
+    <ul>
+      <li>Die Regelsieblinien heißen A (fein), B (mitten) und C (grob). Gängige Bereiche sind A/B bzw. B/C.</li>
+      <li>Aus $k$ und der geforderten <strong>Konsistenzklasse</strong> (z. B. F2 = plastisch, F3 = weich) folgt der Wasserbedarf $w$ je Kubikmeter Beton aus der Tabelle.</li>
+      <li>Das Größtkorn $D_{\max}$ begrenzt die Korngröße (z. B. 16 mm bei dünnen Bauteilen und engen Bewehrungsabständen).</li>
+    </ul>
+
+    <h3>2.3 Wasserzementwert und Festigkeit</h3>
+    <p>Der Wasserzementwert $w/z$ steuert Festigkeit, Porosität und Dauerhaftigkeit:</p>
+    $$\frac{w}{z}=\frac{\text{Wassermasse}}{\text{Zementmasse}}.$$
+    <ul>
+      <li>Je <strong>kleiner</strong> $w/z$, desto dichter der Zementstein, desto höher die Festigkeit und der Widerstand gegen Frost, Tausalz und Chloride.</li>
+      <li>Je <strong>größer</strong> $w/z$, desto leichter ist der Beton zu verarbeiten, aber desto geringer sind Festigkeit und Dauerhaftigkeit.</li>
+      <li>Zusammenhang zwischen Druckfestigkeit und $w/z$: <strong>Walz-Kurve</strong> (aus dem Anhang).</li>
+    </ul>
+
+    <div class="merk">
+      <h4>Mindestdruckfestigkeit und Vorhaltemaß</h4>
+      <p>Der Beton muss die charakteristische Dadruckfestigkeit $f_{ck}$ mit einem <strong>Vorhaltemaß</strong> $v$ (bei Erstprüfung 6 bis 12 N/mm²) überschreiten:</p>
+      $$f_{cm}=f_{ck}+v.$$
+      <p>Bei der Probenlagerung (7 Tage Wasser, 21 Tage trocken) gilt für den Laborwert:</p>
+      $$f_{c,\mathrm{cube}}=0{,}92\cdot f_{c,\mathrm{dry,cube}}
+        \quad\Longrightarrow\quad
+        f_{c,\mathrm{dry,cube}}\ge\frac{f_{ck}+v}{0{,}92}.$$
+      <p>Den so ermittelten Wert $f_{c,\mathrm{dry,cube}}$ sucht man auf der Walz-Kurve und liest den zulässigen $w/z$-Wert ab. Beispiel: C30/37 mit $v=8\ \mathrm{N/mm^2}$ und Lagerung nach oben: $f_{c,\mathrm{dry,cube}} \ge (37+8)/0{,}92 = 48{,}9\ \mathrm{N/mm^2}$, gewählt 49 N/mm².</p>
+    </div>
+
+    <h3>2.4 Expositionsklassen</h3>
+    <p>Die Expositionsklassen beschreiben die Umgebungsbedingungen und legen Mindestfestigkeit, Höchstwert $w/z$ und Mindestzementgehalt fest:</p>
+    <table>
+      <thead><tr><th>Klasse</th><th>Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td>XC 1–XC 4</td><td>Karbonatisierung (trocken, dauernd feucht, wechselnd feucht/trocken)</td></tr>
+        <tr><td>XD 1–XD 3</td><td>Chloride aus anderen Medien als Meerwasser (z. B. Tausalz)</td></tr>
+        <tr><td>XS 1–XS 3</td><td>Chloride aus Meerwasser</td></tr>
+        <tr><td>XF 1–XF 4</td><td>Frost-/Tausalzangriff (Frost ohne/mit Tausalz, hohe Wassersättigung)</td></tr>
+        <tr><td>XA 1–XA 3</td><td>Chemischer Angriff</td></tr>
+      </tbody>
+    </table>
+    <div class="merk">
+      <h4>Beispiel XC4/XF1 (Stahlbeton, Außenbauteil)</h4>
+      <p>maximaler $w/z$-Wert $0{,}60$; Mindestzementgehalt $z \ge 280\ \mathrm{kg/m^3}$; Mindestfestigkeitsklasse C25/30.</p>
+    </div>
+
+    <h3>2.5 Stoffraumrechnung</h3>
+    <p>Die Stoffraumrechnung ermittelt die Zusammensetzung von $1\ \mathrm{m^3}$ verdichtetem Frischbeton aus den Volumenanteilen der Bestandteile. Zement, Wasser, Gesteinskörnung und Luftporen füllen zusammen 1000 dm³:</p>
+    $$1000\ \frac{\mathrm{dm^3}}{\mathrm{m^3}}
+      =\frac{z}{\rho_z}+\frac{f}{\rho_f}+\frac{w}{\rho_w}+\frac{g}{\rho_g}+p.$$
+    <table>
+      <thead><tr><th>Größe</th><th>Bedeutung</th><th>Einheit</th></tr></thead>
+      <tbody>
+        <tr><td>$z$, $f$, $w$, $g$</td><td>Massen an Zement, Zusatzstoff, Wasser, Gesteinskörnung je m³</td><td>kg/m³</td></tr>
+        <tr><td>$\rho_z$, $\rho_f$, $\rho_w$, $\rho_g$</td><td>Dichten der Bestandteile ($\rho_w = 1{,}0$)</td><td>kg/dm³</td></tr>
+        <tr><td>$p$</td><td>Porenvolumen (Luftporen), z. B. 1,5 Vol.-% = 15 dm³/m³</td><td>dm³/m³</td></tr>
+      </tbody>
+    </table>
+    <p>Typische Dichten: $\rho_z \approx 3{,}0$ bis $3{,}1\ \mathrm{kg/dm^3}$, $\rho_f \approx 2{,}3\ \mathrm{kg/dm^3}$ (Flugasche), $\rho_g \approx 2{,}6\ \mathrm{kg/dm^3}$.</p>
+
+    <div class="hinweis">
+      <strong>Eigenfeuchte der Gesteinskörnung:</strong> Enthält die Gesteinskörnung Wasser, muss dieses von der Zugabewassermenge abgezogen werden (es zählt zum Gesamtwasser $w$). Die feuchte Gesteinsmasse wird entsprechend $g_{\mathrm{feucht}}=g\cdot(1+\frac{\text{Eigenfeuchte}}{100})$ erhöht.
+    </div>
+
+    <h3>2.6 Ablauf der Betonzusammensetzung (Erstprüfung)</h3>
+    <ol>
+      <li>Anforderungen aus Expositionsklasse und Festigkeitsklasse feststellen (z. B. C30/37, XC4/XF1).</li>
+      <li>Erforderliche Trockenrohdruckfestigkeit mit Vorhaltemaß und Lagerungsfaktor berechnen; $w/z$-Wert aus der Walz-Kurve ablesen.</li>
+      <li>Wasserbedarf $w$ aus Körnungsziffer $k$ und Konsistenzklasse (Tabelle) entnehmen und ggf. mit dem $w/z$-Wert abgleichen.</li>
+      <li>Zementgehalt $z=w/(w/z)$ berechnen und mit dem Mindestzementgehalt prüfen.</li>
+      <li>Gehalt an Gesteinskörnung $g$ mit der Stoffraumrechnung bestimmen; Eigenfeuchte berücksichtigen.</li>
+    </ol>
+
+    <!-- ================= 3 DREHSTROM ================= -->
+    <h2 id="drehstrom"><span class="num">Abschnitt 3</span>Drehstrom (12.1)</h2>
+
+    <h3>3.1 Sinusgrößen und Drehstromnetz</h3>
+    <ul>
+      <li>Periodendauer $T$ und Frequenz $f$: $f=\frac{1}{T}$; in Europa $f=50\ \mathrm{Hz}$, also $T=20\ \mathrm{ms}$.</li>
+      <li>Effektivwert: $U=\frac{\hat u}{\sqrt2}$, $I=\frac{\hat i}{\sqrt2}$.</li>
+      <li>Augenblickswert: $u(t)=\hat u\sin(2\pi f t)$; Phasenverschiebung: $\Delta t=\frac{\varphi}{360^\circ}\cdot T$.</li>
+      <li>Drei um $120^\circ$ versetzte Außenleiter L1, L2, L3; Außenleiterspannung $U=400\ \mathrm{V}$, Strangspannung im Stern $U_{\mathrm{Str}}=230\ \mathrm{V}$.</li>
+    </ul>
+
+    <h3>3.2 Stern- und Dreieckschaltung</h3>
+    <table>
+      <thead><tr><th>Größe</th><th>Sternschaltung (Y)</th><th>Dreieckschaltung (D)</th></tr></thead>
+      <tbody>
+        <tr><td>Strangspannung</td><td>$$U_{\mathrm{Str}}=\frac{U}{\sqrt3}$$</td><td>$$U_{\mathrm{Str}}=U$$</td></tr>
+        <tr><td>Strangstrom</td><td>$$I_{\mathrm{Str}}=\frac{U_{\mathrm{Str}}}{R}$$</td><td>$$I_{\mathrm{Str}}=\frac{U}{R}$$</td></tr>
+        <tr><td>Außenleiterstrom</td><td>$$I_{\mathrm L}=I_{\mathrm{Str}}$$</td><td>$$I_{\mathrm L}=\sqrt3\,I_{\mathrm{Str}}$$</td></tr>
+        <tr><td>Wirkleistung (ohmsch)</td><td>$$P=3\,U_{\mathrm{Str}}I_{\mathrm{Str}}=\frac{U^2}{R}$$</td><td>$$P=3\,U\,I_{\mathrm{Str}}=\frac{3U^2}{R}$$</td></tr>
+      </tbody>
+    </table>
+    <p>Allgemein gilt für symmetrische Last:</p>
+    $$P=\sqrt3\,U\,I_{\mathrm L}\cos\varphi,\qquad
+      Q=\sqrt3\,U\,I_{\mathrm L}\sin\varphi,\qquad
+      S=\sqrt3\,U\,I_{\mathrm L},\qquad S^2=P^2+Q^2.$$
+
+    <h3>3.3 Ausfall einer Phase</h3>
+    <ul>
+      <li><strong>Stern:</strong> Fällt ein Außenleiter aus, liegen die beiden übrigen Widerstände in Reihe an $400\ \mathrm{V}$: $P'=\frac{U^2}{2R}=\frac{P}{2}$.</li>
+      <li><strong>Dreieck:</strong> Ein Widerstand liegt direkt zwischen den beiden verbleibenden Leitern, parallel zur Reihenschaltung der beiden anderen: $R_{\mathrm{ers}}=\frac{2R}{3}$, also $P'=\frac{U^2}{R_{\mathrm{ers}}}=\frac{3U^2}{2R}=\frac{P}{2}$.</li>
+      <li>In beiden Schaltungen halbiert sich die Leistung bei symmetrischer ohmscher Last.</li>
+    </ul>
+
+    <h3>3.4 Blindleistungskompensation</h3>
+    <p>Kondensatoren kompensieren die induktive Blindleistung. Pro Strang benötigt man</p>
+    $$Q_C=\frac{P}{3}\left(\tan\varphi_{\mathrm{alt}}-\tan\varphi_{\mathrm{neu}}\right),
+      \qquad C=\frac{Q_C}{2\pi f\,U_C^2}.$$
+    <p>$U_C$ ist dabei die Spannung am Kondensator: in Dreieckschaltung $400\ \mathrm{V}$, in Sternschaltung $230\ \mathrm{V}$.</p>
+
+    <!-- ================= 4 DREHEN ================= -->
+    <h2 id="drehen"><span class="num">Abschnitt 4</span>Drehen und Schneidstoffe (12.1)</h2>
+
+    <h3>4.1 Arbeitsplan und Fertigungsverfahren</h3>
+    <ul>
+      <li><strong>Hauptbewegung</strong> ist die Rotation des Werkstücks, die <strong>Vorschubbewegung</strong> führt das Werkzeug.</li>
+      <li>Arbeitsvorgänge: Querplanen, Längsrunddrehen, Abstechdrehen, Einstechdrehen, Innendrehen (Bohren/Reiben).</li>
+      <li>Der <strong>Arbeitsplan</strong> listet Arbeitsvorgänge, Werkzeuge, Prüfmittel und Schnittdaten geordnet auf.</li>
+    </ul>
+
+    <h3>4.2 Schnittdaten und Schnittkraft</h3>
+    <table>
+      <thead><tr><th>Größe</th><th>Formel</th><th>Hinweis</th></tr></thead>
+      <tbody>
+        <tr><td>Drehzahl</td><td>$n=\dfrac{v_c\cdot 1000}{\pi\cdot d}$</td><td>$d$ in mm, $v_c$ in m/min, $n$ in $\mathrm{min^{-1}}$</td></tr>
+        <tr><td>Schnittgeschwindigkeit</td><td>$v_c=\dfrac{\pi\cdot d\cdot n}{1000}$</td><td>an der wirksamen Werkstückoberfläche</td></tr>
+        <tr><td>Schnitttiefe</td><td>$a_p=\dfrac{D-d_1}{2}$</td><td>radiale Zustellung in mm</td></tr>
+        <tr><td>Vorschubgeschwindigkeit</td><td>$v_f=f\cdot n$</td><td>$f$ in mm/U</td></tr>
+        <tr><td>Spanungsquerschnitt</td><td>$A=a_p\cdot f$</td><td>in mm²</td></tr>
+        <tr><td>Spanungsdicke</td><td>$h=f\cdot\sin\kappa$</td><td>$\kappa$ = Einstellwinkel</td></tr>
+        <tr><td>spezifische Schnittkraft</td><td>$k_c=\dfrac{k_{c1.1}}{h^{m_c}}$</td><td>Werkstoffwerte aus Tabelle</td></tr>
+        <tr><td>Schnittkraft</td><td>$F_c=A\cdot k_c\cdot C_1\cdot C_2$</td><td>$C_1$, $C_2$: Korrektur für Schneidstoff und -verschleiß</td></tr>
+        <tr><td>Schnittleistung</td><td>$P_c=\dfrac{F_c\cdot v_c}{60000}$</td><td>$F_c$ in N, $v_c$ in m/min → kW</td></tr>
+        <tr><td>Antriebsleistung</td><td>$P_1=\dfrac{P_c}{\eta}$</td><td>Wirkungsgrad der Maschine</td></tr>
+      </tbody>
+    </table>
+
+    <h3>4.3 Hartmetall (HM) und Eckenradius</h3>
+    <ul>
+      <li><strong>Hartmetall</strong> (gesintertes Wolframkarbid mit Cobalt-Binder) besitzt hohe Härte, Warmhärte und Verschleißfestigkeit und verträgt deshalb deutlich höhere Schnittgeschwindigkeiten als Schnellarbeitsstahl (HSS). Einsatz: Wendeschneidplatten für das Drehen, Fräsen, Bohren.</li>
+      <li><strong>Wendeschneidplatten</strong> werden nach DIN/ISO bezeichnet (Form, Freiwinkel, Toleranz, Bohrung, Schneidenecke u. a.); je nach Werkstoff und Bearbeitung wählt man die passende Schneidstoffsorte und Beschichtung (z. B. CVD/PVD-Schichten gegen Kolk- und Freiflächenverschleiß).</li>
+      <li><strong>Eckenradius $r_\varepsilon$:</strong> Große Radien stabilisieren die Schneide, verbessern die Oberfläche und die Wärmeabfuhr, erhöhen aber die Schnittkraft und die Gefahr von Rattern. Kleine Radien verringern die Schnittkraft und eignen sich für feine Konturen, sind aber bruchempfindlicher.</li>
+      <li>Kühlschmierstoffe senken Reibung und Temperatur und verbessern die Oberfläche, sollten aber materialgerecht eingesetzt werden.</li>
+    </ul>
+
+    <!-- ================= 5 MOTOR ================= -->
+    <h2 id="motor"><span class="num">Abschnitt 5</span>Drehstromasynchronmotor (12.2)</h2>
+
+    <p>Der Drehstromasynchronmotor (Induktionsmotor) erzeugt im Stator ein Drehfeld, das im Läufer Ströme induziert und dadurch ein Drehmoment hervorruft. Der Läufer dreht sich <strong>asynchron</strong>, also langsamer als das Drehfeld.</p>
+
+    <h3>5.1 Typenschild und Kenndaten</h3>
+    <table>
+      <thead><tr><th>Größe</th><th>Formel / Zusammenhang</th></tr></thead>
+      <tbody>
+        <tr><td>synchrone Drehzahl</td><td>$n_s=\dfrac{f\cdot 60}{p}$ &nbsp;($p$ = Polpaarzahl; bei 50 Hz und 2 Polpaaren $n_s=1500\ \mathrm{min^{-1}}$)</td></tr>
+        <tr><td>Schlupf</td><td>$s=\dfrac{n_s-n_N}{n_s}\cdot 100\,\%$</td></tr>
+        <tr><td>Wirkungsgrad</td><td>$\eta=\dfrac{P_{\mathrm{mech}}}{P_{\mathrm{el}}}$</td></tr>
+        <tr><td>Bemessungsstrom</td><td>$I_N=\dfrac{P_{\mathrm{el}}}{\sqrt3\cdot U_N\cdot\cos\varphi}$</td></tr>
+        <tr><td>Bemessungsdrehmoment</td><td>$M_N=9550\cdot\dfrac{P_{\mathrm{mech}}/[\mathrm{kW}]}{n_N/[\mathrm{min^{-1}}]}$ &nbsp;bzw.&nbsp; $M=\dfrac{P}{2\pi n}$ ($n$ in $\mathrm{s^{-1}}$)</td></tr>
+        <tr><td>Scheinleistung</td><td>$S=\sqrt3\,U_N I_N$; $\cos\varphi=P/S$</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Anlaufstrom</strong> ist bei Kurzschlussläufern deutlich höher als der Bemessungsstrom (mehrfaches), das <strong>Anlaufmoment</strong> ist beim Direktanlauf ausreichend groß.</li>
+      <li><strong>Stern-Dreieck-Anlauf:</strong> Der Motor wird zunächst in Stern geschaltet (geringere Strangspannung), dann in Dreieck. Anlaufstrom und Anlaufmoment sinken auf ein Drittel; der Motor muss dafür für die höhere Dreieckspannung ausgelegt sein (z. B. 400/690 V).</li>
+      <li><strong>Leistungsfaktor $\cos\varphi$:</strong> Der Motor braucht Blindleistung für das Magnetfeld; deshalb ist $\cos\varphi &lt; 1$, und der Netzstrom ist größer als bei rein ohmscher Last.</li>
+    </ul>
+
+    <h3>5.2 Auswahl und Anschluss</h3>
+    <ul>
+      <li>Kriterien: Bemessungsleistung und Drehmoment, Drehzahl, Spannung/Frequenz, Anlauf- und Überlastverhalten, Betriebsart, Schutzart (IP), Wirkungsgrad, Baugröße.</li>
+      <li>Schutz: Motorschutzschalter, thermischer Schutz, Schutzerdung/Potentialausgleich, Fehlerstromschutz; Drehrichtung durch Tausch zweier Außenleiter umkehrbar.</li>
+      <li>Bei gegebenen Lastdaten (z. B. Förderband, Winde) muss das erforderliche Drehmoment inklusive Anlauf- und Beschleunigungsmoment kleiner als das Motordrehmoment sein.</li>
+    </ul>
+
+    <!-- ================= 6 STAHLBETON ================= -->
+    <h2 id="stahlbeton"><span class="num">Abschnitt 6</span>Stahlbeton und kd-Verfahren (12.2)</h2>
+
+    <h3>6.1 Verbundwerkstoff Stahlbeton</h3>
+    <ul>
+      <li><strong>Beton</strong> hat eine hohe Druckfestigkeit, aber eine sehr geringe Zugfestigkeit.</li>
+      <li><strong>Betonstahl</strong> nimmt die Zugkräfte auf; durch Rippen und Haftung entsteht der <strong>Verbund</strong>, sodass beide Werkstoffe gemeinsam verformt werden (gleiche Dehnung, keine Verschiebung).</li>
+      <li><strong>Betondeckung $c_{\mathrm{nom}}$</strong> schützt den Stahl vor Korrosion (Karbonatisierung, Chloriden) und Feuer; sie richtet sich nach den Expositionsklassen.</li>
+      <li>Stahl liegt im gerissenen Betonzugbereich; Risse sind normal, müssen aber begrenzt werden (Verteilung der Bewehrung, kleiner Stabdurchmesser, ausreichende Anzahl).</li>
+    </ul>
+
+    <h3>6.2 Lasten und Schnittgrößen</h3>
+    <p>Charakteristische Lasten werden mit Teilsicherheitsbeiwerten zum Bemessungswert kombiniert:</p>
+    $$e_d=\gamma_G\cdot g_k+\gamma_Q\cdot q_k,\qquad \gamma_G=1{,}35,\quad \gamma_Q=1{,}50.$$
+    <p>Für einen Einfeldträger mit konstanter Streckenlast $e_d$ und Stützweite $l_{\mathrm{eff}}$:</p>
+    $$A=B=\frac{e_d\cdot l_{\mathrm{eff}}}{2},\qquad
+      M_{\max}=\frac{e_d\cdot l_{\mathrm{eff}}^2}{8},\qquad
+      Q_{\max}=\frac{e_d\cdot l_{\mathrm{eff}}}{2}.$$
+    <p>Die Querkraftlinie ist konstant (Sprung am Auflager), die Momentenlinie eine Parabel mit dem Größtwert in Feldmitte.</p>
+
+    <h3>6.3 Biegezugbewehrung mit dem kd-Verfahren</h3>
+    <p>Das $k_d$-Verfahren ist ein überschlägiges Bemessungsverfahren für Rechteckquerschnitte. Mit $d$ in cm, $M_{\mathrm{Ed}}$ in kNm und $b$ in m:</p>
+    $$k_d=\frac{d}{\sqrt{M_{\mathrm{Ed}}/b}},\qquad
+      d=h-c_{\mathrm{nom}}-\varnothing_{\mathrm{B\ddot u}gel}-\tfrac12\varnothing_{\mathrm{Stab}},$$
+    $$A_{s,\mathrm{erf}}=k_s\cdot\frac{M_{\mathrm{Ed}}}{d}\ \mathrm{[cm^2]}.$$
+    <ul>
+      <li>Aus der $k_d$-Tabelle wird in der Spalte der Betonfestigkeitsklasse der <strong>nächstkleinere</strong> $k_d$-Wert gewählt (er liefert den größeren $k_s$-Wert und liegt damit auf der sicheren Seite).</li>
+      <li>Anschließend Anzahl und Durchmesser der Stäbe so wählen, dass $A_{s,\mathrm{vorh}}\ge A_{s,\mathrm{erf}}$; die Stäbe müssen in einer Lage mit ausreichendem Abstand (lichte Weite $\ge$ Stabdurchmesser) und Betondeckung Platz finden.</li>
+      <li>Große Stabdurchmesser sind bei gleicher Fläche wegen der kleineren Oberfläche für den Verbund ungünstiger als mehrere dünnere Stäbe.</li>
+    </ul>
+
+    <div class="merk">
+      <h4>Anhang: kd-Werte und ks (Normalbeton)C</h4>
+      <div style="overflow-x:auto">
+        <table class="small">
+          <thead>
+            <tr><th class="mid">$k_d$ C16/20</th><th class="mid">C20/25</th><th class="mid">C25/30</th><th class="mid">C30/37</th><th class="mid">C35/45</th><th class="mid">C40/50</th><th class="mid">C45/55</th><th class="mid">C50/60</th><th class="mid">$k_s$</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mid">12,44</td><td class="mid">11,13</td><td class="mid">9,95</td><td class="mid">9,09</td><td class="mid">8,41</td><td class="mid">7,87</td><td class="mid">7,42</td><td class="mid">7,04</td><td class="mid">2,32</td></tr>
+            <tr><td class="mid">6,84</td><td class="mid">6,12</td><td class="mid">5,47</td><td class="mid">5,00</td><td class="mid">4,63</td><td class="mid">4,33</td><td class="mid">4,08</td><td class="mid">3,87</td><td class="mid">2,34</td></tr>
+            <tr><td class="mid">5,08</td><td class="mid">4,55</td><td class="mid">4,07</td><td class="mid">3,71</td><td class="mid">3,44</td><td class="mid">3,22</td><td class="mid">3,03</td><td class="mid">2,88</td><td class="mid">2,36</td></tr>
+            <tr><td class="mid">4,27</td><td class="mid">3,82</td><td class="mid">3,42</td><td class="mid">3,12</td><td class="mid">2,89</td><td class="mid">2,70</td><td class="mid">2,55</td><td class="mid">2,42</td><td class="mid">2,38</td></tr>
+            <tr><td class="mid">3,80</td><td class="mid">3,40</td><td class="mid">3,04</td><td class="mid">2,77</td><td class="mid">2,57</td><td class="mid">2,40</td><td class="mid">2,26</td><td class="mid">2,15</td><td class="mid">2,40</td></tr>
+            <tr><td class="mid">3,47</td><td class="mid">3,10</td><td class="mid">2,78</td><td class="mid">2,53</td><td class="mid">2,35</td><td class="mid">2,20</td><td class="mid">2,07</td><td class="mid">1,96</td><td class="mid">2,42</td></tr>
+            <tr><td class="mid">3,14</td><td class="mid">2,81</td><td class="mid">2,51</td><td class="mid">2,29</td><td class="mid">2,12</td><td class="mid">1,99</td><td class="mid">1,87</td><td class="mid">1,78</td><td class="mid">2,45</td></tr>
+            <tr><td class="mid">2,90</td><td class="mid">2,60</td><td class="mid">2,32</td><td class="mid">2,12</td><td class="mid">1,96</td><td class="mid">1,84</td><td class="mid">1,73</td><td class="mid">1,64</td><td class="mid">2,48</td></tr>
+            <tr><td class="mid">2,72</td><td class="mid">2,43</td><td class="mid">2,18</td><td class="mid">1,99</td><td class="mid">1,84</td><td class="mid">1,72</td><td class="mid">1,62</td><td class="mid">1,54</td><td class="mid">2,51</td></tr>
+            <tr><td class="mid">2,57</td><td class="mid">2,30</td><td class="mid">2,06</td><td class="mid">1,88</td><td class="mid">1,74</td><td class="mid">1,63</td><td class="mid">1,53</td><td class="mid">1,46</td><td class="mid">2,54</td></tr>
+            <tr><td class="mid">2,47</td><td class="mid">2,21</td><td class="mid">1,97</td><td class="mid">1,80</td><td class="mid">1,67</td><td class="mid">1,56</td><td class="mid">1,47</td><td class="mid">1,40</td><td class="mid">2,57</td></tr>
+            <tr><td class="mid">2,36</td><td class="mid">2,11</td><td class="mid">1,89</td><td class="mid">1,72</td><td class="mid">1,59</td><td class="mid">1,49</td><td class="mid">1,41</td><td class="mid">1,33</td><td class="mid">2,60</td></tr>
+            <tr><td class="mid">2,27</td><td class="mid">2,03</td><td class="mid">1,82</td><td class="mid">1,66</td><td class="mid">1,54</td><td class="mid">1,44</td><td class="mid">1,36</td><td class="mid">1,29</td><td class="mid">2,63</td></tr>
+            <tr><td class="mid">2,20</td><td class="mid">1,97</td><td class="mid">1,76</td><td class="mid">1,61</td><td class="mid">1,49</td><td class="mid">1,39</td><td class="mid">1,31</td><td class="mid">1,24</td><td class="mid">2,66</td></tr>
+            <tr><td class="mid">2,14</td><td class="mid">1,91</td><td class="mid">1,71</td><td class="mid">1,56</td><td class="mid">1,44</td><td class="mid">1,35</td><td class="mid">1,27</td><td class="mid">1,21</td><td class="mid">2,69</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">Quelle: Fachkunde Ingenieurwissenschaften und Ingenieurtechnik, Europa-Lehrmittel, 1. Aufl. 2026, S. 160 f. — Im Abitur liegt die Tabelle im Anhang.</p>
+    </div>
+
+    <div class="merk">
+      <h4>Querschnitte von Stäben (Auszug)</h4>
+      <table class="small">
+        <thead><tr><th class="mid">$\varnothing$ [mm]</th><th class="mid">Fläche [cm²]</th><th class="mid">2 Stäbe</th><th class="mid">3 Stäbe</th><th class="mid">4 Stäbe</th></tr></thead>
+        <tbody>
+          <tr><td class="mid">8</td><td class="mid">0,50</td><td class="mid">1,01</td><td class="mid">1,51</td><td class="mid">2,01</td></tr>
+          <tr><td class="mid">10</td><td class="mid">0,79</td><td class="mid">1,57</td><td class="mid">2,36</td><td class="mid">3,14</td></tr>
+          <tr><td class="mid">12</td><td class="mid">1,13</td><td class="mid">2,26</td><td class="mid">3,39</td><td class="mid">4,52</td></tr>
+          <tr><td class="mid">14</td><td class="mid">1,54</td><td class="mid">3,08</td><td class="mid">4,62</td><td class="mid">6,16</td></tr>
+          <tr><td class="mid">16</td><td class="mid">2,01</td><td class="mid">4,02</td><td class="mid">6,03</td><td class="mid">8,04</td></tr>
+          <tr><td class="mid">20</td><td class="mid">3,14</td><td class="mid">6,28</td><td class="mid">9,42</td><td class="mid">12,56</td></tr>
+          <tr><td class="mid">25</td><td class="mid">4,91</td><td class="mid">9,82</td><td class="mid">14,73</td><td class="mid">19,64</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.4 Bewehrungsplan</h3>
+    <ul>
+      <li>Die <strong>Bewehrungszeichnung</strong> zeigt den Balken in Seitenansicht und Querschnitt mit Längsbewehrung (unten), Bügeln, Betondeckung und Maßen.</li>
+      <li>Die <strong>Stahlliste</strong> enthält Position, Anzahl, Durchmesser, Länge, Einzel- und Gesamtlänge sowie Gewicht; Biegeformen und Maße werden normgerecht dargestellt.</li>
+      <li>Für die Abiturprüfung genügen Skizzen ohne Kragarm, aufgebogene Stäbe, Biegerollendurchmesser und Haken-/Bügelschlösser (sofern die Aufgabe nichts anderes verlangt).</li>
+    </ul>
+
+    <!-- ================= 7 WELLE ================= -->
+    <h2 id="welle"><span class="num">Abschnitt 7</span>Biegung, Torsion und Welle (12.2)</h2>
+
+    <h3>7.1 Einfache Beanspruchungen</h3>
+    <table>
+      <thead><tr><th>Beanspruchung</th><th>Spannung</th><th>Widerstandsmoment (Vollkreis)</th></tr></thead>
+      <tbody>
+        <tr><td>Biegung</td><td>$\sigma_b=\dfrac{M_b}{W}$</td><td>$W=\dfrac{\pi d^3}{32}$ &nbsp;(Rechteck: $W=\dfrac{b h^2}{6}$)</td></tr>
+        <tr><td>Torsion</td><td>$\tau_t=\dfrac{M_t}{W_p}$</td><td>$W_p=\dfrac{\pi d^3}{16}$</td></tr>
+      </tbody>
+    </table>
+    <p>Zulässige Spannungen ergeben sich aus der Grenzspannung und einer Sicherheitszahl:</p>
+    $$\sigma_{\mathrm{zul}}=\frac{\sigma_{\mathrm{grenz}}}{\nu},\qquad
+      \tau_{\mathrm{zul}}=\frac{\tau_{\mathrm{grenz}}}{\nu}.$$
+    <p>Einheiten: $M$ in Nmm, $W$ in mm³, Spannung in N/mm². In Aufgaben sind $M_b$ und $M_t$ oft in Nm gegeben: $1\ \mathrm{Nm}=1000\ \mathrm{Nmm}$.</p>
+
+    <h3>7.2 Zusammengesetzte Beanspruchung – GEH</h3>
+    <p>Wirken Biegung und Torsion gleichzeitig, verwendet man für zähe Stähle die <strong>Gestaltänderungsenergiehypothese (GEH)</strong>:</p>
+    $$M_v=\sqrt{M_b^2+0{,}75\cdot(\alpha_0\cdot M_t)^2},$$
+    $$d\ge\sqrt[3]{\frac{32\cdot M_v}{\pi\cdot\sigma_{\mathrm{zul}}}}.$$
+    <div class="merk">
+      <h4>Anstrengungsverhältnis $\alpha_0$ für Stahl</h4>
+      <ul>
+        <li>Biegung wechselnd, Torsion statisch oder schwellend: $\alpha_0 \approx 0{,}7$</li>
+        <li>Biegung und Torsion im gleichen Lastfall: $\alpha_0 \approx 1{,}0$</li>
+        <li>Biegung statisch oder schwellend, Torsion wechselnd: $\alpha_0 \approx 1{,}5$</li>
+      </ul>
+    </div>
+    <p>Der berechnete Mindestdurchmesser wird auf einen Normdurchmesser aufgerundet.</p>
+
+    <!-- ================= 8 GETRIEBE ================= -->
+    <h2 id="getriebe"><span class="num">Abschnitt 8</span>Zahnradgetriebe (12.2)</h2>
+
+    <h3>8.1 Geradverzahntes Stirnrad</h3>
+    <p>Für evolventenverzahnte Stirnräder ohne Profilverschiebung gilt mit Modul $m$, Zähnezahl $z$ und Teilung $p$:</p>
+    $$m=\frac{p}{\pi}=\frac{d}{z},\qquad
+      d=m\cdot z,\qquad
+      d_a=d+2m=m\,(z+2),$$
+    $$a=\frac{d_1+d_2}{2}=\frac{m\,(z_1+z_2)}{2}.$$
+    <p>Übersetzung, Drehzahlen und Drehmomente:</p>
+    $$i=\frac{n_1}{n_2}=\frac{z_2}{z_1}=\frac{d_2}{d_1},\qquad
+      n_2=\frac{n_1}{i},\qquad
+      M_2=M_1\cdot i\cdot\eta.$$
+    <p>Leistung und Drehmoment:</p>
+    $$P=M\cdot 2\pi\cdot n\quad(n\ \mathrm{in\ s^{-1}}),\qquad
+      M=9550\cdot\frac{P\,[\mathrm{kW}]}{n\,[\mathrm{min^{-1}}]}.$$
+    <p>Kräfte am Zahnrad (Eingriffswinkel $\alpha=20^\circ$):</p>
+    $$F_t=\frac{2\,M}{d},\qquad F_r=F_t\cdot\tan\alpha.$$
+    <p>Der Gesamtwirkungsgrad mehrstufiger Getriebe ist das Produkt der Einzelwirkungsgrade:</p>
+    $$\eta_{\mathrm{ges}}=\eta_1\cdot\eta_2\cdot\eta_3\cdots$$
+
+    <h3>8.2 Baugruppen und Kraftfluss</h3>
+    <ul>
+      <li>Ein Getriebe besteht aus Gehäuse, Wellen, Lagern, Zahnrädern und Dichtungen; die Welle eines Ritzels ist das <strong>treibende Rad</strong>, das größere Rad das <strong>getriebene Rad</strong>.</li>
+      <li>Die Tangentialkraft $F_t$ wirkt senkrecht zur Verbindungslinie der Wellenmittelpunkte und erzeugt das Drehmoment; die Radialkraft $F_r$ belastet die Lager zusätzlich.</li>
+      <li>Für die Dimensionierung ist der Kraftfluss von der Antriebswelle bis zur Abtriebswelle samt Lagerreaktionen zu verfolgen.</li>
+    </ul>
+
+    <!-- ================= 9 WAERMESCHUTZ ================= -->
+    <h2 id="waermeschutz"><span class="num">Abschnitt 9</span>Wärmeschutz (13.1)</h2>
+
+    <h3>9.1 Schichten und Widerstände</h3>
+    <ul>
+      <li>Außenwände bestehen aus tragenden Schichten, Dämmung, Putz und ggf. Dampfbremse. Jede Schicht leistet einen Beitrag zum Wärmeschutz.</li>
+      <li><strong>Wärmedurchlasswiderstand</strong> einer Schicht und der gesamten Wand:</li>
+    </ul>
+    $$R=\frac{d}{\lambda},\qquad
+      R_T=R_{si}+\sum R_i+R_{se},\qquad
+      U=\frac{1}{R_T}.$$
+    <p>Für Wärmeschutzberechnungen an Außenwänden gilt $R_{si}=0{,}13\ \mathrm{\frac{m^2K}{W}}$ und $R_{se}=0{,}04\ \mathrm{\frac{m^2K}{W}}$ (horizontaler Wärmestrom).</p>
+    <table>
+      <thead><tr><th>Größe</th><th>Bedeutung</th><th>Einheit</th></tr></thead>
+      <tbody>
+        <tr><td>$d$</td><td>Schichtdicke</td><td>m</td></tr>
+        <tr><td>$\lambda$</td><td>Wärmeleitfähigkeit des Baustoffs</td><td>W/(m·K)</td></tr>
+        <tr><td>$R$</td><td>Wärmedurchlasswiderstand</td><td>m²K/W</td></tr>
+        <tr><td>$U$</td><td>Wärmedurchgangskoeffizient</td><td>W/(m²·K)</td></tr>
+      </tbody>
+    </table>
+    <p>Für Bauteile mit unterschiedlichen Flächen- oder Breitenanteilen gilt der <strong>mittlere Wärmedurchgangskoeffizient</strong>:</p>
+    $$U_m=\frac{U_1A_1+U_2A_2+\cdots}{\sum A}.$$
+
+    <h3>9.2 Nachweise und Temperaturverlauf</h3>
+    <ul>
+      <li><strong>DIN 4108:</strong> Mindest-Wärmedurchlasswiderstand $R \ge 1{,}20\ \mathrm{\frac{m^2K}{W}}$ für Außenwände.</li>
+      <li><strong>GEG:</strong> Höchstwert $U \le 0{,}24\ \mathrm{\frac{W}{m^2K}}$ für Außenwände von Wohngebäuden (nach Unterrichtsmaterial).</li>
+      <li>Die Temperatur fällt proportional zu den Widerständen ab:</li>
+    </ul>
+    $$\Delta\vartheta_j=(\vartheta_i-\vartheta_e)\cdot\frac{R_j}{R_T}.$$
+    <p>Die innere Wandoberfläche hat die Temperatur $\vartheta_{si}=\vartheta_i-(\vartheta_i-\vartheta_e)\cdot R_{si}/R_T$. Sie muss oberhalb der Taupunkttemperatur der Raumluft liegen: Bei $20\ ^\circ\mathrm{C}$ und $85\,\%$ relativer Feuchte liegt der Taupunkt bei etwa $17{,}5\ ^\circ\mathrm{C}$ – die Oberfläche muss also wärmer sein, sonst schlägt sich Tauwasser nieder (Schimmelgefahr).</p>
+
+    <!-- ================= 10 FEUCHTESCHUTZ ================= -->
+    <h2 id="feuchteschutz"><span class="num">Abschnitt 10</span>Feuchteschutz und Glaser-Diagramm (13.1)</h2>
+
+    <h3>10.1 Grundbegriffe</h3>
+    $$\varphi=\frac{p}{p_{\mathrm{sat}}}\cdot 100\,\%,\qquad
+      s_d=\mu\cdot d,\qquad
+      s_{d,\mathrm{ges}}=\sum_i \mu_i\cdot d_i.$$
+    <ul>
+      <li>$\varphi$ = relative Luftfeuchte, $p$ = Wasserdampfteildruck, $p_{\mathrm{sat}}$ = Wasserdampfsättigungsdruck (temperaturabhängig).</li>
+      <li>$s_d$ = diffusionsäquivalente Luftschichtdicke; $\mu$ = Wasserdampfdiffusionswiderstandsfaktor (Dampfbremse: hohes $\mu$, Dämmstoff: niedriges $\mu$).</li>
+      <li>Wasserdampf diffundiert stets vom höheren zum niedrigeren Dampfteildruck (im Winter von innen nach außen).</li>
+    </ul>
+
+    <h3>10.2 Glaserverfahren</h3>
+    <p>Das Glaser-Diagramm prüft, ob in einer Außenwand Tauwasser entsteht. Dazu werden der Temperaturverlauf und die Sättigungsdruckkurve $p_{\mathrm{sat}}(\vartheta)$ sowie der Verlauf des Dampfteildrucks über die Schichten aufgetragen. Der Dampfteildruck fällt in jeder Schicht umso steiler ab, je größer ihr $s_d$ ist.</p>
+    <ul>
+      <li>Übersteigt der Dampfteildruck die Sättigungskurve, kondensiert Wasser: Im <strong>Taubereich</strong> wird der Dampfdruck auf $p_{\mathrm{sat}}$ begrenzt; die Lage des Taubereichs ergibt sich aus $s_{d,c}$ (innen bis zur Tautsche) bzw. $s_{d,T}-s_{d,c}$ (Tautsche bis außen).</li>
+      <li>Diffusionsstrom: $g=\delta\cdot\dfrac{\Delta p}{s_d}$ mit $\delta=2\cdot10^{-10}\ \mathrm{\frac{kg}{Pa\cdot s\cdot m}}$.</li>
+      <li>Tauwassermasse in der Tauperiode und Verdunstungsmasse in der Verdunstungsperiode: $m=g\cdot t$ mit $t=7{,}776\cdot10^6\ \mathrm{s}$ (90 Tage).</li>
+    </ul>
+
+    <div class="merk">
+      <h4>Randbedingungen beim Glaserverfahren (Anhang)</h4>
+      <table class="small">
+        <thead><tr><th>Periode</th><th>Klima innen</th><th>Klima außen</th><th>Dauer</th></tr></thead>
+        <tbody>
+          <tr><td>Tauperiode (Winter)</td><td>$\vartheta_i=20\ ^\circ\mathrm{C}$, $\varphi_i=50\,\%$, $p_i=1168\ \mathrm{Pa}$</td><td>$\vartheta_e=-5\ ^\circ\mathrm{C}$, $\varphi_e=80\,\%$, $p_e=321\ \mathrm{Pa}$</td><td>$t_T=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$</td></tr>
+          <tr><td>Verdunstungsperiode (Sommer)</td><td colspan="2">$p_i=p_e=1200\ \mathrm{Pa}$; Sättigungsdruck an der Tautsche: $1700\ \mathrm{Pa}$ (Wände/Dächer) bzw. $2000\ \mathrm{Pa}$ (Decken)</td><td>$t_V=90\ \mathrm{d}=7{,}776\cdot10^6\ \mathrm{s}$</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Wärmeübergangswiderstände beim Feuchteschutz: $R_{si}=0{,}25\ \mathrm{\frac{m^2K}{W}}$, $R_{se}=0{,}04\ \mathrm{\frac{m^2K}{W}}$ (Achtung: $R_{si}$ weicht vom Wärmeschutz ab!). $s_d$ ruhender Luftschichten ist mit $0{,}01\ \mathrm{m}$ anzusetzen.</p>
+    </div>
+
+    <h3>10.3 Bewertung</h3>
+    <ul>
+      <li>Kein Tauwasser oder $m_V\ge m_T$ (Verdunstung mindestens so groß wie Tauwasser) → unbedenklich.</li>
+      <li>DIN 4108-3: zulässige Tauwassermasse in der Tauperiode $m_W\le 1{,}0\ \mathrm{kg/m^2}$ für Wände und Dächer; $m_W\le 0{,}5\ \mathrm{kg/m^2}$ bei wasserempfindlichen Schichten (z. B. Holz, Mineralfaser, Dämmstoffe).</li>
+      <li>Tauwasser mindert die Dämmwirkung, fördert Schimmel und Frostschäden. Gegenmaßnahmen: Dampfbremse auf der warmen Innenseite, diffusionsoffene Außenschicht, Vermeidung von Wärmebrücken, Lüftung.</li>
+    </ul>
+
+    <!-- ================= 11 PASSFEDER & WAELZLAGER ================= -->
+    <h2 id="passfeder-lager"><span class="num">Abschnitt 11</span>Passfeder und Wälzlager (13.1)</h2>
+
+    <h3>11.1 Passfeder (DIN 6885)</h3>
+    <p>Eine Passfeder stellt eine formschlüssige Welle-Nabe-Verbindung her und überträgt das Torsionsmoment $M_t$. Die mittlere Flächenpressung muss kleiner als die zulässige Pressung sein:</p>
+    $$p=\frac{2\cdot M_t}{d\cdot(h-t_1)\cdot l_{\mathrm{tr}}\cdot i\cdot\varphi}\le p_{\mathrm{zul}}.$$
+    <ul>
+      <li>$l_{\mathrm{tr}}=l-b$ für die Formen A, C und E; $l_{\mathrm{tr}}=l$ für die Formen B, D und F.</li>
+      <li>$h_{\mathrm{tr}}=h-t_1$ ist die tragende Höhe in der Nabe (bzw. Welle); $i$ = Anzahl der Passfedern, $\varphi=1$ bei einer und $\varphi=0{,}75$ bei zwei Passfedern.</li>
+      <li>$M_t$ in Nmm einsetzen ($1\ \mathrm{Nm}=1000\ \mathrm{Nmm}$), $d$, $h$, $l$ in mm → $p$ in N/mm².</li>
+      <li>Zulässige Pressung aus dem schwächsten Werkstoff: $p_{\mathrm{zul}}=\min\left(\dfrac{R_e}{S_F};\ \dfrac{R_m}{S_B}\right)$; üblich sind $S_F\approx 1{,}5$ und $S_B\approx 2{,}0$.</li>
+      <li>Die erforderliche Länge folgt durch Umstellen: $l_{\mathrm{tr,erf}}=\dfrac{2M_t}{d\,(h-t_1)\,i\,\varphi\,p_{\mathrm{zul}}}$; anschließend auf die nächste Normlänge aufrunden.</li>
+    </ul>
+
+    <h3>11.2 Wälzlager</h3>
+    <p>Wälzlager übertragen Kräfte über rollende Wälzkörper zwischen Innen- und Außenring. Man unterscheidet:</p>
+    <table>
+      <thead><tr><th>Bauform / Wälzkörper</th><th>Eigenschaften und Einsatz</th></tr></thead>
+      <tbody>
+        <tr><td>Kugellager (Punktkontakt)</td><td>geringe Reibung, hohe Drehzahlen, mittlere Tragfähigkeit; Rillenkugellager nehmen Radial- und kleine Axialkräfte auf</td></tr>
+        <tr><td>Zylinderrollenlager (Linienkontakt)</td><td>sehr hohe radiale Tragfähigkeit, nicht axial belastbar</td></tr>
+        <tr><td>Kegelrollenlager</td><td>Radial- und Axialkräfte, hohe Steifigkeit, oft paarweise angeordnet</td></tr>
+        <tr><td>Pendelrollenlager</td><td>sehr hohe Tragfähigkeit, gleicht Fluchtungsfehler und Wellendurchbiegung aus</td></tr>
+        <tr><td>Axiallager</td><td>nimmt ausschließlich Axialkräfte auf</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Loslager</strong> stützt radial und ermöglicht Verschiebung (z. B. durch Wärmedehnung); <strong>Festlager</strong> stützt radial und axial und fixiert die Welle.</li>
+      <li>Dynamisch äquivalente Belastung: $P=X\cdot F_r+Y\cdot F_a$ (Faktoren $X$, $Y$ aus Herstellerkatalog; bei reiner Radiallast $P=F_r$).</li>
+      <li>Nominelle Lebensdauer:</li>
+    </ul>
+    $$L_{10}=\left(\frac{C}{P}\right)^{p}\cdot10^6,\qquad
+      L_{10h}=\frac{L_{10}}{60\cdot n}.$$
+    <p>$C$ = dynamische Tragzahl in kN, $p=3$ für Kugellager und $p=10/3$ für Rollenlager, $n$ in $\mathrm{min^{-1}}$. $L_{10}$ ist die Lebensdauer in Umdrehungen, die von 90 % der Lager erreicht wird.</p>
+
+    <!-- ================= 12 AUFGABEN ================= -->
+    <h2 id="aufgaben"><span class="num">Abschnitt 12</span>Aufgaben</h2>
+
+    <p>Die Aufgaben sind im Stil der zentralen Abiturprüfung formuliert: material- und projektbezogen, mit Operatoren, Teilaufgaben und vollständigem Lösungsweg. <strong>Jede Aufgabe zieht bei jedem Aufruf neue Zahlen</strong> – mit „Neue Zahlen“ bekommst du eine Variante, mit „Lösung anzeigen“ den Rechenweg.</p>
+
+    <div class="merk">
+      <h4>So übst du</h4>
+      <ol>
+        <li>Aufgabe lesen, gegebene und gesuchte Größen mit Einheiten herausschreiben.</li>
+        <li>Formel angeben, Werte einsetzen, Einheiten kontrollieren, sinnvoll runden.</li>
+        <li>Lösung aufklappen und Zwischenschritte vergleichen – besonders die Einheitenumrechnung.</li>
+        <li>„Neue Zahlen“ drücken und erneut rechnen, bis der Weg sitzt.</li>
+      </ol>
+    </div>
+
+    <p><button type="button" id="alle-neu" class="no-print">Alle Aufgaben neu mischen</button></p>
+
+    <h3 id="aufgaben-uebersicht">Projekt- und Dimensionierungsaufgaben</h3>
+    <p class="small">Alle Aufgaben: mit MMS (GeoGebra CAS), Formelsammlung und den Tabellen im Anhang. Die Punktangaben sind Übungsrichtwerte.</p>
+    <div data-task="iw-1"></div>
+    <div data-task="iw-2"></div>
+    <div data-task="iw-3"></div>
+    <div data-task="iw-4"></div>
+    <div data-task="iw-5"></div>
+    <div data-task="iw-6"></div>
+    <div data-task="iw-7"></div>
+    <div data-task="iw-8"></div>
+    <div data-task="iw-9"></div>
+    <div data-task="iw-10"></div>
+    <div data-task="iw-11"></div>
+
+    <!-- ================= 13 TIPPS ================= -->
+    <h2 id="tipps"><span class="num">Abschnitt 13</span>Prüfungstipps und typische Fehler</h2>
+
+    <h3>13.1 Häufige Fehler</h3>
+    <ul>
+      <li><strong>Einheiten:</strong> $M$ in Nmm statt Nm, $d$ in cm statt m beim $k_d$-Wert, $M_b$ in Nm ohne Umrechnung in die GEH-Formel einsetzen.</li>
+      <li><strong>Drehstrom:</strong> $\sqrt3$ nur in der richtigen Schaltung; in Stern ist $U_{\mathrm{Str}}=230\ \mathrm{V}$, in Dreieck $400\ \mathrm{V}$.</li>
+      <li><strong>Drehen:</strong> $P_c=F_c v_c/60000$ mit $v_c$ in m/min, nicht in m/s; Vorschub $f$ in mm pro Umdrehung.</li>
+      <li><strong>kd-Verfahren:</strong> Tabellenwert <em>nächstkleiner</em> wählen; $b$ in m und $d$ in cm einsetzen.</li>
+      <li><strong>Wärmeschutz:</strong> $R_{si}=0{,}13$ beim Wärmeschutz, aber $0{,}25$ beim Feuchteschutz/Glaser; Schichtdicken in m.</li>
+      <li><strong>Passfeder:</strong> $M_t$ in Nmm, $h_{\mathrm{tr}}=h-t_1$, bei Form A $l_{\mathrm{tr}}=l-b$ und $\varphi=1$.</li>
+      <li><strong>Wälzlager:</strong> $C$ und $P$ in derselben Einheit (kN); bei $F_a=0$ ist $P=F_r$.</li>
+      <li><strong>Darstellung:</strong> Ansatz, Formel, Einsetzen, Ergebnis mit Einheit und Antwortsatz; Skizzen sauber beschriften.</li>
+    </ul>
+
+    <h3>13.2 Zeitmanagement (270 Minuten)</h3>
+    <ul>
+      <li>Zuerst die Aufgabe wählen bzw. die Teilaufgaben überfliegen, die sicher sitzen; keine Aufgabe über 85 Minuten bearbeiten.</li>
+      <li>Zwischenergebnisse, die in Folgeteilaufgaben gebraucht werden, deutlich markieren (Folgefehler vermeiden).</li>
+      <li>Am Ende Einheiten, Rundung und Antwortsätze prüfen und jede Teilaufgabe beantwortet hinterlassen.</li>
+    </ul>
+
+  </main>
+</div>
+
+<footer class="site-foot">
+  <span>Abitur 2027 · PbLK Ingenieurwissenschaften (Technik) · Grundlage: Abiturvorgaben 2027 und Konstruktionsvorgaben 2027 (Standardsicherung NRW)</span>
+  <span>Übungsmaterial – keine Originalaufgaben</span>
+</footer>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/katex/contrib/auto-render.min.js"></script>
+<script src="../assets/lib.js"></script>
+<script src="../assets/tasks-iw.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

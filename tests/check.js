@@ -2,7 +2,8 @@
 require("../assets/lib.js");
 const tasks = [].concat(
   require("../assets/tasks-matrizen.js"),
-  require("../assets/tasks-analysis.js")
+  require("../assets/tasks-analysis.js"),
+  require("../assets/tasks-iw.js")
 );
 
 const RUNS = 300;

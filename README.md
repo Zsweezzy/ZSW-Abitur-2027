@@ -1,7 +1,8 @@
-# ZSW ABITUR – Mathematik (WLK Technik, NRW 2027)
+# ZSW ABITUR – Mathematik & Ingenieurwissenschaften (Technik, NRW 2027)
 
 Lern-Website für die zentrale Abiturprüfung 2027 im Weiteren Leistungskursfach
-Mathematik (Fachbereich Technik): Theorie, Formeln (KaTeX) und Aufgaben mit
+Mathematik und im Profil bildenden Leistungskursfach Ingenieurwissenschaften
+(Fachbereich Technik): Theorie, Formeln (KaTeX) und Aufgaben mit
 Lösungsweg und Zufallsgenerator.
 
 **Live:** https://zsweezzy.github.io/ZSW-Abitur-2027/ (GitHub Pages, wird bei jedem Push auf `main` aktualisiert)
@@ -26,16 +27,18 @@ python3 -m http.server 8000
 | `themen/analysis.html` | Theorie, 8 oHiMi-Aufgaben (A 1–A 8), 3 MMS-Aufgaben (B 1–B 3), CAS-Hilfe, Prüfungstipps | fertig |
 | `themen/vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
 | `themen/stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
+| `themen/ingenieurwissenschaften.html` | Theorie 12.1/12.2/13.1, kd-Tabelle, 11 Projekt-/Dimensionierungsaufgaben, Prüfungstipps | fertig |
 
 ## Aufbau
 
 ```
 index.html                       Startseite (statisches HTML)
-themen/                          Themenseiten (Matrizen, Analysis, Vektoren, Stochastik)
+themen/                          Themenseiten (Matrizen, Analysis, Vektoren, Stochastik, Ingenieurwissenschaften)
 assets/style.css                 Klausur-Optik, Druck-Layout
 assets/lib.js                    Mathe-Helfer: Zufall, Brüche, Matrizen, Gauß, LaTeX
 assets/tasks-matrizen.js         Aufgabengeneratoren für Matrizen
 assets/tasks-analysis.js         Aufgabengeneratoren für Analysis
+assets/tasks-iw.js               Aufgabengeneratoren für Ingenieurwissenschaften
 assets/app.js                    Rendern der Aufgaben, Lösung aufklappen, KaTeX
 vendor/katex/                    KaTeX 0.16.11 (lokal)
 tests/check.js                   Selbsttest der Generatoren (Node)
@@ -56,6 +59,9 @@ Jede Aufgabe ist ein Generator in `assets/tasks-matrizen.js`:
 
 - **Teil A**: ohne Hilfsmittel, 5 BE pro Aufgabe (4 Pflicht + 4 Wahl).
 - **Teil B**: mit MMS/GeoGebra CAS, 30 BE pro Aufgabe.
+- **Ingenieurwissenschaften** (`teil: "IW"`): eigenständiges Fach, 270 Minuten,
+  mit MMS, Formelsammlung und Zeichengeräten; `punkte` und `hilfsmittel`
+  können pro Aufgabe gesetzt werden.
 
 Eine Aufgabe einbinden: `<div data-task="a1"></div>` auf der Seite und die
 Generator-ID in `TASKS` registrieren. „Neue Zahlen“ erzeugt eine Variante
@@ -74,6 +80,6 @@ unpaarige `$`-Delimiter und unausgeglichene Klammern/LaTeX-Umgebungen.
 
 - Abiturvorgaben 2027 und Konstruktionsvorgaben 2027 (Standardsicherung NRW),
   Aufgabenvorlagen 2027 A/B, Bildungsstandards Mathematik: `USEFULL/`
-- Notizen und Material der Lehrkraft: `USEFULL/Vektoren .pdf`, `USEFULL/Matrizen/`
+- Notizen und Material der Lehrkraft: `USEFULL/Vektoren .pdf`, `USEFULL/Matrizen/`, `USEFULL/INGENIEURWISSENSCHAFTEN/`
 
 Alle Aufgaben sind selbst erstellt – keine Original-Prüfungsaufgaben.

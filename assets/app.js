@@ -14,8 +14,8 @@
   }
 
   function article(task, data) {
-    const hilfsmittel = task.teil === "A" ? "ohne Hilfsmittel" : "mit MMS (GeoGebra CAS)";
-    const punkte = task.teil === "A" ? "5 Punkte" : "30 Punkte";
+    const hilfsmittel = task.hilfsmittel || (task.teil === "A" ? "ohne Hilfsmittel" : "mit MMS (GeoGebra CAS)");
+    const punkte = task.punkte || (task.teil === "A" ? "5 Punkte" : "30 Punkte");
     return `
       <header>
         <span class="nr">${task.nr}</span>
@@ -48,7 +48,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     renderMath(document.body);
-    const tasks = [].concat(window.MATRIX_TASKS || [], window.ANALYSIS_TASKS || []);
+    const tasks = [].concat(window.MATRIX_TASKS || [], window.ANALYSIS_TASKS || [], window.IW_TASKS || []);
     const hosts = [];
     tasks.forEach((task) => {
       const host = document.querySelector(`[data-task="${task.id}"]`);
