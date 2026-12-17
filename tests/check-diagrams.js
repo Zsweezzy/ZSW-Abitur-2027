@@ -27,6 +27,7 @@ for (const key of defined) {
 // Einphasenwechselstrom: getrenntes Diagramm mit Sinuskurve, Zeigerdiagramm und Abspielen
 const wechselstrom = js.slice(js.indexOf("DIAGRAMS.wechselstrom = {"), js.indexOf("DIAGRAMS.drehstrom = {"));
 assert.ok(/id: "play", typ: "button"/.test(wechselstrom), "Wechselstrom: Abspiel-Knopf fehlt");
+assert.ok(/d\.controls\.filter\(\(c\) => c\.id !== "play"\)/.test(js) && /diagramm-buehne/.test(js) && /class="dgm-btn diagramm-play no-print"/.test(js) && /"Pause" : "Abspielen"/.test(js) && /\.diagramm-play\s*\{[^}]*position:\s*absolute/.test(css), "Abspielen-Knopf muss in die Grafik eingebettet sein");
 assert.ok(/anim:\s*true/.test(wechselstrom), "Wechselstrom: Animation nicht aktiv");
 assert.ok(/Zeigerdiagramm/.test(wechselstrom) && /dgm-sin-u/.test(wechselstrom) && /dgm-sin-i/.test(wechselstrom) && /Math\.sin/.test(wechselstrom), "Wechselstrom: Sinuskurven/Zeiger fehlen");
 assert.ok(/requestAnimationFrame/.test(js) && /cancelAnimationFrame/.test(js), "Animation über requestAnimationFrame fehlt");

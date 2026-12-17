@@ -2161,10 +2161,14 @@
       if (!d) return;
       fig.classList.add("diagramm");
       if (d.interactive) fig.classList.add("diagramm-interaktiv");
+      const playCtrl = flatControls(d.controls).find((c) => c.id === "play" && c.typ === "button");
       fig.innerHTML =
         `<figcaption><span class="diagramm-titel">${fmtHtml(d.titel)}</span><span class="diagramm-hinweis">${fmtHtml(d.beschreibung)}</span></figcaption>` +
-        `<div class="diagramm-steuerung">${d.controls.map(controlHtml).join("")}</div>` +
-        `<div class="diagramm-svg"></div>` +
+        `<div class="diagramm-steuerung">${d.controls.filter((c) => c.id !== "play").map(controlHtml).join("")}</div>` +
+        `<div class="diagramm-buehne">` +
+          (playCtrl ? `<button type="button" class="dgm-btn diagramm-play no-print" data-act="play" aria-pressed="false" aria-label="Abspielen" title="Abspielen"></button>` : "") +
+          `<div class="diagramm-svg"></div>` +
+        `</div>` +
         `<div class="diagramm-werte"></div>` +
         `<p class="diagramm-fazit"></p>` +
         `<button type="button" class="diagramm-zoom-btn no-print" aria-label="${esc(plainFormel(d.titel))} vergrößern">Vergrößern</button>`;
@@ -2240,9 +2244,13 @@
       if (d.anim) {
         const playBtn = fig.querySelector('[data-act="play"]');
         let running = false, raf = null, last = 0;
+        const playIcon = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" fill="currentColor"/></svg>`;
+        const pauseIcon = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>`;
         const setLabel = () => {
           if (!playBtn) return;
-          playBtn.textContent = running ? "⏸ Pause" : "▶ Abspielen";
+          playBtn.innerHTML = running ? pauseIcon : playIcon;
+          playBtn.setAttribute("aria-label", running ? "Pause" : "Abspielen");
+          playBtn.setAttribute("title", running ? "Pause" : "Abspielen");
           playBtn.setAttribute("aria-pressed", running ? "true" : "false");
         };
         const step = (now) => {
