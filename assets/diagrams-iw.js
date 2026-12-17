@@ -710,34 +710,45 @@
   /* ================= 3b. Einphasenwechselstrom ================= */
   DIAGRAMS.wechselstrom = {
     titel: "Einphasenwechselstrom: Sinuskurven und Zeigerdiagramm",
-    beschreibung: "Abspielen oder Phasenverschiebung verändern – Zeigerpaar und Sinuskurven laufen synchron.",
+    beschreibung: "U_eff, Frequenz und Phasenverschiebung verändern, abspielen und Beschriftungen zuschalten – Zeigerpaar und Sinuskurven laufen synchron.",
     controls: [
+      { id: "Ueff", label: "Effektivwert U_eff", min: 10, max: 400, step: 5, value: 230, unit: " V" },
+      { id: "f", label: "Frequenz f", min: 10, max: 100, step: 1, value: 50, unit: " Hz" },
       { id: "phi", label: "Phasenverschiebung φ (I eilt nach)", min: 0, max: 180, step: 15, value: 45, unit: "°" },
       { id: "play", typ: "button", label: "▶ Abspielen" },
+      { id: "labUhat", label: "û anzeigen", typ: "check", value: true },
+      { id: "labUeff", label: "U_eff anzeigen", typ: "check", value: true },
+      { id: "labUss", label: "Spitze-Tal anzeigen", typ: "check", value: true },
     ],
     anim: true,
     render(v, t = 0) {
       const phiDeg = v.phi;
       const phi = (phiDeg * Math.PI) / 180;
-      const Tms = 20; // ms bei 50 Hz
+      const Ueff = v.Ueff;
+      const f = v.f;
+      const Tms = 1000 / f;
+      const Ttxt = Tms >= 10 ? nf(Tms, 1) : nf(Tms, 2);
+      const Uhat = Math.SQRT2 * Ueff;
+      const Uss = 2 * Uhat;
       const dt = (phiDeg / 360) * Tms;
       const cosPhi = Math.cos(phi);
-      const wT = (t / 4) * 2 * Math.PI; // Darstellung: eine Periode in 4 s
+      const wT = (t / 4) * 2 * Math.PI; // Darstellung: zwei Perioden in 4 s
       const th0 = ((wT % (4 * Math.PI)) + 4 * Math.PI) % (4 * Math.PI);
-      const x0 = 48, x1 = 384, yc = 150, amp = 58, span = x1 - x0;
+      const x0 = 102, x1 = 384, yc = 150, amp = 58, span = x1 - x0;
       const xOf = (th) => x0 + (th / (4 * Math.PI)) * span;
       let body = "";
 
       // Sinusdiagramm über zwei Perioden
       body += R(x0 - 6, yc - amp - 8, span + 12, 2 * amp + 16, "dgm-frame");
       body += L(x0, yc, x1, yc, "dgm-axis") + L(x0, yc - amp, x0, yc + amp, "dgm-axis");
-      [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
-        const th = f * 4 * Math.PI;
+      [0, 0.25, 0.5, 0.75, 1].forEach((frac) => {
+        const th = frac * 4 * Math.PI;
         body += L(xOf(th), yc - amp, xOf(th), yc + amp, "dgm-grid");
       });
       [["0", 0], ["T/2", Math.PI], ["T", 2 * Math.PI], ["3T/2", 3 * Math.PI], ["2T", 4 * Math.PI]].forEach(([lab, th]) => {
         body += T(xOf(th), yc + amp + 18, lab, "dgm-small", "middle");
       });
+      body += T(x0 - 8, yc + 3.5, "0", "dgm-small", "end");
       const curve = (shift) => {
         const pts = [];
         for (let i = 0; i <= 160; i++) {
@@ -746,21 +757,40 @@
         }
         return "M" + pts.join(" L");
       };
-      body += P(curve(0), "dgm-accent");
-      body += P(curve(phi), "dgm-warn");
-      body += L(x0, 26, x0 + 22, 26, "dgm-accent") + T(x0 + 27, 30, "u(t)", "dgm-text");
-      body += L(x0 + 82, 26, x0 + 104, 26, "dgm-warn") + T(x0 + 109, 30, "i(t)", "dgm-text");
-      body += T(x0, yc - amp - 14, "Scheitelwert û", "dgm-small");
+      body += P(curve(0), "dgm-sin-u");
+      body += P(curve(phi), "dgm-sin-i");
+      body += L(x0, 30, x0 + 22, 30, "dgm-sin-u") + T(x0 + 27, 34, "u(t)", "dgm-num-u");
+      body += L(x0 + 82, 30, x0 + 104, 30, "dgm-sin-i") + T(x0 + 109, 34, "i(t)", "dgm-num-i");
+
+      // Zuschaltbare Beschriftungen: Scheitelwert, Effektivwert, Spitze-Tal-Wert
+      if (v.labUhat) {
+        const y = yc - amp;
+        body += L(x0, y, x1, y, "dgm-guide");
+        body += T(x0 - 8, y + 3.5, `û = ${nf(Uhat, 1)} V`, "dgm-num-u", "end");
+      }
+      if (v.labUeff) {
+        const y = yc - amp / Math.SQRT2;
+        body += L(x0, y, x1, y, "dgm-guide");
+        body += T(x0 - 8, y + 3.5, `U_eff = ${nf(Ueff, 0)} V`, "dgm-num-u", "end");
+      }
+      if (v.labUss) {
+        const xA = x1 + 16;
+        body += L(x1, yc - amp, xA + 4, yc - amp, "dgm-guide");
+        body += L(x1, yc + amp, xA + 4, yc + amp, "dgm-guide");
+        body += arrow(xA, yc - amp, xA, yc + amp, "dgm-ink", "dgm-head-ink", 5);
+        body += arrow(xA, yc + amp, xA, yc - amp, "dgm-ink", "dgm-head-ink", 5);
+        body += T(xA + 16, yc, `U_SS = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${yc})"`);
+      }
 
       // Zeitmarker auf beiden Kurven
       const xCur = xOf(th0);
       body += L(xCur, yc - amp - 6, xCur, yc + amp + 6, "dgm-guide");
-      body += C(xCur, yc - amp * Math.sin(th0), 4, "dgm-dot-accent");
-      body += C(xCur, yc - amp * Math.sin(th0 - phi), 4, "dgm-dot-warn");
+      body += C(xCur, yc - amp * Math.sin(th0), 4, "dgm-dot-u");
+      body += C(xCur, yc - amp * Math.sin(th0 - phi), 4, "dgm-dot-i");
 
       // Zeigerdiagramm
       const pcx = 512, pcy = 152, pr = 62;
-      body += T(pcx, 26, "Zeigerdiagramm", "dgm-label", "middle");
+      body += T(pcx, 30, "Zeigerdiagramm", "dgm-label", "middle");
       body += C(pcx, pcy, pr, "dgm-ref");
       body += L(pcx - pr - 10, pcy, pcx + pr + 10, pcy, "dgm-axis") + L(pcx, pcy - pr - 10, pcx, pcy + pr + 10, "dgm-axis");
       const aU = wT;
@@ -777,16 +807,16 @@
         }
         body += P(arc, "dgm-guide-warn");
       }
-      body += arrow(pcx, pcy, ux, uy, "dgm-accent", "dgm-head-accent", 8);
-      body += arrow(pcx, pcy, ix, iy, "dgm-warn", "dgm-head-warn", 8);
-      body += T(pcx + Math.cos(aU) * (pr + 14), pcy - Math.sin(aU) * (pr + 14) + 4, "u", "dgm-num", Math.cos(aU) >= 0 ? "start" : "end");
-      body += T(pcx + Math.cos(aI) * (ri + 13), pcy - Math.sin(aI) * (ri + 13) + 4, "i", "dgm-num-warn", Math.cos(aI) >= 0 ? "start" : "end");
+      body += arrow(pcx, pcy, ux, uy, "dgm-sin-u", "dgm-head-u", 8);
+      body += arrow(pcx, pcy, ix, iy, "dgm-sin-i", "dgm-head-i", 8);
+      body += T(pcx + Math.cos(aU) * (pr + 14), pcy - Math.sin(aU) * (pr + 14) + 4, "u", "dgm-num-u", Math.cos(aU) >= 0 ? "start" : "end");
+      body += T(pcx + Math.cos(aI) * (ri + 13), pcy - Math.sin(aI) * (ri + 13) + 4, "i", "dgm-num-i", Math.cos(aI) >= 0 ? "start" : "end");
       body += C(pcx, pcy, 3.2, "dgm-node");
       body += T(pcx, pcy + pr + 34, `φ = ${nf(phiDeg, 0)}°`, "dgm-num", "middle");
       body += T(pcx, 274, `ωt = ${nf(((aU * 180) / Math.PI) % 360, 0)}°`, "dgm-small", "middle");
-      body += T(x0, 274, `Δt = ${nf(dt, 2)} ms bei T = 20 ms`, "dgm-small");
+      body += T(x0, 274, `Δt = ${nf(dt, 2)} ms bei T = ${Ttxt} ms`, "dgm-small");
 
-      const fazit = `Bei $\\varphi = ${nf(phiDeg, 0)}^\\circ$ eilt der Strom der Spannung um $\\Delta t = ${nf(dt, 2)}\\ \\mathrm{ms}$ nach. Der Leistungsfaktor ist $\\cos\\varphi = ${nf(cosPhi, 2)}$. ${
+      const fazit = `Bei $U_{\\mathrm{eff}} = ${nf(Ueff, 0)}\\ \\mathrm{V}$ und $f = ${nf(f, 0)}\\ \\mathrm{Hz}$ ($T = ${Ttxt}\\ \\mathrm{ms}$) ist der Scheitelwert $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$ und der Spitze-Tal-Wert $U_{\\mathrm{SS}} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. Bei $\\varphi = ${nf(phiDeg, 0)}^\\circ$ eilt der Strom der Spannung um $\\Delta t = ${nf(dt, 2)}\\ \\mathrm{ms}$ nach. Der Leistungsfaktor ist $\\cos\\varphi = ${nf(cosPhi, 2)}$. ${
         phiDeg === 0
           ? "Spannung und Strom sind in Phase (rein ohmsche Last)."
           : phiDeg < 90
@@ -796,10 +826,13 @@
       return {
         svg: svg(640, 300, body, "Sinuskurven von Spannung und Strom mit rotierendem Zeigerdiagramm"),
         werte: [
+          ["U_eff", `${nf(Ueff, 0)} V`],
+          ["û", `${nf(Uhat, 1)} V`],
+          ["Spitze-Tal U_SS", `${nf(Uss, 1)} V`],
+          ["f / T", `${nf(f, 0)} Hz / ${Ttxt} ms`],
           ["φ", `${nf(phiDeg, 0)}°`],
           ["Δt", `${nf(dt, 2)} ms`],
           ["cos φ", nf(cosPhi, 2)],
-          ["f / T", "50 Hz / 20 ms"],
         ],
         fazit,
       };
@@ -808,18 +841,30 @@
 
   /* ================= 4. Drehstrom ================= */
   DIAGRAMS.drehstrom = {
-    titel: "Stern- und Dreieckschaltung mit Zeigerbild",
-    beschreibung: "Schaltung umschalten und Strangwiderstand verändern – Schaltbild, Zeigerbild, Ströme und Leistung vergleichen.",
+    titel: "Stern- und Dreieckschaltung mit Zeigerbild und Sinuskurven",
+    beschreibung: "Schaltung, U_eff, Frequenz und Strangwiderstand verändern – Schaltbild, Zeigerbild, Sinuskurven sowie Ströme und Leistung vergleichen.",
     controls: [
       { id: "schaltung", label: "Schaltung", typ: "select", value: "stern", optionen: [["stern", "Stern (Y)"], ["dreieck", "Dreieck (Δ)"]] },
       { id: "R", label: "Strangwiderstand R", min: 10, max: 100, step: 5, value: 40, unit: " Ω" },
+      { id: "Ueff", label: "Außenleiterspannung U_eff", min: 100, max: 600, step: 10, value: 400, unit: " V" },
+      { id: "f", label: "Frequenz f", min: 10, max: 100, step: 1, value: 50, unit: " Hz" },
+      { id: "play", typ: "button", label: "▶ Abspielen" },
+      { id: "labUhat", label: "û anzeigen", typ: "check", value: true },
+      { id: "labUeff", label: "U_eff anzeigen", typ: "check", value: true },
+      { id: "labUss", label: "Spitze-Tal anzeigen", typ: "check", value: true },
     ],
-    render(v) {
-      const U = 400;
-      const R = v.R;
+    anim: true,
+    render(v, t = 0) {
+      const U = v.Ueff;
+      const Rstr = v.R;
+      const f = v.f;
+      const Tms = 1000 / f;
+      const Ttxt = Tms >= 10 ? nf(Tms, 1) : nf(Tms, 2);
+      const Uhat = Math.SQRT2 * U;
+      const Uss = 2 * Uhat;
       const stern = v.schaltung === "stern";
       const Ustr = stern ? U / Math.sqrt(3) : U;
-      const Istr = Ustr / R;
+      const Istr = Ustr / Rstr;
       const IL = stern ? Istr : Math.sqrt(3) * Istr;
       const Ptot = 3 * Ustr * Istr;
       const Pkw = Ptot / 1000;
@@ -843,22 +888,22 @@
       if (stern) {
         const A = { x: 96, y: 74 }, B = { x: 188, y: 74 }, Cc = { x: 280, y: 74 }, N = { x: 188, y: 206 };
         body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
-        body += T(142, 34, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
+        body += T(142, 34, `Außenleiterspannung U = ${nf(U, 0)} V`, "dgm-small", "middle");
         body += res(A.x, A.y, N.x, N.y, "R");
         body += res(B.x, B.y, N.x, N.y, "R");
         body += res(Cc.x, Cc.y, N.x, N.y, "R");
         body += node(A.x, A.y, "L1", -6, -12, "end") + node(B.x, B.y, "L2", 0, -12, "middle") + node(Cc.x, Cc.y, "L3", 6, -12, "start");
         body += node(N.x, N.y, "N", 10, 4, "start");
-        body += T(142, 272, "U_Str = U/√3 ≈ 231 V", "dgm-small", "middle");
+        body += T(142, 272, `U_Str = U/√3 ≈ ${nf(Ustr, 1)} V`, "dgm-small", "middle");
       } else {
         const A = { x: 96, y: 74 }, B = { x: 280, y: 74 }, Cc = { x: 188, y: 198 };
         body += arrow(A.x, 42, B.x, 42, "dgm-ink", "dgm-head-ink", 7) + arrow(B.x, 42, A.x, 42, "dgm-ink", "dgm-head-ink", 7);
-        body += T(188, 34, "Außenleiterspannung U = 400 V", "dgm-small", "middle");
+        body += T(188, 34, `Außenleiterspannung U = ${nf(U, 0)} V`, "dgm-small", "middle");
         body += res(A.x, A.y, B.x, B.y, "R");
         body += res(B.x, B.y, Cc.x, Cc.y, "R");
         body += res(Cc.x, Cc.y, A.x, A.y, "R");
         body += node(A.x, A.y, "L1", -8, -10, "end") + node(B.x, B.y, "L2", 8, -10, "start") + node(Cc.x, Cc.y, "L3", 0, 20, "middle");
-        body += T(188, 272, "U_Str = U = 400 V", "dgm-small", "middle");
+        body += T(188, 272, `U_Str = U = ${nf(Ustr, 0)} V`, "dgm-small", "middle");
       }
 
       // Zeigerbild der drei um 120° versetzten Strangströme
@@ -883,10 +928,74 @@
       body += C(pcx, pcy, 3.2, "dgm-node");
       body += T(pcx, 272, `I_Str = ${nf(Istr, 2)} A`, "dgm-num", "middle");
 
-      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt $U_{\\mathrm{Str}} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$ und $P = ${nf(Pkw, 2)}\\ \\mathrm{kW}$. Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
+      // Sinuskurven der drei um 120° versetzten Außenleiterspannungen
+      const beta = (((t / 4) * 2 * Math.PI) % (4 * Math.PI) + 4 * Math.PI) % (4 * Math.PI);
+      const cx0 = 100, cx1 = 570, cyc = 430, camp = 56, cspan = cx1 - cx0;
+      const xOf = (th) => cx0 + (th / (4 * Math.PI)) * cspan;
+      body += T(cx0, 320, "Sinuskurven der drei Außenleiterspannungen u12, u23, u31", "dgm-label");
+      const phases = [
+        { shift: 0, cls: "dgm-sin-p1", dot: "dgm-dot-p1", num: "dgm-num-u", label: "u12(t)" },
+        { shift: (2 * Math.PI) / 3, cls: "dgm-sin-p2", dot: "dgm-dot-p2", num: "dgm-num-i", label: "u23(t)" },
+        { shift: (4 * Math.PI) / 3, cls: "dgm-sin-p3", dot: "dgm-dot-p3", num: "dgm-num-p3", label: "u31(t)" },
+      ];
+      phases.forEach((ph, i) => {
+        const lx = cx0 + i * 108;
+        body += L(lx, 342, lx + 22, 342, ph.cls) + T(lx + 27, 346, ph.label, ph.num);
+      });
+      body += R(cx0 - 6, cyc - camp - 8, cspan + 12, 2 * camp + 16, "dgm-frame");
+      body += L(cx0, cyc, cx1, cyc, "dgm-axis") + L(cx0, cyc - camp, cx0, cyc + camp, "dgm-axis");
+      [0, 0.25, 0.5, 0.75, 1].forEach((frac) => {
+        const x = xOf(frac * 4 * Math.PI);
+        body += L(x, cyc - camp, x, cyc + camp, "dgm-grid");
+      });
+      [["0", 0], ["T/2", Math.PI], ["T", 2 * Math.PI], ["3T/2", 3 * Math.PI], ["2T", 4 * Math.PI]].forEach(([lab, th]) => {
+        body += T(xOf(th), cyc + camp + 18, lab, "dgm-small", "middle");
+      });
+      body += T(cx0 - 8, cyc + 3.5, "0", "dgm-small", "end");
+      const curve = (shift) => {
+        const pts = [];
+        for (let i = 0; i <= 200; i++) {
+          const th = (4 * Math.PI * i) / 200;
+          pts.push(`${xOf(th).toFixed(1)} ${(cyc - camp * Math.sin(th - shift)).toFixed(1)}`);
+        }
+        return "M" + pts.join(" L");
+      };
+      phases.forEach((ph) => { body += P(curve(ph.shift), ph.cls); });
+
+      if (v.labUhat) {
+        const y = cyc - camp;
+        body += L(cx0, y, cx1, y, "dgm-guide");
+        body += T(cx0 - 8, y + 3.5, `û = ${nf(Uhat, 1)} V`, "dgm-num-u", "end");
+      }
+      if (v.labUeff) {
+        const y = cyc - camp / Math.SQRT2;
+        body += L(cx0, y, cx1, y, "dgm-guide");
+        body += T(cx0 - 8, y + 3.5, `U_eff = ${nf(U, 0)} V`, "dgm-num-u", "end");
+      }
+      if (v.labUss) {
+        const xA = cx1 + 14;
+        body += L(cx1, cyc - camp, xA + 4, cyc - camp, "dgm-guide");
+        body += L(cx1, cyc + camp, xA + 4, cyc + camp, "dgm-guide");
+        body += arrow(xA, cyc - camp, xA, cyc + camp, "dgm-ink", "dgm-head-ink", 5);
+        body += arrow(xA, cyc + camp, xA, cyc - camp, "dgm-ink", "dgm-head-ink", 5);
+        body += T(xA + 16, cyc, `U_SS = ${nf(Uss, 1)} V`, "dgm-num-u", "middle", `transform="rotate(-90 ${xA + 16} ${cyc})"`);
+      }
+
+      const xCur = xOf(beta);
+      body += L(xCur, cyc - camp - 6, xCur, cyc + camp + 6, "dgm-guide");
+      phases.forEach((ph) => {
+        body += C(xCur, cyc - camp * Math.sin(beta - ph.shift), 3.6, ph.dot);
+      });
+      body += T(cx0, 530, `120° ≙ T/3 = ${nf(Tms / 3, 2)} ms bei f = ${nf(f, 0)} Hz`, "dgm-small");
+
+      const fazit = `In ${stern ? "Sternschaltung" : "Dreieckschaltung"} gilt bei $U_{\\mathrm{eff}} = ${nf(U, 0)}\\ \\mathrm{V}$ und $f = ${nf(f, 0)}\\ \\mathrm{Hz}$: $U_{\\mathrm{Str}} = ${nf(Ustr, 1)}\\ \\mathrm{V}$, $I_{\\mathrm{Str}} = ${nf(Istr, 2)}\\ \\mathrm{A}$, $I_L = ${nf(IL, 2)}\\ \\mathrm{A}$ und $P = ${nf(Pkw, 2)}\\ \\mathrm{kW}$. Die drei Außenleiterspannungen sind um $120^\\circ$ versetzt ($\\Delta t = T/3 = ${nf(Tms / 3, 2)}\\ \\mathrm{ms}$); ihr Scheitelwert ist $\\hat u = \\sqrt{2}\\,U_{\\mathrm{eff}} = ${nf(Uhat, 1)}\\ \\mathrm{V}$, der Spitze-Tal-Wert $U_{\\mathrm{SS}} = 2\\hat u = ${nf(Uss, 1)}\\ \\mathrm{V}$. Bei gleichem $R$ nimmt die Dreieckschaltung die dreifache Leistung auf; ein für 230/400 V gewickelter Motor darf deshalb in Dreieck nur an 230 V Strangspannung (Stern-Dreieck-Anlauf: kurzzeitig) betrieben werden.`;
       return {
-        svg: svg(640, 290, body, stern ? "Sternschaltung mit Zeigerbild" : "Dreieckschaltung mit Zeigerbild"),
+        svg: svg(640, 552, body, stern ? "Sternschaltung mit Zeigerbild und drei Sinuskurven" : "Dreieckschaltung mit Zeigerbild und drei Sinuskurven"),
         werte: [
+          ["U_eff", `${nf(U, 0)} V`],
+          ["û", `${nf(Uhat, 1)} V`],
+          ["Spitze-Tal U_SS", `${nf(Uss, 1)} V`],
+          ["f / T", `${nf(f, 0)} Hz / ${Ttxt} ms`],
           ["U_Str", `${nf(Ustr, 1)} V`],
           ["I_Str", `${nf(Istr, 2)} A`],
           ["I_L", `${nf(IL, 2)} A`],
@@ -1496,6 +1605,9 @@
     if (c.typ === "button") {
       return `<button type="button" class="dgm-btn" data-act="${esc(c.id)}">${esc(c.label)}</button>`;
     }
+    if (c.typ === "check") {
+      return `<label class="dgm-ctrl dgm-ctrl-check"${slot}><input type="checkbox" data-in="${esc(c.id)}"${c.value ? " checked" : ""}><span class="dgm-ctrl-label">${esc(c.label)}</span></label>`;
+    }
     if (c.typ === "select") {
       const opts = c.optionen.map(([val, txt]) => `<option value="${esc(val)}"${String(val) === String(c.value) ? " selected" : ""}>${esc(txt)}</option>`).join("");
       return `<label class="dgm-ctrl"${slot}><span class="dgm-ctrl-label">${esc(c.label)}</span><select data-in="${c.id}" aria-label="${esc(c.label)}">${opts}</select></label>`;
@@ -1740,7 +1852,9 @@
         ctrls.forEach((c) => {
           const inp = fig.querySelector(`[data-in="${c.id}"]`);
           if (!inp) return;
-          if (c.typ === "select") {
+          if (c.typ === "check") {
+            vals[c.id] = inp.checked;
+          } else if (c.typ === "select") {
             vals[c.id] = inp.value;
           } else if (c.text) {
             const num = fig.querySelector(`[data-in-num="${c.id}"]`);
