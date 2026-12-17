@@ -244,7 +244,7 @@
   /* Vier Grundmuster: durchgehend diagonal, alternierend diagonal, wilde Punkte, komplett gestrichelt. */
   const WALL_PATTERNS = {
     diag: (id) => `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#efe8da"/><line x1="0" y1="0" x2="0" y2="7" class="dgm-hatch-line"/></pattern>`,
-    alt: (id) => `<pattern id="${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f0eadc"/><line x1="0" y1="0" x2="0" y2="10" class="dgm-hatch-line"/><line x1="5" y1="0" x2="5" y2="10" class="dgm-hatch-dash"/></pattern>`,
+    alt: (id) => `<pattern id="${id}" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#f0eadc"/><path d="M8 2 C2 2 2 7.5 8 8 C14 8.5 14 14 8 14 C2 14 2 8.5 8 8 C14 7.5 14 2 8 2 Z" class="dgm-hatch-line" fill="none"/></pattern>`,
     dots: (id) => `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#efe9de"/><circle cx="2.2" cy="3.1" r=".9" class="dgm-dot"/><circle cx="6.4" cy="1.7" r=".5" class="dgm-dot"/><circle cx="11.2" cy="4.3" r="1" class="dgm-dot"/><circle cx="15.4" cy="2.2" r=".6" class="dgm-dot"/><circle cx="8.3" cy="8.1" r=".75" class="dgm-dot"/><circle cx="3.8" cy="10.4" r="1.05" class="dgm-dot"/><circle cx="13.4" cy="11.2" r=".85" class="dgm-dot"/><circle cx="6.7" cy="14.3" r=".55" class="dgm-dot"/><circle cx="1.4" cy="15.1" r=".5" class="dgm-dot"/><circle cx="11.8" cy="15.6" r=".95" class="dgm-dot"/><circle cx="16.7" cy="9.1" r=".45" class="dgm-dot"/><circle cx="16.2" cy="16.9" r=".55" class="dgm-dot"/></pattern>`,
     dash: (id) => `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ddd5c9"/><line x1="0" y1="0" x2="0" y2="8" class="dgm-hatch-dash"/></pattern>`,
   };
@@ -545,11 +545,12 @@
         while (i < layers.length - 1 && x > xsB[i + 1]) i++;
         return i;
       };
-      const thAtX = (x) => {
+      // p_sat vereinfacht linear zwischen den Schichtgrenzen
+      const psatAtX = (x) => {
         const i = layerAt(x);
         const f = Math.max(0, Math.min(1, (x - xsB[i]) / widths[i]));
-        const th0 = i === 0 ? thSi : bounds[i - 1].th;
-        return th0 + (bounds[i].th - th0) * f;
+        const p0 = i === 0 ? psat(thSi) : bounds[i - 1].psat;
+        return p0 + (bounds[i].psat - p0) * f;
       };
       // Dampfteildruck ohne Tau: vereinfacht linear über die Wanddicke
       const pAtX = (x) => pi + ((pe - pi) * (x - xs)) / (xe - xs);
@@ -562,7 +563,7 @@
           const N = 60;
           const dif = (f) => {
             const x = xA + (xB - xA) * f;
-            return pAtX(x) - psat(thAtX(x));
+            return pAtX(x) - psatAtX(x);
           };
           let open = null;
           for (let k = 0; k <= N; k++) {
@@ -599,12 +600,6 @@
         body += R(xsB[i], bandTop, widths[i], bandH, "dgm-layer", `fill="${l.fill}"`);
         body += L(xsB[i], bandTop, xsB[i], yB, "dgm-guide");
       });
-      // Tauwasserzone im Wandquerschnitt deutlich markieren
-      zones.forEach(([xa, xb]) => {
-        body += R(xa, bandTop, Math.max(1, xb - xa), bandH, "dgm-tauzone", `fill="url(#gl-tau)"`);
-        body += L(xa, bandTop, xa, bandTop + bandH, "dgm-guide-warn");
-        body += L(xb, bandTop, xb, bandTop + bandH, "dgm-guide-warn");
-      });
       layers.forEach((l, i) => {
         const w = widths[i];
         if (w >= 62) {
@@ -629,15 +624,9 @@
       body += L(x0, yT, x0, yB, "dgm-axis");
       body += L(x0, yB, x1, yB, "dgm-axis");
 
-      // Sättigungsdruckkurve p_sat(theta), dicht abgetastet je Schicht
-      const satPts = [];
-      layers.forEach((l, i) => {
-        const M = 12;
-        for (let k = i === 0 ? 0 : 1; k <= M; k++) {
-          const x = xsB[i] + widths[i] * (k / M);
-          satPts.push([x, yP(psat(thAtX(x)))]);
-        }
-      });
+      // Sättigungskurve p_sat(theta): linear zwischen den Schichtgrenzen
+      const satPts = [[xs, yP(psat(thSi))]];
+      bounds.forEach((b, i) => satPts.push([xsB[i + 1], yP(b.psat)]));
       body += P("M" + satPts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"), "dgm-ink");
 
       // Dampfdruckverlauf: ohne Tau gerade, mit Tau bis zur Tauebene und dann weiter
@@ -653,7 +642,7 @@
         for (let k = 0; k <= N; k++) {
           const x = xa + (xb - xa) * (k / N);
           top.push([x, yP(pAtX(x))]);
-          bot.push([x, yP(psat(thAtX(x)))]);
+          bot.push([x, yP(psatAtX(x))]);
         }
         const poly = top.concat(bot.reverse());
         body += P("M" + poly.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L") + " Z", "dgm-tauarea", `fill="url(#gl-tau)"`);
@@ -661,14 +650,10 @@
 
       if (tau) {
         const xt = xsB[tau.idx + 1];
-        body += L(xt, bandTop, xt, yB, "dgm-guide-warn");
+        body += L(xt, yT, xt, yB, "dgm-guide-warn");
         body += C(xt, yP(tau.psat), 3.6, "dgm-dot-warn");
         const tauRight = xt < 500;
         body += T(xt + (tauRight ? 6 : -6), yP(tau.psat) - 7, "Tauebene", "dgm-tiny", tauRight ? "start" : "end");
-        if (zones.length) {
-          const zMid = (zones[0][0] + zones[zones.length - 1][1]) / 2;
-          body += T(Math.max(xs + 42, Math.min(xe - 42, zMid)), bandTop + bandH + 14, "Tauwasserzone", "dgm-num-warn", "middle");
-        }
       }
       body += T(xs, yP(pi) - 7, `${pi} Pa`, "dgm-num");
       body += T(xe, yP(pe) - 7, `${pe} Pa`, "dgm-num", "end");
