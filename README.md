@@ -42,9 +42,14 @@ assets/tasks-analysis.js         Aufgabengeneratoren für Analysis
 assets/tasks-iw.js               Aufgabengeneratoren für Ingenieurwissenschaften
 assets/diagrams-iw.js            Interaktive SVG-Diagramme für Ingenieurwissenschaften (Regler)
 assets/app.js                    Rendern der Aufgaben, Lösung aufklappen, KaTeX
-vendor/katex/                    KaTeX 0.16.11 (lokal)
+vendor/katex/                    KaTeX 0.16.11 (lokal, MIT-Lizenz in vendor/katex/LICENSE)
 tests/check.js                   Selbsttest der Generatoren (Node)
-USEFULL/                         Vorgaben, Notizen, Material der Lehrkraft
+tests/check-diagrams.js          Konsistenztest der Diagramme/Seiten (Node)
+tests/check-rechtliches.js       Prüfung der Rechtshinweise/Footer-Links (Node)
+rechtliches.html                 Rechtliche Hinweise (Website)
+RECHTLICHE-HINWEISE.md           Rechtliche Hinweise (Markdown)
+LICENSE                          MIT-Lizenz für den Quellcode
+USEFULL/                         lokaler Ordner (per .gitignore ausgeschlossen, nicht im Repo)
 ```
 
 ## Aufgaben
@@ -73,15 +78,37 @@ derselben Aufgabe.
 
 ```sh
 node tests/check.js
+node tests/check-diagrams.js
+node tests/check-rechtliches.js
 ```
 
 Lässt jede Aufgabe 300-mal durchlaufen und prüft auf kaputte Werte,
 unpaarige `$`-Delimiter und unausgeglichene Klammern/LaTeX-Umgebungen.
+`tests/check-diagrams.js` prüft Diagramme, Navigation und Seitenkonsistenz,
+`tests/check-rechtliches.js` die Rechtshinweise und Footer-Links.
 
-## Quellen
+## Quellen und Herkunft
 
 - Abiturvorgaben 2027 und Konstruktionsvorgaben 2027 (Standardsicherung NRW),
-  Aufgabenvorlagen 2027 A/B, Bildungsstandards Mathematik: `USEFULL/`
-- Notizen und Material der Lehrkraft: `USEFULL/Vektoren .pdf`, `USEFULL/Matrizen/`, `USEFULL/INGENIEURWISSENSCHAFTEN/`
+  Aufgabenvorlagen 2027 A/B, Bildungsstandards Mathematik
+- Amtliche Vorgaben, Konstruktionsvorgaben und Formelsammlung 2027 für
+  Ingenieurwissenschaften (PbLK Technik)
 
-Alle Aufgaben sind selbst erstellt – keine Original-Prüfungsaufgaben.
+Die amtlichen Vorgaben dienen nur der fachlichen Orientierung. Fremde
+Arbeitsblätter, PDFs, Videos oder Lehrbuchtexte sind nicht Bestandteil dieses
+öffentlichen Repositories. Der lokale Ordner `USEFULL/` ist per `.gitignore`
+ausgeschlossen und wird nicht veröffentlicht. Die Aufgaben sind eigenständige
+Übungsaufgaben, keine Original-Prüfungsaufgaben.
+
+## Lizenz und Rechte
+
+- **Quellcode** (JavaScript, CSS, HTML-Struktur): MIT-Lizenz, siehe [`LICENSE`](LICENSE).
+- **Lerninhalte** (Texte, Erläuterungen, Aufgaben, Lösungswege, Diagramme und
+  Gestaltung): urheberrechtlich geschützt, alle Rechte vorbehalten; nicht von
+  der MIT-Lizenz umfasst.
+- **KaTeX 0.16.11** in `vendor/katex/`: MIT-Lizenz, siehe
+  [`vendor/katex/LICENSE`](vendor/katex/LICENSE).
+
+Alle weiteren Hinweise (Unabhängigkeit, Herkunft, Haftung) stehen in
+[`RECHTLICHE-HINWEISE.md`](RECHTLICHE-HINWEISE.md) und auf der Website unter
+`rechtliches.html`.
