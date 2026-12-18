@@ -39,7 +39,7 @@
     const w = pick([160, 170, 175, 180, 185, 190]);
     const rhoZ = pick([3.0, 3.1]);
     const rhoG = 2.6;
-    const p = 15; // 1,5 Vol.-% Luftporen = 15 dm³/m³
+    const p = 15; // 15 dm³ Luftporen je m³ (entspricht 1,5 Vol.-%)
     const wz = w / z;
     const wzOk = wz <= 0.6 + 1e-9;
     const gExact = (1000 - p - z / rhoZ - w / 1.0) * rhoG;
@@ -129,7 +129,7 @@
      12.1 Drehen: Schnittdaten und Leistung
      ========================================================= */
   function genDrehen() {
-    const D = pick([60, 70, 80, 90, 100, 110, 120]);
+    const D = pick([60, 70, 80, 90, 100, 110, 125]);
     const ap = pick([1.5, 2, 2.5, 3, 3.5, 4]);
     const d1 = D - 2 * ap;
     const vc = pick([150, 160, 180, 200, 220, 250]);
@@ -524,8 +524,8 @@
 
   function passPzul(mat) {
     const werte = [];
-    if (mat.re !== null) werte.push(mat.re / 1.5); // S_F = 1,5 (größte Sicherheit für Stahl)
-    werte.push(mat.rm / 2.0); // S_B = 2,0 (größte Sicherheit für Gusseisen)
+    if (mat.re !== null) werte.push(mat.re / 1.5); // Sicherheitsbeiwert S_F = 1,5 für Stahl
+    werte.push(mat.rm / 2.0); // Sicherheitsbeiwert S_B = 2,0 für Gusseisen
     return Math.min.apply(null, werte);
   }
 
@@ -569,7 +569,7 @@
         <thead><tr><th class="mid">Werkstoff</th><th class="mid">$R_e$ [N/mm²]</th><th class="mid">$R_m$ [N/mm²]</th><th class="mid">$S_F$ (Stahl/GS)</th><th class="mid">$S_B$ (Grauguss)</th></tr></thead>
         <tbody>${matRows}</tbody>
       </table>
-      <p>Richtwerte nach DIN 6892: für Stahl/GS $S_F \\approx 1{,}1\\ldots1{,}5$, für Grauguss $S_B \\approx 1{,}5\\ldots2{,}0$ (jeweils größte Sicherheit); bei Stahl ist $p_{\\mathrm{zul}}=\\min(R_e/S_F;\\ R_m/S_B)$, bei Gusseisen $p_{\\mathrm{zul}}=R_m/S_B$. Ausführungsrichtwert $L/d \\approx 1{,}1\\ldots1{,}4$ (Stahl/GS) bzw. $1{,}6\\ldots2{,}1$ (Grauguss).</p>
+      <p>Richtwerte nach DIN 6892: für Stahl/GS $S_F \\approx 1{,}1\\ldots1{,}5$, für Grauguss $S_B \\approx 1{,}5\\ldots2{,}0$ (jeweils höchster Sicherheitsbeiwert); bei Stahl ist $p_{\\mathrm{zul}}=\\min(R_e/S_F;\\ R_m/S_B)$, bei Gusseisen $p_{\\mathrm{zul}}=R_m/S_B$. Ausführungsrichtwert $L/d \\approx 1{,}1\\ldots1{,}4$ (Stahl/GS) bzw. $1{,}6\\ldots2{,}1$ (Grauguss).</p>
       <p>a) Ermitteln Sie die zulässige Flächenpressung für Welle und Nabe und bestimmen Sie den maßgebenden Werkstoff.<br>
       b) Ermitteln Sie die Passfedermaße $b$, $h$ und $t_1$ sowie die tragende Höhe $h_{\\mathrm{tr}}$ in der Nabe.<br>
       c) Berechnen Sie die erforderliche tragende Länge $l_{\\mathrm{tr,erf}}$ und wählen Sie eine genormte Passfederlänge $l$.<br>
@@ -768,25 +768,25 @@
       </div>`;
 
     const aufgabe = `
-      <p>Für die Bodenplatte einer Waschhalle wird eine grob- bis mittelkörnige Gesteinskörnung geliefert. Das Größtkorn darf $16\\ \\mathrm{mm}$ nicht überschreiten. Gefordert ist eine Körnungsziffer im Bereich $3{,}8 \\le k \\le 4{,}6$.</p>
-      <p>Das Protokoll des Siebversuchs weist folgende Werte aus (kumulierte Rückstände bzw. Durchgang):</p>
+      <p>Für die Sohlplatte einer Lagerhalle ist eine grob- bis mittelkörnige Gesteinskörnung vorgesehen. Das Größtkorn darf höchstens $16\\ \\mathrm{mm}$ betragen; verlangt wird eine Körnungsziffer von $3{,}8$ bis $4{,}6$.</p>
+      <p>Aus dem Siebprotokoll ergeben sich folgende kumulierte Rückstände und Siebdurchgänge:</p>
       ${table}
-      <p>a) Berechnen Sie die Körnungsziffer $k$ und erläutern Sie, wie sie aus den Siebrückständen ermittelt wird.<br>
-      b) Bestimmen Sie das Größtkorn $D_{\\max}$ und prüfen Sie, ob die gelieferte Gesteinskörnung die beiden Forderungen erfüllt.<br>
-      c) Ermitteln Sie den Feinkornanteil ($<0{,}25\\ \\mathrm{mm}$) und erläutern Sie die Folgen eines zu hohen Feinkornanteils.</p>`;
+      <p>a) Berechnen Sie die Körnungsziffer $k$ aus den kumulierten Rückständen und beschreiben Sie, wie dieser Kennwert gebildet wird.<br>
+      b) Lesen Sie das Größtkorn $D_{\\max}$ ab und beurteilen Sie, ob die Gesteinskörnung die Vorgaben erfüllt.<br>
+      c) Bestimmen Sie den Feinkornanteil ($<0{,}25\\ \\mathrm{mm}$) und erklären Sie, weshalb ein zu hoher Feinanteil nachteilig ist.</p>`;
 
-    const aufgabeSach = mitSachbezug(aufgabe, `<p>Für die Bodenplatte bei der <strong>Bunkerrenovierung</strong> wird eine grob- bis mittelkörnige Gesteinskörnung geliefert. Das Größtkorn darf $16\\ \\mathrm{mm}$ nicht überschreiten. Gefordert ist eine Körnungsziffer im Bereich $3{,}8 \\le k \\le 4{,}6$.</p>`);
+    const aufgabeSach = mitSachbezug(aufgabe, `<p>Für die Sohlplatte bei der <strong>Bunkerrenovierung</strong> ist eine grob- bis mittelkörnige Gesteinskörnung vorgesehen. Das Größtkorn darf höchstens $16\\ \\mathrm{mm}$ betragen; verlangt wird eine Körnungsziffer von $3{,}8$ bis $4{,}6$.</p>`);
     const loesung = `
       <h4>a) Körnungsziffer</h4>
-      <p class="schritt">Die Körnungsziffer ist die Summe aller kumulierten Siebrückstände ab $0{,}25\\ \\mathrm{mm}$, geteilt durch 100:</p>
+      <p class="schritt">Die Körnungsziffer ergibt sich als Summe der kumulierten Siebrückstände ab $0{,}25\\ \\mathrm{mm}$, dividiert durch 100:</p>
       ${d(`k=\\frac{\\sum R_i}{100}=\\frac{${residues.map((x) => f(x, 0)).join("+")}}{100}
         =\\frac{${f(residues.reduce((a, b) => a + b, 0), 0)}}{100}=${f(k, 2)}`)}
-      <p class="schritt">Die Sieblinie wird mit den Durchgangswerten gegen die Sieblochweite aufgetragen und mit den Regelsieblinien A, B und C verglichen.</p>
+      <p class="schritt">Dazu werden die Durchgangswerte über der Sieblochweite aufgetragen und mit den Regelsieblinien A, B und C abgeglichen.</p>
       <h4>b) Größtkorn und Beurteilung</h4>
-      <p class="schritt">Das Größtkorn ist die kleinste Siebgröße, bei der der Siebdurchgang $100\\,\\%$ beträgt. Hier ist das bei $D_{\\max} = ${dmax === 16 ? "16" : "31,5"}\\ \\mathrm{mm}$ der Fall.</p>
-      <p class="schritt">Körnungsziffer: $k = ${f(k, 2)}${kOk ? "\\ \\text{liegt im geforderten Bereich}" : "\\ \\text{liegt außerhalb des geforderten Bereichs}"}$; Größtkorn: $D_{\\max} = ${dmax === 16 ? "16" : "31,5"}\\ \\mathrm{mm}${dOk ? "\\le 16\\ \\mathrm{mm}" : "&gt; 16\\ \\mathrm{mm}"}$. ${ok ? "Die Gesteinskörnung erfüllt damit <strong>beide Forderungen</strong>." : "Die Gesteinskörnung erfüllt damit <strong>nicht beide Forderungen</strong> und ist für die Bodenplatte ungeeignet."}</p>
+      <p class="schritt">Das Größtkorn entspricht der kleinsten Siebweite, bei der $100\\,\\%$ Durchgang vorliegen. Im Protokoll ist das bei $D_{\\max} = ${dmax === 16 ? "16" : "31,5"}\\ \\mathrm{mm}$ der Fall.</p>
+      <p class="schritt">Körnungsziffer: $k = ${f(k, 2)}${kOk ? "\\ \\text{liegt im geforderten Bereich}" : "\\ \\text{liegt außerhalb des geforderten Bereichs}"}$; Größtkorn: $D_{\\max} = ${dmax === 16 ? "16" : "31,5"}\\ \\mathrm{mm}${dOk ? "\\le 16\\ \\mathrm{mm}" : "&gt; 16\\ \\mathrm{mm}"}$. ${ok ? "Damit sind <strong>beide Vorgaben erfüllt</strong>." : "Damit sind <strong>nicht beide Vorgaben erfüllt</strong>; die Gesteinskörnung ist für die Sohlplatte ungeeignet."}</p>
       <h4>c) Feinkornanteil</h4>
-      <p class="schritt">Der Feinkornanteil entspricht dem Siebdurchgang bei $0{,}25\\ \\mathrm{mm}$: $${f(fein, 0)}\\,\\%$. Ein zu hoher Feinkornanteil erhöht den Wasserbedarf und den Zementleimanteil, begünstigt Schwinden und Rissbildung und verschlechtert die Verarbeitbarkeit bzw. den Deckenschluss. Außerdem kann die Oberfläche bei zu viel Feinanteil zum Absanden oder Bluten neigen.</p>`;
+      <p class="schritt">Der Feinkornanteil entspricht dem Siebdurchgang bei $0{,}25\\ \\mathrm{mm}$: $${f(fein, 0)}\\,\\%$. Ein überhöhter Feinanteil steigert den Wasser- und Zementleimanspruch, fördert Schwinden und Rissneigung und beeinträchtigt die Verarbeitbarkeit sowie den Deckenschluss. Zudem sind Absanden oder Bluten an der Oberfläche möglich.</p>`;
 
     return { aufgabe, aufgabeSach, loesung };
   }
@@ -840,7 +840,7 @@
     const wzActual = w / z;
     const rhoZ = pick([3.0, 3.05, 3.1]);
     const rhoG = pick([2.6, 2.65, 2.7, 2.75]);
-    const p = 15; // 1,5 Vol.-% Luftporen = 15 dm³/m³
+    const p = 15; // 15 dm³ Luftporen je m³ (entspricht 1,5 Vol.-%)
     const gDry = (1000 - p - z / rhoZ - w / 1.0) * rhoG;
     const e = pick([2.5, 3.0, 3.5, 4.0, 4.5]);
     const waterAgg = (gDry * e) / 100;
