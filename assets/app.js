@@ -18,7 +18,7 @@
   let sachbezugAktiv = true;
 
   function article(task, data, mitSachbezug) {
-    const hilfsmittel = task.hilfsmittel || (task.teil === "A" ? "ohne Hilfsmittel" : "mit MMS (GeoGebra CAS)");
+    const hilfsmittel = task.hilfsmittel || (task.teil === "A" ? "ohne Hilfsmittel" : "mit MMS (GeoGebra Suite)");
     const punkte = task.punkte || (task.teil === "A" ? "5 Punkte" : "30 Punkte");
     const aufgabe = mitSachbezug && data.aufgabeSach ? data.aufgabeSach : data.aufgabe;
     return `

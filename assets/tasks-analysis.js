@@ -286,7 +286,7 @@
   }
 
   /* =========================================================
-     TEIL B – mit Hilfsmitteln (MMS / GeoGebra CAS)
+     TEIL B – mit Hilfsmitteln (MMS / GeoGebra Suite)
      ========================================================= */
 
   /* B1: e-Funktion – Kurvendiskussion und Fläche */
@@ -412,7 +412,7 @@
         ${li("Bestimmen Sie den Bestand $f(t)$ aus der Änderungsrate $r(t)$.", 6)}
         ${li(`Berechnen Sie den Bestand nach $t=${T}$ Stunden.`, 4)}
         ${li(`Bestimmen Sie die mittlere Zuflussrate $\\bar r=\\dfrac{1}{${T}}\\displaystyle\\int_0^{${T}} r(t)\\,dt$.`, 6)}
-        ${li(`Die Länge des Graphen von $f$ über $[0;${T}]$ lässt sich mit $L=\\displaystyle\\int_0^{${T}}\\sqrt{1+(f'(t))^2}\\,dt$ berechnen. Bestimmen Sie $L$ näherungsweise mit dem CAS.`, 10)}
+        ${li(`Die Länge des Graphen von $f$ über $[0;${T}]$ lässt sich mit $L=\\displaystyle\\int_0^{${T}}\\sqrt{1+(f'(t))^2}\\,dt$ berechnen. Bestimmen Sie $L$ näherungsweise mit der GeoGebra Suite (CAS oder Grafikrechner).`, 10)}
         ${li("Interpretieren Sie das Ergebnis aus b) und c) im Sachkontext.", 4)}
       </ol>`;
 
@@ -430,7 +430,7 @@
       <h4>d) Bogenlänge</h4>
       <p class="schritt">Mit $f'(t)=${polyTex(r, "t")}$:</p>
       ${d(`L=\\int_0^{${T}}\\sqrt{1+\\left(${polyTex(r, "t")}\\right)^2}\\,dt`)}
-      <p class="schritt">Numerisch mit dem CAS (z. B. <code>Integral(√(1 + r^2), 0, ${T})</code>):</p>
+      <p class="schritt">Numerisch mit der GeoGebra Suite (z. B. CAS: <code>Integral(√(1 + r^2), 0, ${T})</code>):</p>
       ${d(`L\\approx ${num(L)}`)}
       <h4>e) Interpretation</h4>
       <p class="schritt">Nach $t=${T}$ Stunden befinden sich ${fT} Liter im Becken. Im Mittel flossen ${mean} Liter pro Stunde zu. Die Bogenlänge $L\\approx${num(L)}$ ist ein rein geometrisches Maß für die „Länge“ des Bestandsgraphen (Längeneinheit der $(t;f)$-Ebene, nicht Liter).</p>`;

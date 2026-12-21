@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Analysis · Abitur 2027 · WLK Mathematik (Technik)</title>
-  <meta name="description" content="Analysis für das Abitur NRW 2027 im WLK Mathematik (Technik): ganzrationale und Exponentialfunktionen, Extrem- und Wendepunkte, Steckbriefaufgaben, Integral, Splines, GeoGebra CAS.">
+  <meta name="description" content="Analysis für das Abitur NRW 2027 im WLK Mathematik (Technik): ganzrationale und Exponentialfunktionen, Extrem- und Wendepunkte, Steckbriefaufgaben, Integral, Splines, GeoGebra Suite.">
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/style.css?v=20261218-01">
 </head>
@@ -44,7 +44,7 @@
       <li><a href="#rekonstruktion">7 Bestand rekonstruieren</a></li>
       <li><a href="#anwendungen">8 Anwendungen</a></li>
       <li><a href="#splines">9 Splines</a></li>
-      <li><a href="#cas">10 GeoGebra CAS</a></li>
+      <li><a href="#cas">10 GeoGebra Suite</a></li>
       <li><a href="#aufgaben">11 Aufgaben</a></li>
       <li><a href="#tipps">12 Prüfungstipps</a></li>
     </ol>
@@ -221,13 +221,13 @@
     <!-- ================= 8 ANWENDUNGEN ================= -->
     <h2 id="anwendungen"><span class="num">Abschnitt 8</span>Anwendungen mit vorgegebenen Formeln</h2>
 
-    <p>Im Aufgabenteil B (MMS) können Anwendungen mit einer <strong>vorgegebenen Formel</strong> vorkommen. Du musst dann nicht die Formel herleiten, aber sie korrekt mit der Funktion füllen und mit dem CAS auswerten.</p>
+    <p>Im Aufgabenteil B (MMS) können Anwendungen mit einer <strong>vorgegebenen Formel</strong> vorkommen. Du musst dann nicht die Formel herleiten, aber sie korrekt mit der Funktion füllen und mit der GeoGebra Suite auswerten (CAS für exakte Rechnung, Grafikrechner für Schaubild und numerische Integrale).</p>
 
     <h3>8.1 Bogenlänge</h3>
     $$\text{Die Länge des Graphen von }f\text{ über }[a;b]\text{ ist}\qquad L=\int_a^b\sqrt{1+(f'(x))^2}\,dx.$$
     <ul>
       <li>Zuerst $f'(x)$ berechnen und quadrieren.</li>
-      <li>Das Wurzelintegral wird meist numerisch mit dem CAS bestimmt (<code>Integral(√(1 + f'(x)^2), a, b)</code>).</li>
+      <li>Das Wurzelintegral wird meist numerisch mit dem CAS oder Grafikrechner bestimmt (<code>Integral(√(1 + f'(x)^2), a, b)</code>).</li>
       <li>Ergebnis auf sinnvolle Stellen runden und mit Einheit angeben.</li>
     </ul>
 
@@ -257,7 +257,7 @@
     <ol>
       <li>Ansatz für jedes Teilstück mit unbekannten Koeffizienten aufstellen (Grad nach Aufgabenstellung, z. B. quadratisch links, kubisch rechts).</li>
       <li>Bedingungen notieren: Stetigkeit, Differenzierbarkeit, Krümmung an der Nahtstelle und ggf. Randbedingungen (Wert/Steigung an den Enden).</li>
-      <li>Lineares Gleichungssystem lösen (im Teil B mit dem CAS, z. B. <code>Löse({…},{A,B,C})</code>).</li>
+      <li>Lineares Gleichungssystem lösen (im Teil B mit der GeoGebra Suite, z. B. im CAS <code>Löse({…},{A,B,C})</code>).</li>
       <li>Probe: Setze die Nahtstelle in beide Funktionen und Ableitungen ein.</li>
     </ol>
 
@@ -265,9 +265,15 @@
     <p>Streckenführungen (Straßen, Achterbahnen) werden aus Geraden- und Parabel-/Kubikstücken so zusammengesetzt, dass an den Übergängen kein Knick und keine Krümmungsänderung entsteht. Der Übergang wird durch $C^1$- bzw. $C^2$-Bedingungen beschrieben.</p>
 
     <!-- ================= 10 CAS ================= -->
-    <h2 id="cas"><span class="num">Abschnitt 10</span>Arbeiten mit dem GeoGebra CAS</h2>
+    <h2 id="cas"><span class="num">Abschnitt 10</span>Arbeiten mit der GeoGebra Suite</h2>
 
-    <p>Im Aufgabenteil B darf der GeoGebra CAS-Rechner verwendet werden. Die Rechenbefehle sind schnell getippt – der <strong>Lösungsweg</strong> (Ansatz, Bedingungen, Zwischenschritte) muss aber dokumentiert werden.</p>
+    <p>Im Aufgabenteil B darf die <strong>GeoGebra Suite</strong> (MMS) verwendet werden. Je nach Aufgabe sind die passenden Apps sinnvoller:</p>
+    <ul>
+      <li><strong>CAS:</strong> Ableitungen, Gleichungen, Gleichungssysteme, Stammfunktionen und Integrale exakt berechnen.</li>
+      <li><strong>Grafikrechner:</strong> Schaubilder zeichnen, Schnittstellen und Flächen kontrollieren, Wurzelintegrale numerisch auswerten.</li>
+      <li><strong>Geometrie:</strong> Funktionsgraphen und Tangenten am Punkt veranschaulichen.</li>
+    </ul>
+    <p>Die Rechenbefehle sind schnell getippt – der <strong>Lösungsweg</strong> (Ansatz, Bedingungen, Zwischenschritte) muss aber dokumentiert werden.</p>
 
     <table>
       <thead><tr><th>Was du brauchst</th><th>Eingabe im CAS</th></tr></thead>
@@ -286,12 +292,13 @@
     </table>
 
     <div class="hinweis">
-      <strong>Typische CAS-Fehler:</strong>
+      <strong>Typische Fehler in der GeoGebra Suite:</strong>
       <ul>
         <li><strong>Bruch statt Dezimal:</strong> <code>1/3</code> statt <code>0.33</code> tippen; mit <code>Numerisch(…, 2)</code> erst am Ende runden.</li>
         <li><strong>Definitionsmenge vergessen:</strong> Bei Anwendungen nur den sinnvollen Bereich betrachten (z. B. $x\ge0$).</li>
         <li><strong>Nur Ergebnis abschreiben:</strong> Der Ansatz („Produktregel“, „Stammfunktion“, „C²-Bedingungen“) muss in der Klausur auf Papier stehen.</li>
         <li><strong>Probe vergessen:</strong> Ableitung der Stammfunktion prüfen oder Lösung in die Bedingung einsetzen – kostet nur eine Zeile.</li>
+        <li><strong>Falsche App:</strong> Für exakte Terme das CAS nutzen; im Grafikrechner nur zeichnen bzw. numerisch kontrollieren.</li>
       </ul>
     </div>
 
@@ -306,7 +313,7 @@
         <li>Aufgabe lesen und <strong>zuerst ohne Hilfsmittel</strong> auf Papier rechnen.</li>
         <li>Ergebnis mit der Lösung vergleichen – nicht nur das Endergebnis, sondern auch die Zwischenschritte.</li>
         <li>„Neue Zahlen“ drücken und die Aufgabe erneut rechnen, bis der Weg sitzt.</li>
-        <li>Im Aufgabenteil B zusätzlich mit dem GeoGebra CAS nachrechnen.</li>
+        <li>Im Aufgabenteil B zusätzlich mit der GeoGebra Suite nachrechnen (CAS, bei Bedarf Grafikrechner zur Kontrolle).</li>
       </ol>
     </div>
 
@@ -323,7 +330,7 @@
     <div data-task="an-a8"></div>
 
     <h3 id="teil-b">Aufgabenteil B – mit Hilfsmitteln (MMS)</h3>
-    <p class="small">Im Abitur: drei Pflichtaufgaben (Analysis, Stochastik, Analytische Geometrie / Lineare Algebra), je 30 Bewertungseinheiten, Bearbeitung mit GeoGebra CAS und Formelsammlung.</p>
+    <p class="small">Im Abitur: drei Pflichtaufgaben (Analysis, Stochastik, Analytische Geometrie / Lineare Algebra), je 30 Bewertungseinheiten, Bearbeitung mit der GeoGebra Suite (MMS) und Formelsammlung.</p>
     <div data-task="an-b1"></div>
     <div data-task="an-b2"></div>
     <div data-task="an-b3"></div>
@@ -342,7 +349,7 @@
       <li><strong>Orientierter vs. geometrischer Flächeninhalt:</strong> Bei Flächen unterhalb der $x$-Achse Betrag nehmen bzw. stückweise integrieren.</li>
       <li><strong>Rekonstruktion:</strong> Die Integrationskonstante $C$ aus der Anfangsbedingung bestimmen.</li>
       <li><strong>Runden:</strong> Zwischenergebnisse exakt lassen und erst am Ende auf sinnvolle Stellen runden.</li>
-      <li><strong>CAS-Dokumentation:</strong> Ansatz und Zwischenschritte aufschreiben – nur das CAS-Ergebnis genügt nicht.</li>
+      <li><strong>Dokumentation der Hilfsmittel:</strong> Ansatz und Zwischenschritte aufschreiben – nur das Ergebnis aus CAS oder Grafikrechner genügt nicht.</li>
     </ul>
 
     <h3>12.2 Zeitmanagement</h3>
