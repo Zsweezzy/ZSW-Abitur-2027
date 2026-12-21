@@ -234,32 +234,31 @@
   /* =========================================================
      12.2 Stahlbeton: kd-Verfahren
      ========================================================= */
-  const KDT = {
-    classes: ["C 16/20", "C 20/25", "C 25/30", "C 30/37", "C 35/45", "C 40/50", "C 45/55", "C 50/60"],
-    rows: [
-      [12.44, 11.13, 9.95, 9.09, 8.41, 7.87, 7.42, 7.04, 2.32],
-      [6.84, 6.12, 5.47, 5.0, 4.63, 4.33, 4.08, 3.87, 2.34],
-      [5.08, 4.55, 4.07, 3.71, 3.44, 3.22, 3.03, 2.88, 2.36],
-      [4.27, 3.82, 3.42, 3.12, 2.89, 2.7, 2.55, 2.42, 2.38],
-      [3.8, 3.4, 3.04, 2.77, 2.57, 2.4, 2.26, 2.15, 2.4],
-      [3.47, 3.1, 2.78, 2.53, 2.35, 2.2, 2.07, 1.96, 2.42],
-      [3.14, 2.81, 2.51, 2.29, 2.12, 1.99, 1.87, 1.78, 2.45],
-      [2.9, 2.6, 2.32, 2.12, 1.96, 1.84, 1.73, 1.64, 2.48],
-      [2.72, 2.43, 2.18, 1.99, 1.84, 1.72, 1.62, 1.54, 2.51],
-      [2.57, 2.3, 2.06, 1.88, 1.74, 1.63, 1.53, 1.46, 2.54],
-      [2.47, 2.21, 1.97, 1.8, 1.67, 1.56, 1.47, 1.4, 2.57],
-      [2.36, 2.11, 1.89, 1.72, 1.59, 1.49, 1.41, 1.33, 2.6],
-      [2.27, 2.03, 1.82, 1.66, 1.54, 1.44, 1.36, 1.29, 2.63],
-      [2.2, 1.97, 1.76, 1.61, 1.49, 1.39, 1.31, 1.24, 2.66],
-      [2.14, 1.91, 1.71, 1.56, 1.44, 1.35, 1.27, 1.21, 2.69],
-    ],
-  };
+  const BETON_KLASSEN = [
+    { name: "C 16/20", fck: 16 },
+    { name: "C 20/25", fck: 20 },
+    { name: "C 25/30", fck: 25 },
+    { name: "C 30/37", fck: 30 },
+    { name: "C 35/45", fck: 35 },
+    { name: "C 40/50", fck: 40 },
+    { name: "C 45/55", fck: 45 },
+    { name: "C 50/60", fck: 50 },
+  ];
+
+  // k_s aus dem Bemessungsansatz (Betonstahl B 500, alpha_c = 0,85, gamma_c = 1,5);
+  // im Abitur stehen die kd/ks-Werte im Anhang der Klausur.
+  function ksFromKd(kd, fck) {
+    const fcd = (0.85 * fck) / 1.5;
+    const mu = 10 / (kd * kd * fcd);
+    const xi = (0.8 - Math.sqrt(0.64 - 1.28 * mu)) / 0.64;
+    return (1000 / (500 / 1.15)) / (1 - 0.4 * xi);
+  }
 
   function genKd() {
     const lens = [4.0, 4.8, 5.0, 5.6, 6.0, 6.4, 7.0, 7.2];
     const gk2s = [12, 15, 18, 20, 22];
     const qs = [3, 3.5, 4, 5, 6, 8];
-    let ci, lEff, h, b, gk2, qk, ds, dBu, gk1, ed, MEd, dStat, kd, row;
+    let ci, lEff, h, b, gk2, qk, ds, dBu, gk1, ed, MEd, dStat, kd, ks;
     do {
       ci = pick([1, 2, 3]);
       lEff = pick(lens);
@@ -274,26 +273,28 @@
       MEd = (ed * lEff * lEff) / 8;
       dStat = h - 3.5 - dBu / 10 - ds / 20;
       kd = dStat / Math.sqrt(MEd / (b / 100));
-      row = null;
-      for (const r of KDT.rows) {
-        if (r[ci] <= kd + 1e-9) { row = r; break; }
+      const fck = BETON_KLASSEN[ci].fck;
+      const mu = 10 / (kd * kd * ((0.85 * fck) / 1.5));
+      ks = NaN;
+      if (mu > 0.005 && mu < 0.30) {
+        const v = ksFromKd(kd, fck);
+        // auf die sichere Seite aufrunden
+        if (Number.isFinite(v)) ks = Math.ceil(v * 100) / 100;
       }
-    } while (!row || kd < KDT.rows[KDT.rows.length - 1][ci] - 1e-9);
+    } while (!Number.isFinite(ks));
 
-    const ks = row[8];
-    const kdTab = row[ci];
     const AsErf = (ks * MEd) / dStat;
     const A1 = (Math.PI * (ds / 10) * (ds / 10)) / 4;
     const nBar = Math.ceil(AsErf / A1);
     const AsVor = nBar * A1;
-    const cls = KDT.classes[ci];
+    const cls = BETON_KLASSEN[ci].name;
 
     const aufgabe = `
       <p>Ein Stahlbetonbalken als Einfeldträger (Rechteckquerschnitt, $l_{\\mathrm{eff}} = ${f(lEff, 2)}\\ \\mathrm{m}$, Breite $b = ${f(b, 0)}\\ \\mathrm{cm}$, Höhe $h = ${f(h, 0)}\\ \\mathrm{cm}$) wird aus Beton der Festigkeitsklasse ${cls} hergestellt. Der Beton hat eine Nennbetondeckung $c_{\\mathrm{nom}} = 3{,}5\\ \\mathrm{cm}$; geplant sind Längsstäbe $\\varnothing\\,${ds}\\ \\mathrm{mm}$ und Bügel $\\varnothing\\,${dBu}\\ \\mathrm{mm}$.</p>
       <p>Ständige charakteristische Einwirkungen: Eigengewicht des Stahlbetons ($25\\ \\mathrm{kN/m^3}$) sowie weitere $g_{k2} = ${f(gk2, 1)}\\ \\mathrm{kN/m}$. Veränderliche charakteristische Einwirkung: $q_k = ${f(qk, 1)}\\ \\mathrm{kN/m}$. Teilsicherheitsbeiwerte: $\\gamma_G = 1{,}35$, $\\gamma_Q = 1{,}50$.</p>
       <p>a) Ermitteln Sie das Eigengewicht des Balkens, die Bemessungslast $e_d$ und das maximale Bemessungsmoment $M_{\\mathrm{Ed}}$.<br>
       b) Berechnen Sie die statische Höhe $d$.<br>
-      c) Bestimmen Sie den $k_d$-Wert und den erforderlichen Betonstahlquerschnitt $A_{s,\\mathrm{erf}}$ mit dem $k_d$-Verfahren (Betonstahl B 500).<br>
+      c) Bestimmen Sie den $k_d$-Wert und den erforderlichen Betonstahlquerschnitt $A_{s,\\mathrm{erf}}$ mit dem $k_d$-Verfahren (Betonstahl B 500; $k_s$ aus der Tabelle im Anhang der Klausur).<br>
       d) Schlagen Sie eine sinnvolle Bewehrung aus Stäben mit $\\varnothing\\,${ds}\\ \\mathrm{mm}$ vor.</p>`;
 
     const aufgabeSach = mitSachbezug(aufgabe, `<p>Bei der <strong>Bunkerrenovierung</strong> wird die Decke über dem neuen Eingangsbereich als Stahlbetonbalken (Einfeldträger, Rechteckquerschnitt, $l_{\\mathrm{eff}} = ${f(lEff, 2)}\\ \\mathrm{m}$, Breite $b = ${f(b, 0)}\\ \\mathrm{cm}$, Höhe $h = ${f(h, 0)}\\ \\mathrm{cm}$) aus Beton der Festigkeitsklasse ${cls} hergestellt. Der Beton hat eine Nennbetondeckung $c_{\\mathrm{nom}} = 3{,}5\\ \\mathrm{cm}$; geplant sind Längsstäbe $\\varnothing\\,${ds}\\ \\mathrm{mm}$ und Bügel $\\varnothing\\,${dBu}\\ \\mathrm{mm}$.</p>`);
@@ -318,7 +319,7 @@
       ${d(`k_d=\\frac{d}{\\sqrt{M_{\\mathrm{Ed}}/b}}
         =\\frac{${f(dStat, 2)}}{\\sqrt{${f(MEd, 2)}/${f(b / 100, 2)}}}
         \\approx ${f(kd, 2)}`)}
-      <p class="schritt">In der $k_d$-Tabelle für ${cls} sucht man den <strong>nächstkleineren</strong> Tabellenwert (er liefert den größeren, also auf der sicheren Seite liegenden $k_s$-Wert): $k_{d,\\mathrm{Tab}} = ${f(kdTab, 2)}$ liefert $k_s = ${f(ks, 2)}$. Damit:</p>
+      <p class="schritt">Im Abitur sucht man in der $k_d$-Tabelle im Anhang für ${cls} den <strong>nächstkleineren</strong> Tabellenwert; der zugehörige $k_s$-Wert liegt auf der sicheren Seite. Für diese Übungsaufgabe ist $k_s$ aus dem Bemessungsansatz auf die sichere Seite aufgerundet: $k_s = ${f(ks, 2)}$. Damit:</p>
       ${d(`A_{s,\\mathrm{erf}}=k_s\\cdot\\frac{M_{\\mathrm{Ed}}}{d}
         =${f(ks, 2)}\\cdot\\frac{${f(MEd, 2)}}{${f(dStat, 2)}}\\approx ${f(AsErf, 2)}\\ \\mathrm{cm^2}`)}
       <h4>d) Bewehrungsvorschlag</h4>

@@ -353,7 +353,7 @@
   }
 
   /* =========================================================
-     TEIL B – mit MMS (GeoGebra CAS)
+     TEIL B – mit MMS (GeoGebra Suite)
      ========================================================= */
 
   /* B1: Blechteil – affine Abbildungskette in der Ebene */
@@ -398,13 +398,13 @@
         ${li(`Berechnen Sie den Flächeninhalt des Dreiecks $A'B'C'$ und begründen Sie, dass er mit dem des Ausgangsdreiecks übereinstimmt.`, 6)}
         ${li(`Beurteilen Sie, ob es für das Endergebnis einen Unterschied macht, ob zuerst gedreht und dann verschoben wird oder umgekehrt.`, 5)}
       </ol>
-      <p class="small">Hinweis: Ergebnisse dürfen mit dem CAS exakt oder gerundet angegeben werden. Der Lösungsweg ist zu dokumentieren.</p>`;
+      <p class="small">Hinweis: Ergebnisse dürfen mit der GeoGebra Suite (CAS) exakt oder gerundet angegeben werden; für die Anschauung eignen sich Geometrie- oder 3D-Rechner. Der Lösungsweg ist zu dokumentieren.</p>`;
 
     const loesung = `
       <h4>a) Abbildungsgleichung</h4>
       ${d(`D=\\begin{pmatrix}\\cos ${w}^\\circ&-\\sin ${w}^\\circ\\\\\\sin ${w}^\\circ&\\cos ${w}^\\circ\\end{pmatrix}=${Dtex}\\approx${pm(Dnum)}`)}
       ${d(`\\vec x\'=D\\vec x+\\vec t=${Dtex}\\vec x+${pv(t)}`)}
-      <p class="schritt">GeoGebra CAS: <code>D := {{cos(${w}°), -sin(${w}°)}, {sin(${w}°), cos(${w}°)}}</code>, <code>t := {${t[0]}, ${t[1]}}</code> und <code>f(x) := D*x + t</code>.</p>
+      <p class="schritt">GeoGebra Suite (CAS): <code>D := {{cos(${w}°), -sin(${w}°)}, {sin(${w}°), cos(${w}°)}}</code>, <code>t := {${t[0]}, ${t[1]}}</code> und <code>f(x) := D*x + t</code>.</p>
       <h4>b) Bildpunkte</h4>
       ${names.map((n, i) => d(`${n}'=${pm(Dnum)}\\cdot${pv(pts[i])}+${pv(t)}=${pv(r3(imgF[i]))}`)).join("")}
       <p class="schritt">Also (gerundet): ${names.map((n, i) => `$${n}'(${num(r3(imgF[i])[0])}\\,|\\,${num(r3(imgF[i])[1])})$`).join(", ")}.</p>

@@ -24,8 +24,8 @@ python3 -m http.server 8000
 |---|---|---|
 | `index.html` | Überblick mit je einem Fach-Block (Mathematik / Ingenieurwissenschaften), Top-Tabs laden die Fachseiten, Prüfungsaufbau je Fach, Quellen | fertig |
 | `themen/mathematik.html` | Mathematik-Übersicht mit vier Themenfeldern (Matrizen, Analysis, Vektoren, Stochastik) | fertig |
-| `themen/matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), CAS-Hilfe, Prüfungstipps | fertig |
-| `themen/analysis.html` | Theorie, 8 oHiMi-Aufgaben (A 1–A 8), 3 MMS-Aufgaben (B 1–B 3), CAS-Hilfe, Prüfungstipps | fertig |
+| `themen/matrizen.html` | Theorie, 8 oHiMi-Aufgaben (1.1–1.8), 3 MMS-Aufgaben (2–4), GeoGebra-Suite-Hilfe, Prüfungstipps | fertig |
+| `themen/analysis.html` | Theorie, 8 oHiMi-Aufgaben (A 1–A 8), 3 MMS-Aufgaben (B 1–B 3), GeoGebra-Suite-Hilfe, Prüfungstipps | fertig |
 | `themen/vektoren.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
 | `themen/stochastik.html` | Inhaltsübersicht Vorgaben 2027 | Gerüst |
 | `themen/ingenieurwissenschaften.html` | Theorie 12.1/12.2/13.1 in vier Themengruppen, Einphasen-/Dreiphasenwechselstrom getrennt, 12 interaktive Diagramme mit Reglern (inkl. Zahneingriff-Nahansicht mit festem Wälzpunkt und bewegtem Kontaktpunkt auf der Eingriffslinie sowie Wechselstrom-/Drehstrom-Diagrammen mit vorzeichenbehaftetem φ-Regler, Lastsymbol Spule/Kondensator/Widerstand, Kabel mit Elektronen, Voltmeter und U_Str = U/√3 als gestapeltem Bruch; Formelzeichen durchgängig als echte Indizes), 18 Projekt-/Dimensionierungsaufgaben, Prüfungstipps | fertig |
@@ -65,7 +65,7 @@ Jede Aufgabe ist ein Generator in `assets/tasks-matrizen.js`:
 `{ aufgabe, loesung }` als HTML mit `$...$`-Formeln (KaTeX).
 
 - **Teil A**: ohne Hilfsmittel, 5 BE pro Aufgabe (4 Pflicht + 4 Wahl).
-- **Teil B**: mit MMS/GeoGebra CAS, 30 BE pro Aufgabe.
+- **Teil B**: mit MMS/GeoGebra Suite (je nach Aufgabe CAS, Grafikrechner, 3D-Rechner u. a.), 30 BE pro Aufgabe.
 - **Ingenieurwissenschaften** (`teil: "IW"`): eigenständiges Fach, 270 Minuten,
   mit MMS, Formelsammlung und Zeichengeräten; `punkte` und `hilfsmittel`
   können pro Aufgabe gesetzt werden.

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Matrizen &amp; lineare Abbildungen · Abitur 2027 · WLK Mathematik (Technik)</title>
-  <meta name="description" content="Matrizen und lineare Abbildungen für das Abitur NRW 2027 im Weiteren Leistungskurs Mathematik (Technik): Theorie, Formeln, Aufgaben mit Lösungsweg und Zufallsgenerator, GeoGebra CAS.">
+  <meta name="description" content="Matrizen und lineare Abbildungen für das Abitur NRW 2027 im Weiteren Leistungskurs Mathematik (Technik): Theorie, Formeln, Aufgaben mit Lösungsweg und Zufallsgenerator, GeoGebra Suite.">
   <link rel="stylesheet" href="../vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/style.css?v=20261218-01">
 </head>
@@ -43,7 +43,7 @@
       <li><a href="#verkettung">6 Verkettung &amp; Umkehrung</a></li>
       <li><a href="#raum">7 Abbildungen im Raum</a></li>
       <li><a href="#anwendungen">8 Anwendungen</a></li>
-      <li><a href="#cas">9 GeoGebra CAS</a></li>
+      <li><a href="#cas">9 GeoGebra Suite</a></li>
       <li><a href="#aufgaben">10 Aufgaben</a></li>
       <li><a href="#tipps">11 Prüfungstipps</a></li>
     </ol>
@@ -303,9 +303,15 @@
     </ul>
 
     <!-- ================= 9 CAS ================= -->
-    <h2 id="cas"><span class="num">Abschnitt 9</span>Arbeiten mit dem GeoGebra CAS</h2>
+    <h2 id="cas"><span class="num">Abschnitt 9</span>Arbeiten mit der GeoGebra Suite</h2>
 
-    <p>Im Aufgabenteil B (mit Hilfsmitteln) darf der GeoGebra CAS-Rechner verwendet werden. Die Rechenbefehle sind schnell getippt – der <strong>Lösungsweg</strong> muss aber dokumentiert werden (Ansatz, Zwischenschritte, Ergebnis).</p>
+    <p>Im Aufgabenteil B (mit Hilfsmitteln) darf die <strong>GeoGebra Suite</strong> (MMS) verwendet werden. Je nach Aufgabe sind die passenden Apps sinnvoller:</p>
+    <ul>
+      <li><strong>CAS:</strong> Matrizen, Determinanten, Inverse, Rang und Gleichungssysteme exakt berechnen.</li>
+      <li><strong>3D-Rechner:</strong> räumliche Vektoren, Ebenen und Abbildungen im Raum veranschaulichen und kontrollieren.</li>
+      <li><strong>Geometrie:</strong> Drehungen, Verschiebungen und Verkettungen in der Ebene am Punkt verfolgen.</li>
+    </ul>
+    <p>Die Rechenbefehle sind schnell getippt – der <strong>Lösungsweg</strong> muss aber dokumentiert werden (Ansatz, Zwischenschritte, Ergebnis).</p>
 
     <table>
       <thead><tr><th>Was du brauchst</th><th>Eingabe im CAS</th></tr></thead>
@@ -325,17 +331,18 @@
     </table>
 
     <div class="hinweis">
-      <strong>Typische CAS-Fehler:</strong>
+      <strong>Typische Fehler in der GeoGebra Suite:</strong>
       <ul>
         <li><strong>Grad vergessen:</strong> <code>cos(30)</code> rechnet im Bogenmaß! Immer das °-Zeichen setzen.</li>
         <li><strong>Zeile und Spalte verwechselt:</strong> Ein Vektor wird beim Multiplizieren mit einer Matrix als Spaltenvektor behandelt – das Bild eines Punktes $P$ ist $A\cdot\vec p$, nicht $\vec p\cdot A$.</li>
         <li><strong>Gerundet weiterrechnen:</strong> Zwischenergebnisse exakt lassen und erst am Ende runden (z. B. <code>Numerisch(..., 2)</code>).</li>
         <li><strong>Nur Ergebnis hingeschrieben:</strong> Der Ansatz („Matrix der Drehung um $\alpha$“, „Verkettung $B\cdot A$“) muss in der Klausur auf dem Papier stehen.</li>
         <li><strong>Probe vergessen:</strong> <code>A * Invertiere(A)</code> muss die Einheitsmatrix ergeben; das kostet nur eine Zeile.</li>
+        <li><strong>Falsche App:</strong> Matrizenrechnung im CAS; im Geometrie- bzw. 3D-Rechner nur veranschaulichen und kontrollieren.</li>
       </ul>
     </div>
 
-    <h3>9.1 Empfohlenes Vorgehen bei CAS-Aufgaben</h3>
+    <h3>9.1 Empfohlenes Vorgehen bei MMS-Aufgaben</h3>
     <ol>
       <li>Alle Größen (Matrizen, Vektoren, Winkel) sauber definieren und benennen.</li>
       <li>Geometrische Struktur zuerst aufschreiben (welche Abbildung, welche Reihenfolge?).</li>
@@ -355,7 +362,7 @@
         <li>Aufgabe lesen und <strong>zuerst ohne Hilfsmittel</strong> auf Papier rechnen.</li>
         <li>Ergebnis mit der Lösung vergleichen – nicht nur das Endergebnis, sondern auch die Zwischenschritte.</li>
         <li>„Neue Zahlen“ drücken und die Aufgabe erneut rechnen, bis der Weg sitzt.</li>
-        <li>Im Aufgabenteil B zusätzlich mit dem GeoGebra CAS nachrechnen.</li>
+        <li>Im Aufgabenteil B zusätzlich mit der GeoGebra Suite nachrechnen (CAS, bei räumlichen Aufgaben 3D-Rechner zur Kontrolle).</li>
       </ol>
     </div>
 
@@ -372,7 +379,7 @@
     <div data-task="a8"></div>
 
     <h3 id="teil-b">Aufgabenteil B – mit Hilfsmitteln (MMS)</h3>
-    <p class="small">Im Abitur: drei Pflichtaufgaben (Analysis, Stochastik, Analytische Geometrie / Lineare Algebra), je 30 Bewertungseinheiten, Bearbeitung mit GeoGebra CAS und Formelsammlung.</p>
+    <p class="small">Im Abitur: drei Pflichtaufgaben (Analysis, Stochastik, Analytische Geometrie / Lineare Algebra), je 30 Bewertungseinheiten, Bearbeitung mit der GeoGebra Suite (MMS) und Formelsammlung.</p>
     <div data-task="b1"></div>
     <div data-task="b2"></div>
     <div data-task="b3"></div>
@@ -401,13 +408,13 @@
       <li><strong>Verschiebung:</strong> Sie ist <em>nicht</em> linear – eine Abbildung mit Verschiebung ist affin; der Ursprung ist dann kein Fixpunkt.</li>
       <li><strong>Fixpunkte:</strong> $A\vec x+\vec t=\vec x$ lösen, nicht $A\vec x=\vec x$ (bei affinen Abbildungen).</li>
       <li><strong>Runden:</strong> Zwischenergebnisse nicht runden; Endergebnis sinnvoll (z. B. zwei Nachkommastellen) und mit Einheit angeben.</li>
-      <li><strong>CAS-Dokumentation:</strong> Ansatz und Zwischenschritte aufschreiben – nur das CAS-Ergebnis genügt nicht.</li>
+      <li><strong>Dokumentation der Hilfsmittel:</strong> Ansatz und Zwischenschritte aufschreiben – nur das Ergebnis aus CAS oder 3D-Rechner genügt nicht.</li>
     </ul>
 
     <h3>11.3 Zeitmanagement</h3>
     <ul>
       <li>Teil A zuerst bearbeiten, aber nicht zu lange an einer Aufgabe hängen bleiben (5 BE ≈ kurze Rechnung).</li>
-      <li>Im Teil B die drei Aufgaben gleichwertig behandeln; die Anwendungsaufgabe mit CAS zuerst strukturiert aufsetzen.</li>
+      <li>Im Teil B die drei Aufgaben gleichwertig behandeln; die Anwendungsaufgabe zuerst strukturiert aufsetzen und dann mit der passenden GeoGebra-App (CAS, Geometrie oder 3D-Rechner) rechnen.</li>
       <li>Zwischenergebnisse, die für Folgeaufgaben nötig sind, deutlich hinschreiben (Folgefehler!).</li>
     </ul>
 
